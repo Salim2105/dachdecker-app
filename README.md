@@ -54,7 +54,7 @@ Falls eine ältere Version beim Aktualisieren lokale Änderungen an `public/sw.j
 
 ## Entwickeln und prüfen
 
-Node.js 24 LTS oder neuer und npm verwenden. Die empfohlene Version steht in `.nvmrc`; die automatische Prüfung auf GitHub (`.github/workflows/pruefung.yml`) läuft mit Node 24 und 26:
+Node.js 24 LTS und npm verwenden:
 
 ```bash
 npm ci
