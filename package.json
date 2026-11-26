@@ -3,6 +3,9 @@
   "version": "0.17.1",
   "private": true,
   "main": "electron/main.js",
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "dev": "next dev",
     "prebuild": "npm run content:check && npm run media:check && npm run studio:check && npm run videos:check && node scripts/gen-anzahl.mjs",
@@ -29,7 +32,7 @@
     "@react-three/fiber": "9.4.0",
     "fflate": "^0.8.3",
     "mathjs": "^15.2.0",
-    "next": "16.2.10",
+    "next": "16.4.6",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "three": "0.180.0"
@@ -46,10 +49,10 @@
     "@types/react-dom": "^19",
     "@types/three": "0.180.0",
     "@vitejs/plugin-react": "^6.0.3",
-    "electron": "^43.1.1",
+    "electron": "^43.8.13",
     "electron-builder": "^26.15.3",
     "eslint": "^9",
-    "eslint-config-next": "16.2.10",
+    "eslint-config-next": "16.4.6",
     "fake-indexeddb": "^6.2.6",
     "jsdom": "^29.1.1",
     "tailwindcss": "^4",

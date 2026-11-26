@@ -1,0 +1,47 @@
+name: Prüfung
+
+# Läuft bei jedem Push auf die Arbeitszweige und bei jedem Pull Request.
+# Prüft Typen, Linter, Tests und die Inhaltsprüfungen, damit ein Fehler wie
+# die unter Node 26 fehlschlagenden Speichertests nicht unbemerkt bleibt.
+on:
+  push:
+    branches: [main, "codex/**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pruefung-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pruefung:
+    name: Node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # 24 ist die dokumentierte Version, 26 läuft auf dem Entwicklungs-Mac.
+        node: [24, 26]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - name: Typprüfung
+        run: npx tsc --noEmit
+      - name: Linter
+        run: npm run lint
+      - name: Tests
+        run: npm test
+      - name: Inhaltsprüfungen
+        if: matrix.node == 24
+        run: |
+          npm run content:check
+          npm run media:check
+          npm run studio:check
+          npm run videos:check

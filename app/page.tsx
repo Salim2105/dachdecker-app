@@ -10,7 +10,7 @@ import { pruefungsreife } from "@/lib/reifegrad";
 import { getCurriculum } from "@/lib/curriculum";
 import { ladeKursArchiv, ladeKursStand } from "@/lib/kursStand";
 import { Arrow } from "@/components/design/Arrow";
-import { getLernfelder } from "@/lib/content";
+import { getLernfelder } from "@/lib/lernfelder";
 import { ladeLernsignale, lernEmpfehlungen } from "@/lib/lerndiagnose";
 import { loadReviewRecords } from "@/lib/review";
 import { ThemenSucheStart } from "@/components/suche/ThemenSucheStart";
