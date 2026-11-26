@@ -2,7 +2,7 @@
 
 Lokale Lernapp für die Dachdecker-Ausbildung mit Mac-Oberfläche und offline nutzbarem Web-Export. Bestehende Lernfelder, Schulbuchbezüge und Aufgaben-IDs bleiben erhalten.
 
-Neu in **0.18.0**: [Fünf interaktive Lernspiele in LF1](docs/lernspiele-0.18.md). Der neue Button „Lernspiele“ öffnet eine eigene 3D-Spieleseite zu Baustelleneinrichtung, Sicherheit, Maßstab, Vermessung und Kranausladung. Die bisherige App und ihre 16 Bereiche bleiben erhalten.
+Neu in **0.19.0**: [Lebendigere Abläufe und Lernspiele für alle 18 beruflichen Lernbereiche](docs/lernspiele-0.19.md). Fahrzeug- und Personenweg lassen sich wiederholt testen, pausieren und fortsetzen. 17 neue Werkbankspiele ergänzen LF2–17 einschließlich LF13a/b; die fünf LF1-Spiele und bisherigen Lernstände bleiben erhalten.
 
 Seit **0.17.1**: [Übungen direkt wiederholen](docs/uebungen-wiederholen-0.17.1.md). Nach einer Quizantwort und am Ende einer Fachwissen-Einheit öffnet „Diese Übung wiederholen“ einen neuen Bearbeitungsversuch. Erste Bewertungen, Wiederholungstermine und frühere Notizen bleiben erhalten.
 

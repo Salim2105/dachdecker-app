@@ -47,7 +47,7 @@ export function syncLernspielNachweise(s: LernspielStand): void {
         lernzielId: stand.definition.einheitIds[0], richtig: abgabe.ergebnis.richtig,
         kategorie: ["plan", "winkel"].includes(stand.definition.art) ? "rechenweg" : stand.definition.art === "baustelle" ? "ablauf" : "fachwissen",
         hilfen: [...abgabe.hilfen, ...(abgabe.nachErklaerung ? ["direkt-nach-erklaerung"] : [])],
-        route: `/lernen/lf01/spiele#${stand.definition.id}`,
+        route: `/lernen/${stand.definition.lfId}/spiele#${stand.definition.id}`,
         thema: `Lernspiel: ${stand.definition.titel} · ${auftrag.titel}`,
         hinweis: abgabe.ergebnis.richtig
           ? "Den Schulauftrag gelöst. Wiederhole den Zusammenhang später an einer neuen Aufgabe."

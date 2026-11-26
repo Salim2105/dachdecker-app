@@ -2,12 +2,13 @@
 
 import { Canvas, events, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { Edges, Html, OrbitControls } from "@react-three/drei";
-import { createContext, useContext, useEffect, useMemo, useRef } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
-import type { BaustellenVariante, KranVariante, SicherheitsVariante, SpielBuehneProps, SpielObjekt, SpielPosition, WinkelVariante } from "@/lib/lernspieleTypen";
+import type { BaustellenVariante, KranVariante, SicherheitsVariante, SpielBuehneProps, SpielObjekt, SpielPosition, WinkelVariante, WerkbankVariante } from "@/lib/lernspieleTypen";
 import type { SpielCanvasProps } from "./SpielBuehne";
-import { spielGeometrie, spielZahl } from "@/lib/lernspieleGeometrie";
+import { spielGeometrie, spielZahl, spielVerkehr } from "@/lib/lernspieleGeometrie";
+import { spielAblaufZeit } from "@/lib/lernspieleAblauf";
 import styles from "./SpielBuehne.module.css";
 
 // Every model and every texture is generated here. No network requests or font files.
@@ -139,7 +140,7 @@ function Van({color=teal}: {color?:string}) {return <group>
   {[-.59,.59].map(x=><Box key={x} at={[x,.8,1.5]} size={[.3,.19,.04]} color="#fff2be"/>)}
   </group>;}
 function SiteTrailer() {return <group><Box at={[0,.94,0]} size={[2.2,1.52,2.8]} color="#d2ae6a" outline/><Box at={[0,1.78,0]} size={[2.4,.17,3]} color="#789285" outline/><Box at={[0,1.14,1.42]} size={[.72,1.2,.06]} color="#6e8772" outline/><Box at={[1.12,1.15,0]} size={[.04,.7,1]} color="#a7c9bf" outline/>{[-1.14,1.14].map(x=><Cylinder key={x} at={[x,.32,-.3]} radius={.31} height={.15} color="#455048" rotation={[0,0,Math.PI/2]}/>)}<Beam a={[0,.22,1.4]} b={[0,.22,2.1]} width={.07} color="#6b7663"/></group>;}
-function Worker({color="#d58b46"}: {color?:string}) {return <group><Contact size={[.33,.3]}/><Cylinder at={[0,1.02,0]} radius={.21} height={.62} color={color}/><Box at={[0,.99,.18]} size={[.34,.45,.08]} color="#e6bd67"/><Ball at={[0,1.51,0]} size={.18} color="#e0b58e"/><mesh position={[0,1.65,0]} castShadow><sphereGeometry args={[.215,12,6,0,Math.PI*2,0,Math.PI/2]}/><Toon color="#efba49"/></mesh><Cylinder at={[0,1.65,.02]} radius={.25} height={.04} color="#efba49"/>{[-1,1].map(s=><group key={s}><Beam a={[s*.14,.78,0]} b={[s*.15,.17,0]} width={.095} color="#365d66"/><Box at={[s*.15,.1,.07]} size={[.21,.16,.33]} color="#354644"/><Beam a={[s*.24,1.22,0]} b={[s*.31,.85,.06]} width={.08} color={color}/></group>)}</group>;}
+function Worker({color="#d58b46"}: {color?:string}) {return <group><Contact size={[.33,.3]}/><Cylinder at={[0,1.02,0]} radius={.21} height={.62} color={color}/><Box at={[0,.99,.18]} size={[.34,.45,.08]} color="#e6bd67"/><Ball at={[0,1.51,0]} size={.18} color="#e0b58e"/><mesh position={[0,1.65,0]} castShadow><sphereGeometry args={[.215,12,6,0,Math.PI*2,0,Math.PI/2]}/><Toon color="#efba49"/></mesh><Cylinder at={[0,1.65,.02]} radius={.25} height={.04} color="#efba49"/>{[-1,1].map(s=><group key={s} name={s===-1?"schritt-links":"schritt-rechts"}><Beam a={[s*.14,.78,0]} b={[s*.15,.17,0]} width={.095} color="#365d66"/><Box at={[s*.15,.1,.07]} size={[.21,.16,.33]} color="#354644"/><Beam a={[s*.24,1.22,0]} b={[s*.31,.85,.06]} width={.08} color={color}/></group>)}</group>;}
 
 function Movable({object,index,position,selected,correct,reduced,onSelect}: {object:SpielObjekt;index:number;position:SpielPosition;selected:boolean;correct:boolean|null;reduced:boolean;onSelect:()=>void}) {
   const ref=useRef<THREE.Group>(null),invalidate=useThree(s=>s.invalidate);
@@ -154,15 +155,23 @@ function Movable({object,index,position,selected,correct,reduced,onSelect}: {obj
   </group>;
 }
 
+function useAblauf(props:SpielBuehneProps) {
+  const {testSignal,onAblauf}=props;
+  const progress=useRef(0),running=useRef(false),lastPercent=useRef(-1),invalidate=useThree(s=>s.invalidate);
+  useEffect(()=>{progress.current=0;lastPercent.current=-1;running.current=testSignal>0;onAblauf?.(0);invalidate();},[testSignal,onAblauf,invalidate]);
+  useEffect(()=>{invalidate();},[props.pausiert,props.reduziert,props.tempo,invalidate]);
+  useFrame((_,dt)=>{if(!running.current||props.pausiert||document.hidden)return;
+    progress.current=spielAblaufZeit(progress.current,dt,props.reduziert,props.tempo);
+    const percent=Math.floor(progress.current*20);if(percent!==lastPercent.current){lastPercent.current=percent;props.onAblauf?.(progress.current);}
+    if(progress.current<1)invalidate();else running.current=false;
+  });
+  return progress;
+}
 function TrafficTest({props,variant}: {props:SpielBuehneProps;variant:BaustellenVariante}) {
-  const vehicle=useRef<THREE.Group>(null),worker=useRef<THREE.Group>(null),last=useRef(props.testSignal),progress=useRef(0),active=useRef(false);
-  const invalidate=useThree(s=>s.invalidate);
-  const positions=variant.objekte.map(o=>variant.ziele.find(z=>z.id===props.antwort.platzierung[o.id])?.position??o.start);
-  const roadEnd=Math.min(6.8,...positions.filter(p=>Math.abs(p[0]+8)<1.8).map(p=>Math.max(-6.7,p[2]-2.4)));
-  const walkEnd=Math.min(8.8,...positions.filter(p=>Math.abs(p[2]-6.5)<1.15).map(p=>Math.max(-9,p[0]-1.8)));
-  useEffect(()=>{if(last.current===props.testSignal)return;last.current=props.testSignal;progress.current=props.reduziert?1:0;active.current=true;invalidate();},[props.testSignal,props.reduziert,invalidate]);
-  useFrame((_,dt)=>{if(!active.current||document.hidden)return;progress.current=Math.min(1,progress.current+Math.min(dt,.05)/6);const t=progress.current;if(vehicle.current)vehicle.current.position.z=Math.min(-6.8+13.6*t,roadEnd);if(worker.current)worker.current.position.x=Math.min(-9+18*t,walkEnd);if(t<1)invalidate();else active.current=false;});
-  return <><group ref={vehicle} position={[-8,.03,-6.8]} scale={.7}><Van color="#b87555"/></group><group ref={worker} position={[-9,.07,6.5]} rotation={[0,Math.PI/2,0]}><Worker/></group></>;
+  const vehicle=useRef<THREE.Group>(null),worker=useRef<THREE.Group>(null),progress=useAblauf(props);
+  const {roadEnd,walkEnd}=spielVerkehr(variant,props.antwort);
+  useFrame(()=>{const t=progress.current;if(vehicle.current)vehicle.current.position.z=Math.min(-6.8+13.6*Math.min(1,t*1.8),roadEnd);if(worker.current){worker.current.position.x=Math.min(-9+18*Math.max(0,(t-.3)/.7),walkEnd);const walking=t>.3&&t<1&&worker.current.position.x<walkEnd-.01&&!props.reduziert;worker.current.position.y=.07+(walking?Math.abs(Math.sin(t*100))*.07:0);for(const [name,sign] of [["schritt-links",1],["schritt-rechts",-1]] as const){const limb=worker.current.getObjectByName(name);if(limb)limb.rotation.x=walking?Math.sin(t*100)*.3*sign:0;}}});
+  return <><group ref={vehicle} name="lieferwagen-test" position={[-8,.03,-6.8]} scale={.7}><Van color="#ef7535"/></group><group ref={worker} name="personenweg-test" position={[-9,.07,6.5]} rotation={[0,Math.PI/2,0]}><Worker/></group></>;
 }
 function LayoutGame(props:SpielBuehneProps&{variante:BaustellenVariante}) {
   const v=props.variante;
@@ -233,11 +242,9 @@ function AngleGame(props:SpielBuehneProps&{variante:WinkelVariante}) {
 function CraneGame(props:SpielBuehneProps&{variante:KranVariante}) {
   const v=props.variante,radius=number(props.antwort.werte.radius,2),armLength=Math.max(20,radius+1),braces=Math.min(40,Math.ceil(armLength));
   const trolley=useRef<THREE.Group>(null),load=useRef<THREE.Group>(null),cable=useRef<THREE.Mesh>(null),invalidate=useThree(s=>s.invalidate);
-  const x=useRef(radius),height=useRef(.75),targetHeight=useRef(.75),last=useRef(props.testSignal);
+  const x=useRef(radius),height=useRef(.75),progress=useAblauf(props);
   const mayLift=props.bewertung?.richtig===true&&v.lastKg!==null&&props.antwort.werte.entscheidung==="heben";
-  useEffect(()=>{targetHeight.current=.75;invalidate();},[props.antwort,invalidate]);
-  useEffect(()=>{if(last.current===props.testSignal)return;last.current=props.testSignal;targetHeight.current=mayLift?3:.75;invalidate();},[props.testSignal,mayLift,invalidate]);
-  useFrame((_,dt)=>{if(document.hidden)return;const delta=Math.min(dt,.05),moving=Math.abs(x.current-radius)>.002||Math.abs(height.current-targetHeight.current)>.002;x.current=props.reduziert?radius:THREE.MathUtils.damp(x.current,radius,7,delta);height.current=props.reduziert?targetHeight.current:THREE.MathUtils.damp(height.current,targetHeight.current,2.5,delta);if(trolley.current)trolley.current.position.x=x.current;if(load.current)load.current.position.set(x.current,height.current,0);if(cable.current){const bottom=height.current+.9,length=7.8-bottom;cable.current.position.set(x.current,bottom+length/2,0);cable.current.scale.y=length;}if(moving)invalidate();});
+  useFrame((_,dt)=>{if(document.hidden)return;const delta=Math.min(dt,.05),targetHeight=mayLift ? .75+Math.sin(progress.current*Math.PI)*2.25:.75,moving=Math.abs(x.current-radius)>.002||Math.abs(height.current-targetHeight)>.002;x.current=props.reduziert?radius:THREE.MathUtils.damp(x.current,radius,7,delta);height.current=props.reduziert?targetHeight:THREE.MathUtils.damp(height.current,targetHeight,8,delta);if(trolley.current)trolley.current.position.x=x.current;if(load.current)load.current.position.set(x.current,height.current,0);if(cable.current){const bottom=height.current+.9,length=7.8-bottom;cable.current.position.set(x.current,bottom+length/2,0);cable.current.scale.y=length;}if(moving)invalidate();});
   return <group position={[-4,0,-2]}>
     <Box at={[0,.18,0]} size={[2.2,.36,2.2]} color="#9caa98" outline/>
     <Box at={[0,.65,0]} size={[1.4,.8,1.4]} color="#c4b99a" outline/>
@@ -259,11 +266,46 @@ function CraneGame(props:SpielBuehneProps&{variante:KranVariante}) {
   </group>;
 }
 
+function KontrollSonde(props:SpielBuehneProps) {
+  const p=useAblauf(props),ref=useRef<THREE.Group>(null),v=props.variante;
+  useFrame(()=>{if(!ref.current)return;const t=p.current;ref.current.visible=props.testSignal>0&&t>0&&t<1;
+    if(v.art==="winkel")ref.current.position.set(v.basisM*(1-t),.65,-number(props.antwort.werte.y,v.startPunkt[1])*t);
+    else if(v.art==="plan")ref.current.position.set(1-number(props.antwort.werte.laenge,3.5)*t,.5,1.8);
+    else ref.current.position.set(-8+16*t,.6,6.5);
+  });
+  return <group ref={ref} visible={false}><Ball at={[0,0,0]} size={.22} color={gold}/><GroundRing at={[0,-.45,0]} radius={.5}/></group>;
+}
+
+function WerkTeil({teil,at,onClick,selected,marker,reduced}:{teil:WerkbankVariante["teile"][number];at:SpielPosition;onClick:()=>void;selected:boolean;marker:string;reduced:boolean}) {
+ const [initial]=useState(at);
+ const ref=useRef<THREE.Group>(null),invalidate=useThree(s=>s.invalidate);
+ useEffect(()=>{invalidate();},[at,invalidate]);
+ useFrame((_,dt)=>{if(!ref.current||document.hidden)return;const target=new THREE.Vector3(...at);if(ref.current.position.distanceTo(target)>.005){if(reduced)ref.current.position.copy(target);else ref.current.position.lerp(target,1-Math.exp(-Math.min(dt,.1)*10));invalidate();}});
+ return <group ref={ref} position={initial} onClick={e=>{e.stopPropagation();onClick();}}>
+  {teil.form==="rohr"?<Cylinder at={[0,.4,0]} radius={.25} height={1.4} color={teil.farbe} rotation={[Math.PI/2,0,0]}/>:teil.form==="rinne"?<mesh rotation={[0,0,Math.PI/2]}><cylinderGeometry args={[.5,.5,2.4,16,1,true,0,Math.PI]}/><Toon color={teil.farbe} doubleSided/></mesh>:teil.form==="reet"?<group>{Array.from({length:12},(_,i)=><Cylinder key={i} at={[(i%4)*.15-.25,.16+Math.floor(i/4)*.12,0]} radius={.055} height={2.2} color="#d9bc72" rotation={[Math.PI/2,0,0]}/>)}</group>:<group><Box at={[0,.15,0]} size={teil.form==="holz"?[2.5,.28,.55]:[2.5,teil.form==="vlies"?.045:.18,1.3]} color={teil.farbe} outline/>{teil.form==="ziegel"&&[-.8,0,.8].map(x=><Cylinder key={x} at={[x,.24,0]} radius={.12} height={1.3} rotation={[Math.PI/2,0,0]} color={teil.farbe}/>)}{teil.form==="solar"&&[-.75,0,.75].map(x=><Box key={x} at={[x,.255,0]} size={[.025,.015,1.3]} color="#e3faff"/>)}{teil.form==="metall"&&<Box at={[1.2,.4,0]} size={[.06,.5,1.3]} color={teil.farbe}/>}</group>}
+  {selected&&<GroundRing at={[0,-.05,0]} radius={1.5}/>}
+  <SceneHtml at={[0,.65,0]} interactive><button type="button" className={selected?styles.objectLabel:styles.objectPin} aria-label={teil.label} aria-pressed={selected} onClick={onClick}><b>{marker}</b>{selected&&<span>{teil.label}</span>}</button></SceneHtml>
+ </group>;
+}
+function WerkbankGame(props:SpielBuehneProps&{variante:WerkbankVariante}) {
+ const v=props.variante,p=useAblauf(props),probe=useRef<THREE.Group>(null);
+ useFrame(()=>{if(!probe.current)return;probe.current.visible=props.testSignal>0&&p.current>0&&p.current<1;probe.current.position.set(-1+Math.min(v.plaetze.length-1,Math.floor(p.current*v.plaetze.length))*2.7,.8,0);});
+ return <>
+  <Box at={[0,-.2,0]} size={[18,.4,11]} color="#709aa6" outline/><Box at={[1,.05,0]} size={[15,.1,3.3]} color="#f2d5a6" outline/>
+  <group position={[-8,0,3]} rotation={[0,.6,0]}><Worker color="#f77d32"/></group><Box at={[-7,.2,4.5]} size={[1.2,.4,.7]} color="#eeb443" outline/>
+  <Label at={[-5,1,-4.5]}>Teileablage · Teil wählen</Label>
+  {v.plaetze.map((slot,i)=><group key={slot.id} position={[-1+i*2.7,.18,0]}><Box at={[0,0,0]} size={[2.6,.08,1.8]} color={props.bewertung?(props.bewertung.kriterien[i]?.richtig?"#70bc88":"#dc846a"):"#d8edf1"}/><SceneHtml at={[0,.1,1.2]} interactive><button className={styles.targetLabel} type="button" aria-label={slot.label} title={slot.funktion} disabled={!props.ausgewaehlt} onClick={()=>props.ausgewaehlt&&props.onAktion({typ:"platzieren",objektId:slot.id,zielId:props.ausgewaehlt})}>{i+1}</button></SceneHtml></group>)}
+  {v.teile.flatMap((teil,i)=>{const slots=v.plaetze.filter(s=>props.antwort.platzierung[s.id]===teil.id);const positions:SpielPosition[]=slots.length?slots.map(slot=>[-1+v.plaetze.indexOf(slot)*2.7,.32,0]):[[-6+(i%3)*3.2,.2,-4+Math.floor(i/3)*7.4]];return positions.map((at,j)=><WerkTeil key={teil.id+"-"+j} teil={teil} at={at} reduced={props.reduziert} selected={props.ausgewaehlt===teil.id} marker={String(i+1)} onClick={()=>props.onAuswahl(teil.id)}/>);})}
+  <group ref={probe} visible={false}><GroundRing at={[0,0,0]} radius={1.3} color={props.bewertung?.richtig?"#48c9a0":"#ffb82f"}/><Ball at={[0,1.2,0]} color={gold} size={.2}/></group>
+  <Label at={[3,1,3]}>Funktionsplätze · Nummer antippen</Label>
+ </>;
+}
+
 function CameraRig(props:SpielCanvasProps) {
   const {kamera,kameraSignal,reduziert,variante}=props,g=spielGeometrie(variante,props.antwort),art=variante.art;
   const controls=useRef<OrbitControlsImpl>(null),camera=useThree(s=>s.camera),size=useThree(s=>s.size),invalidate=useThree(s=>s.invalidate),moving=useRef(false);
   const [targetX,targetZ]=g.mittelpunkt;
-  const target=useMemo(()=>new THREE.Vector3(targetX,art==="kran"?3:1,targetZ),[targetX,targetZ,art]);
+  const target=useMemo(()=>new THREE.Vector3(targetX,art==="kran"?3:art==="werkbank"?0:1,targetZ),[targetX,targetZ,art]);
   const halfWidth=(g.grenzen.maxX-g.grenzen.minX)/2,halfDepth=(g.grenzen.maxZ-g.grenzen.minZ)/2;
   const fov=THREE.MathUtils.degToRad(39),horizontalFov=2*Math.atan(Math.tan(fov/2)*size.width/size.height);
   const distance=Math.hypot(halfWidth,halfDepth,art==="kran"?5:3)/Math.sin(Math.min(fov,horizontalFov)/2)*1.08;
@@ -283,13 +325,15 @@ function Scene(props:SpielCanvasProps) {
   return <Gradient.Provider value={texture}>
     <color attach="background" args={["#a9dcf7"]}/><fog attach="fog" args={["#a9dcf7",Math.max(55,g.spannweite*2.5),Math.max(110,g.spannweite*6)]}/>
     <ambientLight intensity={.42} color="#e9f5ff"/><hemisphereLight args={["#f2faff","#438354",.55]}/><directionalLight position={[-8,16,10]} intensity={1.5} color="#fff9e9" castShadow shadow-mapSize={[1024,1024]} shadow-camera-left={-24} shadow-camera-right={24} shadow-camera-top={22} shadow-camera-bottom={-22} shadow-camera-far={65} shadow-bias={-.0003} shadow-normalBias={.045}/>
-    <World survey={v.art==="winkel"} workshop={v.art==="plan"} crane={v.art==="kran"} length={g.darstellbar?g.laenge:3.5}/>
-    {v.art!=="winkel"&&v.art!=="plan"&&v.art!=="kran"&&<House/>}
+    {v.art!=="werkbank"&&<World survey={v.art==="winkel"} workshop={v.art==="plan"} crane={v.art==="kran"} length={g.darstellbar?g.laenge:3.5}/>}
+    {v.art!=="winkel"&&v.art!=="plan"&&v.art!=="kran"&&v.art!=="werkbank"&&<House/>}
     {v.art==="baustelle"&&<LayoutGame {...props} variante={v}/>}
     {v.art==="sicherheit"&&<SafetyGame {...props} variante={v}/>}
     {g.darstellbar&&v.art==="plan"&&<PlanGame {...props}/>}
     {g.darstellbar&&v.art==="winkel"&&<AngleGame {...props} variante={v}/>}
     {g.darstellbar&&v.art==="kran"&&<CraneGame {...props} variante={v}/>}
+    {v.art==="werkbank"&&<WerkbankGame {...props} variante={v}/>}
+    {["sicherheit","plan","winkel"].includes(v.art)&&<KontrollSonde {...props}/>}
     <CameraRig {...props}/>
   </Gradient.Provider>;
 }

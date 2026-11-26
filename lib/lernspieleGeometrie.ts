@@ -34,6 +34,7 @@ export function spielGeometrie(variante: SpielVariante, antwort: SpielAntwort) {
       : null;
   const grenzen: SpielGrenzen = { minX: -10, maxX: 10, minZ: -8, maxZ: 8 };
 
+  if (variante.art === "werkbank") Object.assign(grenzen,{minX:-9.5,maxX:9.5,minZ:-5.5,maxZ:5.5});
   if (darstellbar) {
     if (variante.art === "plan") grenzen.minX = Math.min(grenzen.minX, 1 - laenge - 1);
     if (variante.art === "winkel") {
@@ -57,4 +58,12 @@ export function spielGeometrie(variante: SpielVariante, antwort: SpielAntwort) {
     mittelpunkt: [(grenzen.minX + grenzen.maxX) / 2, (grenzen.minZ + grenzen.maxZ) / 2] as [number, number],
     spannweite: Math.max(grenzen.maxX - grenzen.minX, grenzen.maxZ - grenzen.minZ),
   };
+}
+
+/** Actual clearance in the authored traffic model, independent of whether an answer was graded. */
+export function spielVerkehr(v: Extract<SpielVariante,{art:"baustelle"}>, antwort: SpielAntwort) {
+  const positions=v.objekte.map(o=>v.ziele.find(z=>z.id===antwort.platzierung[o.id])?.position??o.start);
+  const roadEnd=Math.min(6.8,...positions.filter(p=>Math.abs(p[0]+8)<1.8).map(p=>Math.max(-6.7,p[2]-2.4)));
+  const walkEnd=Math.min(8.8,...positions.filter(p=>Math.abs(p[2]-6.5)<1.15).map(p=>Math.max(-9,p[0]-1.8)));
+  return {roadEnd,walkEnd,fahrspurFrei:roadEnd===6.8,personenwegFrei:walkEnd===8.8};
 }

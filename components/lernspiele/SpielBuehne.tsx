@@ -1,9 +1,10 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { Component, useEffect, useState, type ReactNode } from "react";
+import { Component, useCallback, useEffect, useState, type ReactNode } from "react";
 import type { SpielBuehneProps } from "@/lib/lernspieleTypen";
-import { spielGeometrie } from "@/lib/lernspieleGeometrie";
+import { spielGeometrie, spielVerkehr } from "@/lib/lernspieleGeometrie";
+import { spielAblaufPhase } from "@/lib/lernspieleAblauf";
 import styles from "./SpielBuehne.module.css";
 
 export type SpielKamera = "perspektive" | "plan";
@@ -25,7 +26,7 @@ class BuehnenGrenze extends Component<{ children: ReactNode; ersatz: ReactNode; 
   render() { return this.state.fehler ? this.props.ersatz : this.props.children; }
 }
 
-const namen = { baustelle: "Baustellen-Atelier", sicherheit: "Sicherheits-Rundgang", plan: "Maßstabs-Werkstatt", winkel: "Vermessungsplatz", kran: "Kran-Simulator" };
+const namen = { werkbank: "Deine Handwerkswerkbank", baustelle: "Baustellen-Atelier", sicherheit: "Sicherheits-Rundgang", plan: "Maßstabs-Werkstatt", winkel: "Vermessungsplatz", kran: "Kran-Simulator" };
 
 function ErsatzBuehne(props: SpielBuehneProps) {
   const { variante: v, antwort, ausgewaehlt, onAuswahl, onAktion } = props;
@@ -39,16 +40,18 @@ function ErsatzBuehne(props: SpielBuehneProps) {
     <svg className={styles.fallbackMap} viewBox="0 0 600 390" role="img" aria-label={`Baustelle in der Draufsicht. ${v.art==="winkel"?`Dein Punkt C: x ${n(cx)}, y ${n(cy)} Meter.`:v.art==="plan"?`Dein Anbau: ${n(laenge)} Meter.`:v.art==="kran"?`Dein Radius: ${n(radius)} Meter.`:""} Alle Spielaktionen sind über die Schaltflächen darunter erreichbar.`} onClick={e=>{if(v.art!=="winkel"||!g.darstellbar)return;const svg=e.currentTarget,matrix=svg.getScreenCTM();if(!matrix)return;const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const local=p.matrixTransform(matrix.inverse());onAktion({typ:"punkt",x:Math.round(Math.max(-12,Math.min(12,(local.x-300)/scale+g.mittelpunkt[0]))*4)/4,y:Math.round(Math.max(-12,Math.min(12,-((local.y-182)/scale+g.mittelpunkt[1])))*4)/4});}}>
       <rect x="20" y="15" width="560" height="335" rx="20" fill="#b9dba8" stroke="#547b69" strokeWidth="2"/>
       {(v.art==="baustelle"||v.art==="sicherheit")&&<><path d={`M${xy(-8,-8)[0]} 18V347`} stroke="#637f8c" strokeWidth={3*scale}/><path d={`M${xy(-8,-8)[0]} 28V337`} stroke="#fff4d3" strokeWidth="3" strokeDasharray="14 14"/><path d={`M25 ${xy(0,6.5)[1]}H574`} stroke="#f3d6ab" strokeWidth={1.2*scale}/></>}
-      {v.art!=="winkel"&&v.art!=="kran"&&<g><rect x={hx} y={hy} width={6*scale} height={5*scale} rx="3" fill="#dd623d" stroke="#553b34" strokeWidth="2"/><path d={`M${hx} ${hy+2.5*scale}h${6*scale}`} stroke="#ffba7d" strokeWidth="3"/><text x={hx+3*scale} y={hy+2.7*scale} textAnchor="middle" fill="white" fontSize="13">Haus</text></g>}
+      {v.art!=="winkel"&&v.art!=="kran"&&v.art!=="werkbank"&&<g><rect x={hx} y={hy} width={6*scale} height={5*scale} rx="3" fill="#dd623d" stroke="#553b34" strokeWidth="2"/><path d={`M${hx} ${hy+2.5*scale}h${6*scale}`} stroke="#ffba7d" strokeWidth="3"/><text x={hx+3*scale} y={hy+2.7*scale} textAnchor="middle" fill="white" fontSize="13">Haus</text></g>}
       {v.art === "baustelle" && <>{v.ziele.map(ziel => { const [x,y]=xy(ziel.position[0],ziel.position[2]);return <g key={ziel.id}><circle cx={x} cy={y} r="14" fill="#fff6df" stroke="#536a68" strokeWidth="2"/><text x={x} y={y+5} textAnchor="middle" fill="#354a48" fontSize="14">{ziel.label}</text></g>;})}{v.objekte.map((objekt,i)=>{const p=v.ziele.find(z=>z.id===antwort.platzierung[objekt.id])?.position??objekt.start;const [x,y]=xy(p[0],p[2]);return <g key={objekt.id}><rect x={x-12} y={y-10} width="24" height="20" rx="4" fill={ausgewaehlt===objekt.id?"#e8ad4b":"#158c96"} stroke="#304944" strokeWidth="2"/><text x={x} y={y+4} textAnchor="middle" fill="white" fontSize="12">{i+1}</text></g>;})}</>}
       {v.art === "sicherheit" && v.bereiche.map((bereich,i)=>{const fixed=!!props.bewertung&&bereich.gefaehrlich&&bereich.massnahmen.some(m=>m.id===antwort.platzierung[bereich.id]&&m.geeignet);const p=fixed&&bereich.modell==="palette"?[-4+i*2,0,1]:bereich.position;const [x,y]=xy(p[0],p[2]);return <g key={bereich.id}><circle cx={x} cy={y} r="17" fill={fixed?"#4a9a66":antwort.auswahl.includes(bereich.id)?"#ffbb35":"#fff6df"} stroke="#536a68" strokeWidth="2"/><text x={x} y={y+5} textAnchor="middle" fontSize="15" fill="#243b38">{i+1}</text>{fixed&&<text x={x} y={y-24} textAnchor="middle" fontSize="11" fill="#285c43">{bereich.modell==="palette"?"umgesetzt":"gesichert"}</text>}</g>;})}
       {g.darstellbar&&v.art==="plan"&&<g><rect x={hx-laenge*scale} y={hy} width={laenge*scale} height={5*scale} fill="#81c5bf" stroke="#1f7c83" strokeWidth="2" strokeDasharray="5 4"/><path d={`M${hx-laenge*scale} ${hy+5*scale+18}H${hx}`} stroke="#267a82" strokeWidth="2"/><text x={hx-laenge*scale/2} y={hy+5*scale+38} textAnchor="middle" fill="#245951" fontSize="13">Dein Anbau: {n(laenge)} m</text></g>}
       {g.darstellbar&&v.art==="winkel"&&<g stroke="#207b88" fill="none" strokeWidth="3"><path d={`M${ax} 30V330M40 ${ay}H560`} strokeWidth="1" strokeDasharray="4 5"/><path d={`M${ax} ${ay}L${px} ${py}L${bx} ${by}Z`}/><circle cx={px} cy={py} r="7" fill="#ffbb35"/><text x={ax-12} y={ay+22} fill="#354a48" stroke="none">A</text><text x={bx+8} y={by+22} fill="#354a48" stroke="none">B · {n(v.basisM)} m</text><text x={Math.max(80,Math.min(520,px))} y={Math.max(45,py-15)} textAnchor="middle" fill="#354a48" stroke="none" fontSize="13">C ({n(cx)} | {n(cy)})</text><text x="300" y="367" textAnchor="middle" fill="#354a48" stroke="none" fontSize="12">AC {n(Math.hypot(cx,cy))} m · BC {n(Math.hypot(cx-v.basisM,cy))} m</text></g>}
       {g.darstellbar&&v.art==="kran"&&<g stroke="#9c711e" strokeWidth="7" fill="none"><path d={`M${kx-3*scale} ${ky}H${kx+Math.max(20,radius+1)*scale}`}/><circle cx={kx} cy={ky} r="15" fill="#ffc83e" strokeWidth="3"/><rect x={lx-15} y={ly-12} width="30" height="24" fill="#e5a858" strokeWidth="2"/><path d={`M${kx} ${ky+40}H${lx}`} stroke="#1c7d8b" strokeWidth="2"/><text x={(kx+lx)/2} y={ky+64} textAnchor="middle" fill="#354a48" stroke="none" fontSize="13">Radius {n(radius)} m</text><text x="300" y="290" textAnchor="middle" fill="#354a48" stroke="none" fontSize="13">{v.lastKg===null?"Lastgewicht unbekannt":`Last ${n(v.lastKg)} kg`}</text></g>}
+      {v.art==="werkbank"&&v.plaetze.map((slot,i)=>{const teil=v.teile.find(t=>t.id===antwort.platzierung[slot.id]);return <g key={slot.id}><rect x={45+i*125} y={100} width="115" height="120" rx="12" fill={teil?.farbe??"#eff8f3"} stroke="#245561" strokeWidth="3"/><text x={102+i*125} y="135" textAnchor="middle" fill="#173b48">{i+1}</text><foreignObject x={50+i*125} y="150" width="105" height="100"><div style={{fontSize:12,color:"#173b48",textAlign:"center"}}>{teil?.label??"Platz frei"}</div></foreignObject></g>;})}
       {!g.darstellbar&&<text x="300" y="185" textAnchor="middle" fill="#4b5d4d" fontSize="13">Modell außerhalb des Zeichenbereichs</text>}
-      {v.art!=="winkel"&&<text x="300" y="377" textAnchor="middle" fill="#4e6257" fontSize="12">Maße in Metern · schematische Ersatzansicht · automatisch eingepasst</text>}
+      {v.art!=="winkel"&&<text x="300" y="377" textAnchor="middle" fill="#4e6257" fontSize="12">{v.art === "werkbank" ? "Funktionsplätze · Bauteile schematisch" : "Maße in Metern · schematische Ersatzansicht · automatisch eingepasst"}</text>}
     </svg>
     <p className={styles.fallbackNotice}>Die 3D-Ansicht ist auf diesem Gerät gerade nicht verfügbar. Du kannst die Aufgabe hier vollständig weiterbearbeiten.</p>
+    {v.art === "werkbank" && <div className={styles.fallbackControls}><div>{v.teile.map(t=><button type="button" key={t.id} aria-pressed={ausgewaehlt===t.id} onClick={()=>onAuswahl(t.id)}>{t.label}</button>)}</div><div>{v.plaetze.map((slot,i)=><button type="button" key={slot.id} disabled={!ausgewaehlt} onClick={()=>ausgewaehlt&&onAktion({typ:"platzieren",objektId:slot.id,zielId:ausgewaehlt})}>{i+1}. {slot.funktion}</button>)}</div></div>}
     {v.art === "baustelle" && <div className={styles.fallbackControls}><div>{v.objekte.map(o => <button type="button" key={o.id} aria-pressed={ausgewaehlt===o.id} onClick={() => onAuswahl(o.id)}>{o.label}{antwort.platzierung[o.id] ? " · platziert" : ""}</button>)}</div><div>{v.ziele.map((z,i) => <button type="button" key={z.id} disabled={!ausgewaehlt} onClick={() => ausgewaehlt && onAktion({typ:"platzieren",objektId:ausgewaehlt,zielId:z.id})}>{i+1}. {z.label}</button>)}</div></div>}
     {v.art === "sicherheit" && <div className={styles.fallbackControls}>{v.bereiche.map((g,i)=><button type="button" key={g.id} aria-pressed={antwort.auswahl.includes(g.id)} onClick={()=>onAktion({typ:"auswahl",id:g.id})}>{i+1}. {g.label}</button>)}</div>}
     {v.art === "plan" && <label className={styles.fallbackField}>Deine Modelllänge in m<input type="text" inputMode="decimal" value={antwort.werte.laenge ?? ""} onChange={e=>onAktion({typ:"wert",feld:"laenge",wert:e.target.value})}/></label>}
@@ -61,7 +64,11 @@ export function SpielBuehne(props: SpielBuehneProps) {
   const [status, setStatus] = useState<"pruefen"|"3d"|"ersatz">("pruefen");
   const [kamera, setKamera] = useState<SpielKamera>("perspektive");
   const [kameraSignal, setKameraSignal] = useState(0);
+  const [wiederholung, setWiederholung] = useState(0), [pausiert,setPausiert] = useState(false), [fortschritt,setFortschritt] = useState(0), [tempo,setTempo] = useState(1);
+  const meldeAblauf = useCallback((p:number)=>{setFortschritt(p);if(p===0)setPausiert(false);},[]);
+  const laufProps = {...props, testSignal:props.testSignal+wiederholung, pausiert, tempo, onAblauf:meldeAblauf};
   const geometrie = spielGeometrie(props.variante, props.antwort);
+  const verkehr=props.variante.art==="baustelle" ? spielVerkehr(props.variante,props.antwort) : null;
   const zahlText=(value:number)=>new Intl.NumberFormat("de-DE",{maximumFractionDigits:2}).format(value);
   useEffect(() => {
     const task = requestAnimationFrame(() => {
@@ -76,17 +83,26 @@ export function SpielBuehne(props: SpielBuehneProps) {
   }, []);
   const ersatz = <ErsatzBuehne {...props} />;
   const aendern = (ansicht: SpielKamera) => { setKamera(ansicht);setKameraSignal(s=>s+1); };
-  return <figure className={styles.stage} aria-label={`${namen[props.variante.art]} · interaktive Lernspielbühne`}>
+  return <figure data-werkbank={props.variante.art==="werkbank"} className={styles.stage} aria-label={`${namen[props.variante.art]} · interaktive Lernspielbühne`}>
     <div className={styles.stageHead}><div><span className={styles.liveDot} /><strong>{namen[props.variante.art]}</strong><span className={styles.sceneTag}>{status === "ersatz" ? "Draufsicht" : "3D · interaktiv"}</span></div>
       {status === "3d" && <div className={styles.cameraButtons} aria-label="Kamera"><button type="button" onClick={()=>aendern("perspektive")} aria-pressed={kamera==="perspektive"} title="Baustelle aus der Perspektive">◈ <span>Perspektive</span></button><button type="button" onClick={()=>aendern("plan")} aria-pressed={kamera==="plan"} title="Baustelle von oben">▦ <span>Von oben</span></button><button type="button" onClick={()=>setKameraSignal(s=>s+1)} title="Kamera zurücksetzen" aria-label="Kamera zurücksetzen">↺</button></div>}
     </div>
     <div className={styles.viewport}>
-      {status === "pruefen" ? <div className={styles.loading}>Die Baustelle wird vorbereitet …</div> : status === "ersatz" ? ersatz : <BuehnenGrenze key={props.variante.id} ersatz={ersatz} onFehler={()=>setStatus("ersatz")}><Canvas {...props} kamera={kamera} kameraSignal={kameraSignal} onFehler={()=>setStatus("ersatz")} /></BuehnenGrenze>}
+      {status === "pruefen" ? <div className={styles.loading}>Die Baustelle wird vorbereitet …</div> : status === "ersatz" ? ersatz : <BuehnenGrenze key={props.variante.id} ersatz={ersatz} onFehler={()=>setStatus("ersatz")}><Canvas {...laufProps} kamera={kamera} kameraSignal={kameraSignal} onFehler={()=>setStatus("ersatz")} /></BuehnenGrenze>}
+      {props.bewertung && <div className={styles.verdict} data-richtig={props.bewertung.richtig}><strong>{props.bewertung.richtig ? "✓ Funktion geprüft" : "↻ Finde die Ursache"}</strong><span>{props.bewertung.erreicht}/{props.bewertung.moeglich} Kriterien · {props.bewertung.richtig ? "Auftrag gelöst" : "Du kannst direkt verbessern"}</span></div>}
       {geometrie.hinweis && <p className={styles.modelNotice} role="status">{geometrie.hinweis}</p>}
       {status === "3d" && props.variante.art === "winkel" && geometrie.darstellbar && <div className={styles.sceneReadout} aria-live="polite"><strong>C ({zahlText(geometrie.x)} | {zahlText(geometrie.y)}) m</strong><span>AC {zahlText(Math.hypot(geometrie.x,geometrie.y))} m</span><span>BC {zahlText(Math.hypot(geometrie.x-props.variante.basisM,geometrie.y))} m</span></div>}
-      {status === "3d" && <div className={styles.sceneInstructions}><span>{props.variante.art === "baustelle" ? "Bauteil wählen → nummerierten Platz antippen" : props.variante.art === "sicherheit" ? "Baustelle erkunden · Bereiche antippen" : props.variante.art === "winkel" ? "Punkt C auf der Messfläche setzen" : props.variante.art === "kran" ? "Radius einstellen · Traglast prüfen" : "Deine Maße werden zum 3D-Modell"}</span><small>Ziehen: drehen · 2 Finger: zoomen</small></div>}
+      {status === "3d" && <div className={styles.sceneInstructions}><span>{props.variante.art === "werkbank" ? "Teil wählen → Funktionsplatz antippen" : props.variante.art === "baustelle" ? "Bauteil wählen → nummerierten Platz antippen" : props.variante.art === "sicherheit" ? "Baustelle erkunden · Bereiche antippen" : props.variante.art === "winkel" ? "Punkt C auf der Messfläche setzen" : props.variante.art === "kran" ? "Radius einstellen · Traglast prüfen" : "Deine Maße werden zum 3D-Modell"}</span><small>Ziehen: drehen · 2 Finger: zoomen</small></div>}
     </div>
-    <figcaption className={styles.caption}><span>Übungsmodell · {props.variante.art === "winkel" ? "Messraster 0,25 m" : "Maße in Metern"}</span><span>Deine Eingaben verändern die Szene.</span></figcaption>
+    <div className={styles.playback} aria-label="Funktionstest steuern">
+      <p role="status">{pausiert ? "Pause · dein Ablauf bleibt an dieser Stelle" : spielAblaufPhase(fortschritt)}</p>
+      {verkehr&&laufProps.testSignal>0&&<p className={styles.verkehr}>{verkehr.fahrspurFrei ? "✓ Fahrzeug: Fahrspur frei" : "⛔ Fahrzeug hält vor dem Hindernis"}<br/>{verkehr.personenwegFrei ? "✓ Person: Fußweg frei" : "⛔ Person hält vor dem Hindernis"}</p>}
+      <progress max={1} value={fortschritt} aria-label="Fortschritt des sichtbaren Funktionstests"/>
+      <div><button type="button" onClick={()=>{if(!props.bewertung&&props.onVorschau?.()===false)return;setFortschritt(0);setPausiert(false);setWiederholung(n=>n+1);}}>▶ {fortschritt>0 ? "Test wiederholen" : "Ausprobieren"}</button><button type="button" disabled={!laufProps.testSignal||fortschritt>=1} onClick={()=>setPausiert(p=>!p)}>{pausiert ? "▶ Weiter" : "Ⅱ Pause"}</button><label>Tempo<select aria-label="Ablauftempo" value={tempo} onChange={e=>setTempo(Number(e.target.value))}><option value={.5}>Langsam</option><option value={1}>Normal</option><option value={1.5}>Schneller</option></select></label></div>
+      {!props.bewertung && <small>Teste deine Anordnung schon vor der Abgabe. Das gilt als genutzte Hilfe und vergibt keine Punkte.</small>}
+      {status==="ersatz"&&props.bewertung&&<button type="button" onClick={()=>setFortschritt(p=>p>=1?0:Math.min(1,p+.25))}>Nächsten Kontrollschritt anzeigen</button>}
+    </div>
+    <figcaption className={styles.caption}><span>Übungsmodell · {props.variante.art === "werkbank" ? "Funktionsplätze · Bauteile schematisch" : props.variante.art === "winkel" ? "Messraster 0,25 m" : "Maße in Metern"}</span><span>Deine Eingaben verändern die Szene.</span></figcaption>
   </figure>;
 }
 

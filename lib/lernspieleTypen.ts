@@ -1,6 +1,6 @@
 import type { Bewertung } from "@/content/schema";
 
-export type SpielArt = "baustelle" | "sicherheit" | "plan" | "winkel" | "kran";
+export type SpielArt = "baustelle" | "sicherheit" | "plan" | "winkel" | "kran" | "werkbank";
 export type SpielPosition = [number, number, number];
 export interface SpielVarianteBasis {
   id: string; art: SpielArt; titel: string; auftrag: string; gegeben: string[];
@@ -32,7 +32,14 @@ export interface KranVariante extends SpielVarianteBasis {
   art: "kran"; lastKg: number | null; zielRadiusM: number;
   tabelle: { radiusM: number; maxKg: number }[];
 }
-export type SpielVariante = BaustellenVariante | SicherheitsVariante | PlanVariante | WinkelVariante | KranVariante;
+export type WerkstueckForm = "platte" | "holz" | "ziegel" | "schiefer" | "rinne" | "rohr" | "metall" | "reet" | "solar" | "vlies";
+export interface WerkbankVariante extends SpielVarianteBasis {
+  art: "werkbank"; szene: WerkstueckForm; modus: "bauen" | "anschluss" | "reparieren";
+  plaetze: { id: string; label: string; funktion: string }[];
+  teile: { id: string; label: string; form: WerkstueckForm; farbe: string }[];
+  loesung: Record<string, string>; startBelegung: Record<string, string>;
+}
+export type SpielVariante = BaustellenVariante | SicherheitsVariante | PlanVariante | WinkelVariante | KranVariante | WerkbankVariante;
 export interface SpielAuftrag { id: string; titel: string; lernziel: string; varianten: [SpielVariante, SpielVariante] }
 export interface LernspielDefinition {
   id: string; version: number; lfId: string; art: SpielArt; titel: string; kurz: string;
@@ -61,4 +68,6 @@ export interface SpielBuehneProps {
   variante: SpielVariante; antwort: SpielAntwort; ausgewaehlt: string | null;
   onAuswahl: (id: string) => void; onAktion: (aktion: SpielAktion) => void;
   bewertung: SpielBewertung | null; testSignal: number; reduziert: boolean;
+  onVorschau?: () => boolean;
+  pausiert?: boolean; tempo?: number; onAblauf?: (fortschritt: number) => void;
 }

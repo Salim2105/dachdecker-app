@@ -18,6 +18,7 @@ describe("fachliche Spielbewertung", () => {
     else if (v.art === "sicherheit") r.auswahl.pop();
     else if (v.art === "plan") r.werte.einheit = "cm" === r.werte.einheit ? "m" : "cm";
     else if (v.art === "winkel") r.werte.y = String(-Number(r.werte.y));
+    else if (v.art === "werkbank") r.platzierung[v.plaetze[0].id] = "ersatz";
     else r.werte.radius = "4";
     expect(bewerteSpielAntwort(v, r).richtig).toBe(false);
   });

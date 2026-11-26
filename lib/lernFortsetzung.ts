@@ -59,7 +59,7 @@ export function letzterLernschritt(href: string, now = Date.now()): Lernschritt 
       const stand = ladeLernspielStand(spiel.id);
       if (!stand || stand.abgeschlossenAm !== null) return null;
       const auftrag = stand.definition.auftraege[stand.auftragIndex];
-      return { href, titel: stand.definition.titel, bereich: "Lernspiele · LF1",
+      return { href, titel: stand.definition.titel, bereich: "Lernspiele · " + stand.definition.lfId.replace(/^lf0?/, "LF").toUpperCase(),
         schritt: "Auftrag " + (stand.auftragIndex + 1) + " von " + stand.definition.auftraege.length + " · " + auftrag.titel,
         minuten: stand.definition.minuten };
     } catch { return null; }

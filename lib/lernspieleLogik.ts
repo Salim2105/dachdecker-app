@@ -3,7 +3,7 @@ import type {
   SpielKriterium, SpielVariante,
 } from "@/lib/lernspieleTypen";
 
-const arten = ["baustelle", "sicherheit", "plan", "winkel", "kran"];
+const arten = ["baustelle", "sicherheit", "plan", "winkel", "kran", "werkbank"];
 const isRecord = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v) && [Object.prototype, null].includes(Object.getPrototypeOf(v));
 const text = (v: unknown): v is string => typeof v === "string" && v.trim().length > 0;
 const sichereId = (v: unknown): v is string => typeof v === "string" && /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(v) && !["prototype", "constructor"].includes(v);
@@ -37,7 +37,7 @@ function felder(v: SpielVariante): string[] {
 
 export function neueSpielAntwort(v: SpielVariante): SpielAntwort {
   return {
-    platzierung: {}, auswahl: [],
+    platzierung: v.art === "werkbank" ? { ...v.startBelegung } : {}, auswahl: [],
     werte: Object.fromEntries(felder(v).map(f => [f, v.art === "winkel" && (f === "x" || f === "y") ? String(v.startPunkt[f === "x" ? 0 : 1]) : ""])),
   };
 }
@@ -50,6 +50,7 @@ export function validSpielAntwort(v: SpielVariante, value: unknown): value is Sp
     !Object.values(value.platzierung).every(text) || !Object.values(value.werte).every(w => typeof w === "string" && w.length <= 200) ||
     Object.keys(value.werte).some(k => !felder(v).includes(k))) return false;
   const r = value as unknown as SpielAntwort;
+  if (v.art === "werkbank") return r.auswahl.length === 0 && Object.entries(r.platzierung).every(([slot, teil]) => v.plaetze.some(p => p.id === slot) && v.teile.some(t => t.id === teil));
   if (v.art === "baustelle") return r.auswahl.length === 0 && Object.entries(r.platzierung).every(([objekt, ziel]) => v.objekte.some(o => o.id === objekt) && v.ziele.some(z => z.id === ziel));
   if (v.art === "sicherheit") return r.auswahl.every(id => v.bereiche.some(b => b.id === id)) && Object.entries(r.platzierung).every(([id, massnahme]) => v.bereiche.some(b => b.id === id && b.massnahmen.some(m => m.id === massnahme)));
   return r.auswahl.length === 0 && Object.keys(r.platzierung).length === 0;
@@ -60,15 +61,18 @@ export function spielAktion(v: SpielVariante, antwort: SpielAntwort, aktion: Spi
     ? { platzierung: { ...antwort.platzierung }, auswahl: [...antwort.auswahl], werte: { ...antwort.werte } }
     : neueSpielAntwort(v);
   if (aktion.typ === "platzieren") {
-    const bekannt = v.art === "baustelle" ? v.objekte.some(o => o.id === aktion.objektId) : v.art === "sicherheit" && v.bereiche.some(b => b.id === aktion.objektId);
+    const bekannt = v.art === "werkbank" ? v.plaetze.some(p => p.id === aktion.objektId) : v.art === "baustelle" ? v.objekte.some(o => o.id === aktion.objektId) : v.art === "sicherheit" && v.bereiche.some(b => b.id === aktion.objektId);
     if (bekannt && aktion.zielId === "") {
       delete r.platzierung[aktion.objektId];
       return r;
     }
-    const erlaubt = v.art === "baustelle"
+    const erlaubt = v.art === "werkbank" ? v.plaetze.some(p => p.id === aktion.objektId) && v.teile.some(t => t.id === aktion.zielId) : v.art === "baustelle"
       ? v.objekte.some(o => o.id === aktion.objektId) && v.ziele.some(z => z.id === aktion.zielId)
       : v.art === "sicherheit" && v.bereiche.some(b => b.id === aktion.objektId && b.massnahmen.some(m => m.id === aktion.zielId));
-    if (erlaubt) r.platzierung[aktion.objektId] = aktion.zielId;
+    if (erlaubt) {
+      if (v.art === "werkbank") for (const [slot,teil] of Object.entries(r.platzierung)) if (teil === aktion.zielId && slot !== aktion.objektId) delete r.platzierung[slot];
+      r.platzierung[aktion.objektId] = aktion.zielId;
+    }
   } else if (aktion.typ === "auswahl" && v.art === "sicherheit" && v.bereiche.some(b => b.id === aktion.id)) {
     if (r.auswahl.includes(aktion.id)) {
       r.auswahl = r.auswahl.filter(id => id !== aktion.id);
@@ -85,6 +89,7 @@ export function spielAktion(v: SpielVariante, antwort: SpielAntwort, aktion: Spi
 export function spielAntwortVollstaendig(v: SpielVariante, antwort: SpielAntwort): boolean {
   if (!validSpielAntwort(v, antwort)) return false;
   switch (v.art) {
+    case "werkbank": return v.plaetze.every(p => !!antwort.platzierung[p.id]);
     case "baustelle": return v.objekte.every(o => !!antwort.platzierung[o.id]);
     case "sicherheit": return antwort.auswahl.length > 0 && antwort.auswahl.every(id => !!antwort.platzierung[id]);
     case "plan": return dezimal(antwort.werte.wert) !== null && dezimal(antwort.werte.laenge) !== null && ["m", "cm"].includes(antwort.werte.einheit?.trim());
@@ -106,6 +111,9 @@ export function bewerteSpielAntwort(v: SpielVariante, antwort: SpielAntwort): Sp
     kriterien.push({ id, titel, richtig: gueltig && richtig, erklaerung });
   }
   switch (v.art) {
+    case "werkbank":
+      for (const p of v.plaetze) kriterium(`platz-${p.id}`, p.label, r.platzierung[p.id] === v.loesung[p.id], `${p.funktion} Hier gehört „${v.teile.find(t => t.id === v.loesung[p.id])!.label}“ hin.`);
+      break;
     case "baustelle":
       for (const o of v.objekte) {
         const ziel = r.platzierung[o.id];
@@ -146,6 +154,7 @@ export function bewerteSpielAntwort(v: SpielVariante, antwort: SpielAntwort): Sp
 export function spielMusterAntwort(v: SpielVariante): SpielAntwort {
   const r = neueSpielAntwort(v);
   switch (v.art) {
+    case "werkbank": r.platzierung = { ...v.loesung }; break;
     case "baustelle": {
       const layout = v;
       // Backtracking statt greedy: Alternative Flächen können für das nächste
@@ -184,6 +193,16 @@ function validVariante(value: unknown, art: unknown): value is SpielVariante {
   if (!isRecord(value) || value.art !== art || !sichereId(value.id) || !["titel", "auftrag", "hinweis", "erklaerung", "modellgrenze"].every(k => text(value[k])) || !texte(value.gegeben)) return false;
   const v = value;
   switch (v.art) {
+    case "werkbank": {
+      const formen = ["platte", "holz", "ziegel", "schiefer", "rinne", "rohr", "metall", "reet", "solar", "vlies"];
+      if (!nurFelder(v, [...basisFelder, "szene", "modus", "plaetze", "teile", "loesung", "startBelegung"]) || !formen.includes(v.szene as string) || !["bauen", "anschluss", "reparieren"].includes(v.modus as string) ||
+        !liste(v.plaetze) || v.plaetze.length < 2 || v.plaetze.length > 6 || !v.plaetze.every(p => isRecord(p) && nurFelder(p,["id","label","funktion"]) && sichereId(p.id) && text(p.label) && text(p.funktion)) ||
+        !liste(v.teile) || v.teile.length < 3 || v.teile.length > 8 || !v.teile.every(t => isRecord(t) && nurFelder(t,["id","label","form","farbe"]) && sichereId(t.id) && text(t.label) && formen.includes(t.form as string) && typeof t.farbe === "string" && /^#[0-9a-f]{6}$/i.test(t.farbe)) ||
+        !isRecord(v.loesung) || !isRecord(v.startBelegung)) return false;
+      const w = v as unknown as Extract<SpielVariante,{art:"werkbank"}>;
+      const zuordnung = (r: Record<string,string>) => Object.entries(r).every(([slot,teil]) => w.plaetze.some(p=>p.id===slot) && w.teile.some(t=>t.id===teil));
+      return eindeutig(w.plaetze.map(p=>p.id)) && eindeutig(w.teile.map(t=>t.id)) && Object.keys(w.loesung).length === w.plaetze.length && zuordnung(w.loesung) && zuordnung(w.startBelegung) && Object.entries(w.loesung).some(([k,v])=>w.startBelegung[k]!==v);
+    }
     case "baustelle": {
       if (!nurFelder(v, [...basisFelder, "ziele", "objekte"]) || !liste(v.ziele) || v.ziele.length < 3 || !v.ziele.every(z => isRecord(z) && nurFelder(z, ["id", "label", "position", "beschreibung"]) && sichereId(z.id) && ["label", "beschreibung"].every(k => text(z[k])) && position(z.position)) ||
         !liste(v.objekte) || v.objekte.length < 2 || !v.objekte.every(o => isRecord(o) && nurFelder(o, ["id", "label", "modell", "start", "gueltigeZiele"]) && sichereId(o.id) && text(o.label) && ["palette", "wagen", "bauwagen"].includes(o.modell as string) && position(o.start) && texte(o.gueltigeZiele) && o.gueltigeZiele.every(sichereId) && eindeutig(o.gueltigeZiele))) return false;

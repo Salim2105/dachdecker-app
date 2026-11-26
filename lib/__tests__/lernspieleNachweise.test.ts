@@ -36,10 +36,10 @@ describe("Lernspiel-Abgaben ehrlich und einmalig auswerten", () => {
       syncLernspielNachweise(s);
       const signal = ladeLernsignale().find(x => x.id === `lernspiel:${abgabe.id}`)!;
       expect(signal).toMatchObject({ quelle:"projekt", aufgabeId:auftrag.varianten[variante].id,
-        lernzielId:spiel.einheitIds[0], am:abgabe.am, richtig:true, hilfen:[], route:`/lernen/lf01/spiele#${spiel.id}` });
+        lernzielId:spiel.einheitIds[0], am:abgabe.am, richtig:true, hilfen:[], route:`/lernen/${spiel.lfId}/spiele#${spiel.id}` });
       expect(signal.thema).toContain("Lernspiel:");
     }
-    expect(ladeLernsignale()).toHaveLength(10);
+    expect(ladeLernsignale()).toHaveLength(LERNSPIELE.length * 2);
     expect(ladeFortschritt()).toEqual({});
     expect(ladeKompetenzNachweise()).toEqual([]);
     expect(loadReviewRecords()).toEqual({});

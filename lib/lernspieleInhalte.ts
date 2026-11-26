@@ -1,3 +1,4 @@
+import { WERKSTATT_SPIELE } from "@/lib/lernspieleWerkstattInhalte";
 import type {
   BaustellenVariante, KranVariante, LernspielDefinition, PlanVariante,
   SicherheitsVariante, SpielAuftrag, SpielGefahr, SpielObjekt, SpielVariante,
@@ -120,7 +121,7 @@ function auftrag(id: string, titel: string, lernziel: string, a: SpielVariante, 
   return { id, titel, lernziel, varianten: [a, b] };
 }
 
-export const LERNSPIELE: LernspielDefinition[] = [
+const LF1_SPIELE: LernspielDefinition[] = [
   {
     id: "lf01-baustelle", version: 1, lfId: "lf01", art: "baustelle", titel: "Baustelle im Team einrichten", kurz: "Material und Einrichtungen bewegen, sichere Wege freihalten.",
     lernziel: "Du kannst Materialfluss und Personenwege im Baustelleneinrichtungsplan gemeinsam prüfen.", minuten: 10,
@@ -196,6 +197,8 @@ export const LERNSPIELE: LernspielDefinition[] = [
     ],
   },
 ];
+
+export const LERNSPIELE = [...LF1_SPIELE, ...WERKSTATT_SPIELE];
 
 export function getLernspiel(id: string): LernspielDefinition | undefined { return LERNSPIELE.find(s => s.id === id); }
 export function lernspieleFuer(lfId: string): LernspielDefinition[] { return LERNSPIELE.filter(s => s.lfId === lfId); }

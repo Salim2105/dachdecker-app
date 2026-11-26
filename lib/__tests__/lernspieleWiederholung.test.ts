@@ -20,7 +20,7 @@ describe("kurze Lernspiel-Bildfragen in der Tagesrunde", () => {
     expect(LERNSPIEL_WIEDERHOLUNGEN).toHaveLength(10);
     expect(new Set(LERNSPIEL_WIEDERHOLUNGEN.map(a => a.id)).size).toBe(10);
     expect(BILD_AUFGABEN).toHaveLength(24);
-    for (const spiel of LERNSPIELE) {
+    for (const spiel of LERNSPIELE.filter(s=>s.lfId==="lf01")) {
       const fragen = LERNSPIEL_WIEDERHOLUNGEN.filter(a => a.id.startsWith(`spiel-${spiel.id}-`));
       expect(fragen).toHaveLength(2);
       for (const a of fragen) {

@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { getCurriculum } from "@/lib/curriculum";
-import { getLernspiel, lernspieleFuer, LERNSPIELE } from "@/lib/lernspieleInhalte";
+import { getLernspiel, lernspieleFuer, LERNSPIELE as ALLE_SPIELE } from "@/lib/lernspieleInhalte";
 import { bewerteSpielAntwort, neueSpielAntwort, spielAntwortVollstaendig, spielMusterAntwort, validSpielDefinition } from "@/lib/lernspieleLogik";
 
+const LERNSPIELE = ALLE_SPIELE.filter(s=>s.lfId === "lf01");
 const varianten = LERNSPIELE.flatMap(s => s.auftraege.flatMap(a => a.varianten));
 
 describe("LF1-Lernspielinhalte", () => {
@@ -11,7 +12,7 @@ describe("LF1-Lernspielinhalte", () => {
     expect(varianten).toHaveLength(30);
     expect(new Set(varianten.map(v => v.id)).size).toBe(30);
     expect(lernspieleFuer("lf01")).toEqual(LERNSPIELE);
-    expect(lernspieleFuer("lf02")).toEqual([]);
+    expect(lernspieleFuer("lf02")).toHaveLength(1);
     expect(getLernspiel("unbekannt")).toBeUndefined();
     const einheitIds = new Set(getCurriculum("lf01")!.kapitel.flatMap(k => k.einheiten.map(e => e.id)));
     for (const spiel of LERNSPIELE) {
