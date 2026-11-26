@@ -7,6 +7,7 @@ import type { BildAufgabe } from "@/lib/bildtraining";
 import type { LernHinweis, LernKategorie } from "@/lib/lernHinweise";
 import { pruefungsTransferFamilie, pruefungsTransferRef, PRUEFUNGS_TRANSFER_ROUTE } from "@/lib/pruefungsTransfer";
 import { getWerkstattWiederholung, werkstattWiederholungRoute } from "@/lib/werkstattWiederholung";
+import { getLernspielWiederholung, lernspielWiederholungRoute } from "@/lib/lernspieleWiederholung";
 
 export function aufbauNacharbeit(a:AufbauAufgabe,antworten:Record<string,AufbauAntwort>,r:AufbauErgebnis):LernHinweis[]{
  const basis={lernzielId:a.einheitId,route:`/grundlagen/mathe#${a.einheitId}`,thema:a.titel};
@@ -40,6 +41,12 @@ export function projektAktivNacharbeit(p:BauProjekt,key:keyof BauProjekt["aktivi
   hinweis:r.richtig?`„${a.titel}“ wurde richtig bearbeitet.`:`Bei „${a.titel}“ passen ${r.erreicht} von ${r.moeglich} bewerteten Zusammenhängen. ${auftrag?"Trenne gegebene Angaben, gesuchte Leistung und noch offene Fragen.":ablauf?"Ordne Prüfen und Planen vor der Ausführung ein; schließe mit der Kontrolle ab.":a.erklaerung}`}];
 }
 export function bildNacharbeit(a:BildAufgabe,antwort:AktivitaetAntwort):LernHinweis[]{
+ const spiel=getLernspielWiederholung(a.id),spielRoute=lernspielWiederholungRoute(a.id);
+ if(spiel&&spielRoute){
+  const r=bewerteAktivitaet(a.aktivitaet,antwort);
+  const kategorie:LernKategorie=a.id.startsWith("spiel-lf01-plan-")||a.id.startsWith("spiel-lf01-winkel-")?"rechenweg":a.id.startsWith("spiel-lf01-baustelle-")?"ablauf":"fachwissen";
+  return [{kategorie,lernzielId:a.lernzielIds[0],route:spielRoute,thema:`Lernspiel: ${a.titel}`,richtig:r.richtig,hinweis:r.richtig?"Den dargestellten Schulfall richtig gelöst.":a.aktivitaet.erklaerung}];
+ }
  if(a.medienRef&&a.id.startsWith("dach3d-")){
   const r=bewerteAktivitaet(a.aktivitaet,antwort);
   return [{kategorie:a.medienRef.detailId==="g06"||a.medienRef.detailId==="f02"?"wasserweg":"fachwissen",lernzielId:a.lernzielIds[0],route:`/projekte#dach-${a.medienRef.form}-${a.medienRef.detailId}`,thema:a.titel,richtig:r.richtig,hinweis:r.richtig?"Den dargestellten Zusammenhang des Dachdetails richtig erkannt.":a.aktivitaet.erklaerung}];

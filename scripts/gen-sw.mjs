@@ -28,7 +28,7 @@ function dateienIn(wurzel) {
   });
 }
 export function createServiceWorker({ cacheName, shell }) {
-  const kernShell = shell.filter((url) => !url.startsWith("/dach-medien/") && !grossesVideo(url));
+  const kernShell = shell.filter((url) => !url.startsWith("/dach-medien/") && !url.startsWith("/lernspiele/modelle/") && !grossesVideo(url));
   return `// Automatisch erzeugt von scripts/gen-sw.mjs — nicht von Hand ändern.
 const CACHE = ${JSON.stringify(cacheName)};
 const CACHE_PREFIX = ${JSON.stringify(CACHE_PREFIX)};

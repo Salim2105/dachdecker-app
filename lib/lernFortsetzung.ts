@@ -1,4 +1,6 @@
 import { appStorage } from "@/lib/lernSpeicher";
+import { getLernspiel } from "@/lib/lernspieleInhalte";
+import { ladeLernspielStand } from "@/lib/lernspieleStand";
 import { offenerPraxisVideoLernStand } from "@/lib/praxisVideoLernStand";
 import { getAufgaben } from "@/lib/content";
 import { getLernfeld } from "@/lib/lernfelder";
@@ -49,6 +51,19 @@ export function letzterLernschritt(href: string, now = Date.now()): Lernschritt 
   if (url.origin !== "https://lernen.local") return null;
   const hash = url.hash.slice(1);
   const teile = url.pathname.split("/").filter(Boolean);
+
+  if (teile.length === 3 && teile[0] === "lernen" && teile[2] === "spiele" && !url.search && hash) {
+    const spiel = getLernspiel(hash);
+    if (!spiel || spiel.lfId !== teile[1]) return null;
+    try {
+      const stand = ladeLernspielStand(spiel.id);
+      if (!stand || stand.abgeschlossenAm !== null) return null;
+      const auftrag = stand.definition.auftraege[stand.auftragIndex];
+      return { href, titel: stand.definition.titel, bereich: "Lernspiele · LF1",
+        schritt: "Auftrag " + (stand.auftragIndex + 1) + " von " + stand.definition.auftraege.length + " · " + auftrag.titel,
+        minuten: stand.definition.minuten };
+    } catch { return null; }
+  }
 
   if (teile[0] === "lernen" && !hash) {
     const feld = getLernfeld(teile[1]);

@@ -1,0 +1,47 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import ts from "typescript";
+
+// These two pure modules only import types. Use the existing TypeScript compiler
+// so the build checker does not depend on Node's native .ts module loader.
+async function lernmodul(datei) {
+  const source = await readFile(new URL("../lib/" + datei, import.meta.url), "utf8");
+  const { outputText } = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } });
+  return import("data:text/javascript;base64," + Buffer.from(outputText).toString("base64"));
+}
+const [{ LERNSPIELE }, { bewerteSpielAntwort, spielAntwortVollstaendig, spielMusterAntwort, validSpielDefinition }] = await Promise.all([
+  lernmodul("lernspieleInhalte.ts"), lernmodul("lernspieleLogik.ts"),
+]);
+
+const wurzel = new URL("../", import.meta.url);
+const manifest = JSON.parse(await readFile(new URL("public/lernspiele/v1/covers-manifest.json", wurzel), "utf8"));
+assert.equal(LERNSPIELE.length, 5);
+assert.equal(new Set(LERNSPIELE.map(s => s.id)).size, 5);
+let varianten = 0, bytes = 0;
+for (const spiel of LERNSPIELE) {
+  assert(validSpielDefinition(spiel), "Ungültiges Lernspiel: " + spiel.id);
+  assert.equal(spiel.auftraege.length, 3);
+  for (const auftrag of spiel.auftraege) {
+    assert.equal(auftrag.varianten.length, 2);
+    for (const variante of auftrag.varianten) {
+      const antwort = spielMusterAntwort(variante);
+      assert(spielAntwortVollstaendig(variante, antwort), "Unvollständige Musterantwort: " + variante.id);
+      assert(bewerteSpielAntwort(variante, antwort).richtig, "Falsche Musterantwort: " + variante.id);
+      varianten++;
+    }
+  }
+  const cover = manifest.covers.find(c => c.id === spiel.art);
+  assert(cover && cover.src === "/lernspiele/v1/" + spiel.art + ".webp");
+  assert(cover.width === 960 && cover.height === 640);
+  const datei = await readFile(new URL("public" + cover.src, wurzel));
+  assert(datei.length === cover.bytes && datei.length <= 250 * 1024, "Cover-Größenlimit: " + spiel.art);
+  assert.equal(createHash("sha256").update(datei).digest("hex"), cover.sha256, "Cover-Prüfsumme: " + spiel.art);
+  assert.equal(datei.toString("ascii", 0, 4), "RIFF");
+  assert.equal(datei.toString("ascii", 8, 12), "WEBP");
+  bytes += datei.length;
+}
+const figur = await readFile(new URL("public/lernspiele/v1/azubi.png", wurzel));
+assert(figur.length < 2 * 1024 * 1024, "Die Begleitfigur überschreitet das Grundpaket-Budget.");
+assert.equal(figur.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
+console.log("Lernspiele geprüft: 5 Spiele, 15 Aufträge, " + varianten + " lösbare Varianten; fünf geprüfte Cover und Begleitfigur (" + ((bytes + figur.length) / 1024 / 1024).toFixed(2) + " MiB).");

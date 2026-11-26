@@ -59,6 +59,14 @@ function harness(shell: string[] = ["/", "/_next/app.js"], failed: string[] = []
 }
 
 describe("Service Worker mit ausdrücklich freigegebenen Updates", () => {
+  it("speichert kleine Lernspielansichten, ohne künftige große Spielmodelle vorab zu laden", async () => {
+    const h = harness(["/", "/lernen/lf01/spiele", "/lernspiele/v1/baustelle.webp", "/lernspiele/modelle/v1/baustelle.glb"]);
+    await h.dispatch("install");
+    const kern = h.stores.get(h.cacheName)!;
+    expect(kern.has(ORIGIN + "/lernen/lf01/spiele")).toBe(true);
+    expect(kern.has(ORIGIN + "/lernspiele/v1/baustelle.webp")).toBe(true);
+    expect([...kern.keys()].some(url => url.includes("/lernspiele/modelle/"))).toBe(false);
+  });
   it("reserviert das höhere Filmbudget nur für die drei bekannten neuen Werkstattfassungen", () => {
     expect(praxisVideoByteBudget("/praxisvideos/v2/werkstatt-falzziegel-schnitt.mp4")).toBe(25 * 1024 * 1024);
     expect(praxisVideoByteBudget("/praxisvideos/v1/werkstatt-falzziegel-schnitt.mp4")).toBe(15 * 1024 * 1024);

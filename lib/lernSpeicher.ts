@@ -191,6 +191,30 @@ export async function flushStorage(): Promise<void> {
     return;
   }
 }
+
+/** Reload another window's durable strings after acquiring the editor's lock.
+ * Keep the current cache if either the read or a pending local write fails.
+ */
+export async function refreshStorage(): Promise<void> {
+  await initializeStorage();
+  for (;;) {
+    await flushStorage();
+    if (!database) return; // localStorage already reads the shared current value.
+    const before = sequence;
+    const tx = database.transaction("strings", "readonly"), done = complete(tx);
+    const [values, keys] = await Promise.all([
+      request(tx.objectStore("strings").getAll()),
+      request(tx.objectStore("strings").getAllKeys()),
+    ]);
+    await done;
+    // A shell setting may have changed while the read was in progress. Commit
+    // that change before retrying instead of replacing an unsaved cache value.
+    if (sequence !== before || dirty.size) continue;
+    cache = new Map(keys.map((key, i) => [String(key), String(values[i])]));
+    return;
+  }
+}
+
 export async function retryStorageWrites(): Promise<void> {
   await initializeStorage();
   await persistDirty();

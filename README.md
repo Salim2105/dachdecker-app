@@ -2,7 +2,9 @@
 
 Lokale Lernapp für die Dachdecker-Ausbildung mit Mac-Oberfläche und offline nutzbarem Web-Export. Bestehende Lernfelder, Schulbuchbezüge und Aufgaben-IDs bleiben erhalten.
 
-Neu in **0.17.1**: [Übungen direkt wiederholen](docs/uebungen-wiederholen-0.17.1.md). Nach einer Quizantwort und am Ende einer Fachwissen-Einheit öffnet „Diese Übung wiederholen“ einen neuen Bearbeitungsversuch. Erste Bewertungen, Wiederholungstermine und frühere Notizen bleiben erhalten.
+Neu in **0.18.0**: [Fünf interaktive Lernspiele in LF1](docs/lernspiele-0.18.md). Der neue Button „Lernspiele“ öffnet eine eigene 3D-Spieleseite zu Baustelleneinrichtung, Sicherheit, Maßstab, Vermessung und Kranausladung. Die bisherige App und ihre 16 Bereiche bleiben erhalten.
+
+Seit **0.17.1**: [Übungen direkt wiederholen](docs/uebungen-wiederholen-0.17.1.md). Nach einer Quizantwort und am Ende einer Fachwissen-Einheit öffnet „Diese Übung wiederholen“ einen neuen Bearbeitungsversuch. Erste Bewertungen, Wiederholungstermine und frühere Notizen bleiben erhalten.
 
 Seit **0.17.0**: [Themen gemeinsam finden und übersichtlicher weiterlernen](docs/uebersicht-0.17.md) mit einer gemeinsamen Suche, einklappbaren Menügruppen, „Handwerk & Projekte“, passenden Lernverbindungen und dem gemeinsamen Menü „Mehr“ für Darstellung und Service. Die 16 Bereiche und bisherigen Lernstände bleiben erhalten.
 
@@ -68,6 +70,7 @@ npm test
 npx tsc --noEmit
 npm run lint
 npm run studio:check
+npm run games:check
 npm run build
 npm run export
 ```

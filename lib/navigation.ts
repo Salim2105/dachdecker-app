@@ -34,7 +34,7 @@ export const navigationsZiel=(e:NavigationEintrag)=>e.katalog?`${e.href}?ansicht
 export function aktiverBereich(url:string):string|null{
  const path=url.split(/[?#]/)[0].replace(/\/+$/,"")||"/";
  if(/^\/lernen\/[^/]+\/ueben$/.test(path))return "/ueben";
- if(/^\/lernen\/[^/]+$/.test(path))return "/lernen";
+ if(/^\/lernen\/[^/]+(?:\/spiele)?$/.test(path))return "/lernen";
  if(path==="/lernweg")return "/praxis";
  return [SUCH_NAV,...WERKSTATT_NAV,...SERVICE_NAV].find(e=>e.href===path)?.href??null;
 }

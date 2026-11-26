@@ -9,6 +9,7 @@ import { BILD_AUFGABEN, type BildAufgabe } from "@/lib/bildtraining";
 import { WERKSTATT_WIEDERHOLUNGEN, getWerkstattWiederholung, werkstattWiederholungRoute } from "@/lib/werkstattWiederholung";
 import { istPraxisSvg } from "@/lib/praxisVorbereitung";
 import { DACH_WIEDERHOLUNGEN, getDachWiederholung, dachWiederholungRoute, istDachBildRef } from "@/lib/dach3dAufgaben";
+import { LERNSPIEL_WIEDERHOLUNGEN, getLernspielWiederholung, lernspielWiederholungRoute } from "@/lib/lernspieleWiederholung";
 import type { AktivitaetAntwort } from "@/lib/aktivitaeten";
 import { DEUTSCH_EINHEITEN, ENGLISCH_EINHEITEN, type SprachAufgabe } from "@/lib/sprachWerkstatt";
 import { berechneSchritte } from "@/lib/calc";
@@ -50,7 +51,8 @@ export function getReviewTasks():ReviewTask[] {
     return {ref:{quelle:"projekt",id:a.id,version:a.version,lernzielIds:a.lernzielIds},titel:a.titel,thema:a.titel,route:a.route,sekunden:a.sekunden,tief:true,payload:{typ:"projekt",aufgabe:a}};
   });
   const dach:ReviewTask[]=DACH_WIEDERHOLUNGEN.map(a=>({ref:{quelle:"bild",id:a.id,version:a.version,lernzielIds:a.lernzielIds},titel:a.titel,thema:a.titel,route:dachWiederholungRoute(a.id)!,sekunden:a.minuten*60,tief:false,payload:{typ:"bild",aufgabe:a}}));
-  base=[...fach,...mathe,...sprache,...aufbau,...projekt,...bild,...werkstatt,...pruefungsTransfer,...dach];return base;
+  const lernspiele:ReviewTask[]=LERNSPIEL_WIEDERHOLUNGEN.map(a=>({ref:{quelle:"bild",id:a.id,version:a.version,lernzielIds:a.lernzielIds},titel:a.titel,thema:`Lernspiel: ${a.titel}`,route:lernspielWiederholungRoute(a.id)!,sekunden:a.minuten*60,tief:false,payload:{typ:"bild",aufgabe:a}}));
+  base=[...fach,...mathe,...sprache,...aufbau,...projekt,...bild,...werkstatt,...pruefungsTransfer,...dach,...lernspiele];return base;
 }
 export function freezeReviewTask(task:ReviewTask,random:()=>number=Math.random):ReviewTask {
   const frozen=clone(task);
@@ -102,6 +104,7 @@ export function validReviewSteps(v:unknown):v is Record<string,AufbauAntwort> {
 export function validReviewTask(v:unknown):v is ReviewTask {
   if(!object(v)||!validReviewRef(v.ref)||!["titel","thema","route"].every(k=>typeof v[k]==="string")||typeof v.route!=="string"||!/^\/(lernen|grundlagen|sprache|projekte|bildtraining)(\/|#|$)/.test(v.route)||typeof v.sekunden!=="number"||!Number.isFinite(v.sekunden)||v.sekunden<=0||typeof v.tief!=="boolean"||!object(v.payload)||!object(v.payload.aufgabe))return false;
   const p=v.payload,a=p.aufgabe as Record<string,unknown>;
+  if(v.ref.id.startsWith("spiel-")&&(p.typ!=="bild"||v.ref.quelle!=="bild"))return false;
   if(p.typ==="fachwissen"){
     if(a.id!==v.ref.id||typeof a.lernfeld!=="string"||typeof a.thema!=="string"||typeof a.quelle!=="string"||!["hoch","mittel"].includes(String(a.konfidenz)))return false;
     if(a.typ==="mc")return typeof a.frage==="string"&&Array.isArray(a.optionen)&&a.optionen.length>1&&a.optionen.every(x=>typeof x==="string")&&Array.isArray(a.korrekt)&&a.korrekt.length>0&&a.korrekt.every(n=>Number.isInteger(n)&&Number(n)>=0&&Number(n)<(a.optionen as unknown[]).length);
@@ -114,6 +117,11 @@ export function validReviewTask(v:unknown):v is ReviewTask {
   if(p.typ==="aufbau")return v.ref.quelle==="mathe"&&a.id===v.ref.id&&a.version===v.ref.version&&typeof a.frage==="string"&&strings(a.gegeben)&&Number.isSafeInteger(a.variante)&&Array.isArray(a.schritte)&&a.schritte.length>0&&a.schritte.every(s=>object(s)&&["id","label","formel","einsetzen","einheit"].every(k=>typeof s[k]==="string")&&finite(s.wert)&&strings(s.einheiten)&&s.einheiten.includes(String(s.einheit))&&Number.isInteger(s.stellen)&&Number(s.stellen)>=0&&Number(s.stellen)<=8&&finite(s.toleranz)&&s.toleranz>=0&&typeof s.ganzzahl==="boolean")&&new Set(a.schritte.map(s=>s.id)).size===a.schritte.length;
   if(p.typ==="projekt")return v.ref.quelle==="projekt"&&a.id===v.ref.id&&a.version===v.ref.version&&typeof a.frage==="string"&&typeof a.einheit==="string"&&typeof a.erklaerung==="string"&&finite(a.wert)&&finite(a.toleranz)&&a.toleranz>=0&&object(a.parameter)&&Object.values(a.parameter).every(finite);
   if(p.typ==="bild"){
+    if(v.ref.id.startsWith("spiel-")){
+      const original=getLernspielWiederholung(v.ref.id);
+      // Fixed local questions need their actual registered content and goal.
+      if(!original||v.route!==lernspielWiederholungRoute(v.ref.id)||v.ref.version!==original.version||JSON.stringify(v.ref.lernzielIds)!==JSON.stringify(original.lernzielIds)||JSON.stringify(a)!==JSON.stringify(original)||!istPraxisSvg(a.svg))return false;
+    }
     if(v.ref.id.startsWith("dach3d-")){
       const original=getDachWiederholung(v.ref.id);
       if(!original||!istDachBildRef(a.medienRef)||a.medienRef.detailId!==original.medienRef?.detailId||!strings(a.lernzielIds)||JSON.stringify(a.lernzielIds)!==JSON.stringify(v.ref.lernzielIds)||!istPraxisSvg(a.svg))return false;
@@ -123,7 +131,7 @@ export function validReviewTask(v:unknown):v is ReviewTask {
     if(v.ref.id.startsWith("werkstatt-")&&(!getWerkstattWiederholung(v.ref.id)||!istPraxisSvg(a.svg)||!strings(a.lernzielIds)||!a.lernzielIds.length||JSON.stringify(a.lernzielIds)!==JSON.stringify(v.ref.lernzielIds)))return false;
     if(v.ref.quelle!=="bild"||a.id!==v.ref.id||a.version!==v.ref.version||typeof a.svg!=="string"||typeof a.bildbeschreibung!=="string"||!Array.isArray(a.bildbereiche)||!a.bildbereiche.every(b=>object(b)&&typeof b.id==="string"&&Number.isInteger(b.nummer)&&finite(b.x)&&finite(b.y))||!object(a.aktivitaet))return false;
     const ac=a.aktivitaet;
-    if((v.ref.id.startsWith("werkstatt-")||v.ref.id.startsWith("dach3d-"))&&ac.svg!==undefined&&!istPraxisSvg(ac.svg))return false;
+    if((v.ref.id.startsWith("werkstatt-")||v.ref.id.startsWith("dach3d-")||v.ref.id.startsWith("spiel-"))&&ac.svg!==undefined&&!istPraxisSvg(ac.svg))return false;
     if(!["id","titel","auftrag","erklaerung"].every(k=>typeof ac[k]==="string"))return false;
     if(ac.typ==="zuordnen")return Array.isArray(ac.paare)&&ac.paare.length>0&&ac.paare.every(p=>object(p)&&["id","links","rechts"].every(k=>typeof p[k]==="string"));
     if(ac.typ==="reihenfolge")return Array.isArray(ac.schritte)&&ac.schritte.length>0&&ac.schritte.every(s=>object(s)&&typeof s.id==="string"&&typeof s.text==="string");
@@ -138,7 +146,19 @@ export function parseReviewSession(raw:string|null):ReviewSession|null {
     const keys=new Set(s.tasks.map(t=>reviewKey(t.ref)));
     for(const a of Object.values(s.answers))if(!object(a)||(a.schritte!==undefined&&!validReviewSteps(a.schritte))||(a.aktivitaet!==undefined&&!validReviewActivityAnswer(a.aktivitaet)))return null;
     for(const[k,a]of Object.entries(s.answers))if(!keys.has(k)||!object(a)||!["wert","einheit","wahl"].every(p=>typeof a[p]==="string")||!object(a.paare)||!Object.values(a.paare).every(x=>typeof x==="string")||!Array.isArray(a.hilfen)||!a.hilfen.every(x=>typeof x==="string")||(a.original!==undefined&&(!object(a.original)||!Object.values(a.original).every(x=>typeof x==="string"))))return null;
-    for(const[k,r]of Object.entries(s.results))if(!keys.has(k)||!validReviewResult(r)||reviewKey(r.ref)!==k||r.versuchId!==`${s.id}:${k}`)return null;
+    for(const t of s.tasks){
+      if(!t.ref.id.startsWith("spiel-"))continue;
+      const a=s.answers[reviewKey(t.ref)];
+      if(!a)continue;
+      if(!object(a))return null;
+      if(a.wert!==""||a.einheit!==""||a.wahl!==""||Object.keys(a.paare as object).length||(a.original!==undefined&&Object.keys(a.original as object).length)||(a.schritte!==undefined&&Object.keys(a.schritte as object).length))return null;
+      if(a.aktivitaet!==undefined){
+        const ac=a.aktivitaet as unknown as AktivitaetAntwort;
+        const original=getLernspielWiederholung(t.ref.id)!.aktivitaet;
+        if(original.typ!=="baustellenfall"||Object.keys(ac.zuordnung).length||ac.reihenfolge.length||new Set(ac.auswahl).size!==ac.auswahl.length||ac.auswahl.some(id=>!original.optionen.some(o=>o.id===id)))return null;
+      }
+    }
+    for(const[k,r]of Object.entries(s.results))if(!keys.has(k)||!validReviewResult(r)||reviewKey(r.ref)!==k||r.versuchId!==`${s.id}:${k}`||(r.ref.id.startsWith("spiel-")&&JSON.stringify(r.ref.lernzielIds)!==JSON.stringify(getLernspielWiederholung(r.ref.id)?.lernzielIds)))return null;
     return s as unknown as ReviewSession;
   }catch{return null;}
 }

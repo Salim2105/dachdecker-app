@@ -14,6 +14,42 @@ beforeEach(async () => {
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 describe("dauerhafter Lernspeicher", () => {
+  it("erneuert einen alten Fenster-Cache und erhält lokale Änderungen während des Neuladens", async () => {
+    await storage.initializeStorage();
+    vi.resetModules();
+    const anderesFenster = await import("@/lib/lernSpeicher");
+    await anderesFenster.initializeStorage();
+    anderesFenster.appStorage.setItem("fremder-stand", "anderes Fenster");
+    await anderesFenster.flushStorage();
+    expect(storage.appStorage.getItem("fremder-stand")).toBeNull();
+    const original = IDBObjectStore.prototype.getAll;
+    vi.spyOn(IDBObjectStore.prototype, "getAll").mockImplementationOnce(function(this: IDBObjectStore, ...args: Parameters<IDBObjectStore["getAll"]>) {
+      const result = original.apply(this, args);
+      storage.appStorage.setItem("eigene-einstellung", "130");
+      return result;
+    });
+    await storage.refreshStorage();
+    expect(storage.appStorage.getItem("fremder-stand")).toBe("anderes Fenster");
+    expect(storage.appStorage.getItem("eigene-einstellung")).toBe("130");
+    vi.resetModules();
+    const frisch = await import("@/lib/lernSpeicher");
+    await frisch.initializeStorage();
+    expect(frisch.appStorage.getItem("eigene-einstellung")).toBe("130");
+  });
+
+  it("ersetzt bei einem fehlgeschlagenen lokalen Schreibvorgang den Cache nicht durch ältere dauerhafte Daten", async () => {
+    await storage.initializeStorage();
+    const original = IDBObjectStore.prototype.put;
+    vi.spyOn(IDBObjectStore.prototype, "put").mockImplementationOnce(function(this: IDBObjectStore, value, key) {
+      const result = original.call(this, value, key);
+      this.transaction.abort();
+      return result;
+    });
+    storage.appStorage.setItem("angefangene-antwort", "6,");
+    await expect(storage.refreshStorage()).rejects.toThrow();
+    expect(storage.appStorage.getItem("angefangene-antwort")).toBe("6,");
+  });
+
   it("wartet auch auf eine Einstellung, die erst während des Flushs eingereiht wird", async () => {
     await storage.initializeStorage();
     const gespeichert = storage.flushStorage();

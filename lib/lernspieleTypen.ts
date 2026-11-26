@@ -1,0 +1,64 @@
+import type { Bewertung } from "@/content/schema";
+
+export type SpielArt = "baustelle" | "sicherheit" | "plan" | "winkel" | "kran";
+export type SpielPosition = [number, number, number];
+export interface SpielVarianteBasis {
+  id: string; art: SpielArt; titel: string; auftrag: string; gegeben: string[];
+  hinweis: string; erklaerung: string; modellgrenze: string;
+}
+export interface SpielZiel { id: string; label: string; position: SpielPosition; beschreibung: string }
+export interface SpielObjekt {
+  id: string; label: string; modell: "palette" | "wagen" | "bauwagen";
+  start: SpielPosition; gueltigeZiele: string[];
+}
+export interface BaustellenVariante extends SpielVarianteBasis {
+  art: "baustelle"; objekte: SpielObjekt[]; ziele: SpielZiel[];
+}
+export interface SpielGefahr {
+  id: string; label: string; position: SpielPosition; modell: "kabel" | "palette" | "rand" | "lager";
+  gefaehrlich: boolean; erklaerung: string;
+  massnahmen: { id: string; text: string; geeignet: boolean }[];
+}
+export interface SicherheitsVariante extends SpielVarianteBasis { art: "sicherheit"; bereiche: SpielGefahr[] }
+export interface PlanVariante extends SpielVarianteBasis {
+  art: "plan"; massstab: number; zeichnungCm: number; realLaengeM: number;
+  gesucht: "real" | "zeichnung"; toleranz: number;
+}
+export interface WinkelVariante extends SpielVarianteBasis {
+  art: "winkel"; basisM: number; hoeheM: number; seite: 1 | -1; toleranzM: number;
+  startPunkt: [number, number];
+}
+export interface KranVariante extends SpielVarianteBasis {
+  art: "kran"; lastKg: number | null; zielRadiusM: number;
+  tabelle: { radiusM: number; maxKg: number }[];
+}
+export type SpielVariante = BaustellenVariante | SicherheitsVariante | PlanVariante | WinkelVariante | KranVariante;
+export interface SpielAuftrag { id: string; titel: string; lernziel: string; varianten: [SpielVariante, SpielVariante] }
+export interface LernspielDefinition {
+  id: string; version: number; lfId: string; art: SpielArt; titel: string; kurz: string;
+  lernziel: string; minuten: number; einheitIds: string[]; auftraege: SpielAuftrag[];
+}
+export interface SpielAntwort { platzierung: Record<string, string>; auswahl: string[]; werte: Record<string, string> }
+export type SpielAktion =
+  | { typ: "platzieren"; objektId: string; zielId: string }
+  | { typ: "auswahl"; id: string }
+  | { typ: "wert"; feld: string; wert: string }
+  | { typ: "punkt"; x: number; y: number };
+export interface SpielKriterium { id: string; titel: string; richtig: boolean; erklaerung: string }
+export interface SpielBewertung { bewertung: Bewertung; richtig: boolean; erreicht: number; moeglich: number; kriterien: SpielKriterium[] }
+export interface SpielAbgabe {
+  id: string; am: number; antwort: SpielAntwort; ergebnis: SpielBewertung;
+  hilfen: string[]; nachErklaerung: boolean;
+}
+export interface LernspielStand {
+  version: 1; id: string; revision: number; erstelltAm: number; aktualisiertAm: number;
+  definition: LernspielDefinition; variante: 0 | 1; auftragIndex: number;
+  antworten: Record<string, SpielAntwort>; abgaben: Record<string, SpielAbgabe[]>;
+  hilfen: Record<string, string[]>; abgeschlossenAm: number | null;
+  nachErklaerung: boolean;
+}
+export interface SpielBuehneProps {
+  variante: SpielVariante; antwort: SpielAntwort; ausgewaehlt: string | null;
+  onAuswahl: (id: string) => void; onAktion: (aktion: SpielAktion) => void;
+  bewertung: SpielBewertung | null; testSignal: number; reduziert: boolean;
+}

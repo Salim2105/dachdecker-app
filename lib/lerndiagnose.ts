@@ -9,6 +9,9 @@ export interface LernSignal {
   kategorie: LernKategorie; hilfen: string[]; route: string; thema: string; hinweis?:string;
 }
 export const DIAGNOSE_KEY = "lernhinweise-v1";
+const LERNSPIEL_SIGNALE_PREFIX = "lernspiel-signale-";
+export const lernspielSignaleKey = (spielId: string): string => `${LERNSPIEL_SIGNALE_PREFIX}${spielId}-v1`;
+export interface LernspielSignalSpeicher { version: 1; ids: string[]; signale: LernSignal[] }
 const kategorien:readonly string[]=LERN_KATEGORIEN;
 const istObjekt = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
 const istText = (v: unknown): v is string => typeof v === "string" && v.trim().length > 0;
@@ -27,8 +30,28 @@ export function leseLernsignale(text: string | null): LernSignal[] {
     return [...new Map(gueltig.map((s) => [s.id, s])).values()].sort((a, b) => a.am - b.am).slice(-240);
   } catch { return []; }
 }
+
+/** Independent per-game journals cannot overwrite another tab's diagnostics. */
+export function parseLernspielSignalSpeicher(raw: string | null): LernspielSignalSpeicher | null {
+  if (raw === null || raw.length > 25_000_000) return null;
+  try {
+    const value: unknown = JSON.parse(raw);
+    if (!istObjekt(value) || Object.keys(value).some(k => !["version", "ids", "signale"].includes(k)) || value.version !== 1 ||
+      !Array.isArray(value.ids) || value.ids.length > 100000 || !value.ids.every(id => typeof id === "string" && id.startsWith("lernspiel:") && id.length < 2000) ||
+      new Set(value.ids).size !== value.ids.length || !Array.isArray(value.signale) || value.signale.length > 240) return null;
+    const ids = value.ids as string[], bekannt = new Set(ids), signale = leseLernsignale(JSON.stringify(value.signale));
+    if (signale.length !== value.signale.length || signale.some(s => !bekannt.has(s.id) || s.quelle !== "projekt" || !s.id.startsWith("lernspiel:"))) return null;
+    return { version: 1, ids, signale };
+  } catch { return null; }
+}
+
 export function ladeLernsignale(): LernSignal[] {
   const neu:LernSignal[]=[];
+  for (const key of Object.keys(appStorage)) {
+    if (!/^lernspiel-signale-[a-z][a-z0-9]*(?:-[a-z0-9]+)*-v1$/.test(key)) continue;
+    const journal = parseLernspielSignalSpeicher(appStorage.getItem(key));
+    if (journal) neu.push(...journal.signale);
+  }
   for(const s of Object.values(loadReviewRecords()))for(const r of s.verlauf)for(const [i,h]of(r.hinweise??[]).entries()){
     const quelle=r.ref.quelle==="sprache"?"fachwissen":r.ref.quelle;
     neu.push({...h,id:`review:${reviewKey(r.ref)}:${r.versuchId}:${i}`,am:r.am,quelle,aufgabeId:r.ref.id,selbstBewertet:r.selbstBewertet,hilfen:[...r.hilfen,...(r.nachErklaerung?["direkt-nach-erklaerung"]:[])]});

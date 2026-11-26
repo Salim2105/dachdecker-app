@@ -8,16 +8,17 @@ const jetzt=Date.UTC(2026,9,25,12);
 beforeEach(()=>localStorage.clear());
 const task=(typ:string)=>getReviewTasks().find(t=>t.payload.typ===typ)!;
 describe("gemeinsame Tagesrunde",()=>{
-  it("verbindet Fachwissen, beide Mathestufen, Sprachen, Projekte und alle drei Bildaufgabenbestände",()=>{
+  it("verbindet Fachwissen, beide Mathestufen, Sprachen, Projekte und alle vier Bildaufgabenbestände",()=>{
     const aufgaben=getReviewTasks();
     expect(new Set(aufgaben.map(a=>a.payload.typ))).toEqual(new Set(["fachwissen","mathe","sprache","aufbau","projekt","bild"]));
     expect(aufgaben.filter(a=>a.payload.typ==="aufbau")).toHaveLength(30);
     expect(aufgaben.filter(a=>a.payload.typ==="projekt")).toHaveLength(12);
     expect(aufgaben.filter(a=>a.ref.id.startsWith("pruefungs-transfer-"))).toHaveLength(6);
-    expect(aufgaben.filter(a=>a.payload.typ==="bild")).toHaveLength(112);
-    expect(aufgaben.filter(a=>a.payload.typ==="bild"&&!a.ref.id.startsWith("werkstatt-")&&!a.ref.id.startsWith("dach3d-"))).toHaveLength(24);
+    expect(aufgaben.filter(a=>a.payload.typ==="bild")).toHaveLength(122);
+    expect(aufgaben.filter(a=>a.payload.typ==="bild"&&!a.ref.id.startsWith("werkstatt-")&&!a.ref.id.startsWith("dach3d-")&&!a.ref.id.startsWith("spiel-"))).toHaveLength(24);
     expect(aufgaben.filter(a=>a.payload.typ==="bild"&&a.ref.id.startsWith("werkstatt-"))).toHaveLength(20);
     expect(aufgaben.filter(a=>a.payload.typ==="bild"&&a.ref.id.startsWith("dach3d-"))).toHaveLength(68);
+    expect(aufgaben.filter(a=>a.payload.typ==="bild"&&a.ref.id.startsWith("spiel-"))).toHaveLength(10);
     expect(new Set(aufgaben.map(a=>reviewKey(a.ref))).size).toBe(aufgaben.length);
     for(const a of aufgaben)expect(validReviewTask(freezeReviewTask(a,()=>.4)),a.ref.id).toBe(true);
   });

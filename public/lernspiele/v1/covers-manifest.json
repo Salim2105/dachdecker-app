@@ -1,0 +1,46 @@
+{
+  "generator": "scripts/lernspiele/build-previews.py",
+  "kind": "Original procedural Blender cover illustrations; not in-game screenshots",
+  "covers": [
+    {
+      "id": "baustelle",
+      "src": "/lernspiele/v1/baustelle.webp",
+      "width": 960,
+      "height": 640,
+      "bytes": 50646,
+      "sha256": "ae6cc48d9db001dd0dff222538de9c2d71513fff34e036d5a7e0ce133473992a"
+    },
+    {
+      "id": "sicherheit",
+      "src": "/lernspiele/v1/sicherheit.webp",
+      "width": 960,
+      "height": 640,
+      "bytes": 45810,
+      "sha256": "50aac8ac86fe6ff4503ee77e09aece5c5b7fe392f6e7a8fea5538f89a3cdf19a"
+    },
+    {
+      "id": "plan",
+      "src": "/lernspiele/v1/plan.webp",
+      "width": 960,
+      "height": 640,
+      "bytes": 48866,
+      "sha256": "f935b3587a03859cb4b27e79779e6ea0e8ba1369dd8d51c04d79f19fdf8e7290"
+    },
+    {
+      "id": "winkel",
+      "src": "/lernspiele/v1/winkel.webp",
+      "width": 960,
+      "height": 640,
+      "bytes": 34106,
+      "sha256": "ca7957e95f34a20808f29f8b8f7626e50965e2455c8f05c5a948300d324dc7ff"
+    },
+    {
+      "id": "kran",
+      "src": "/lernspiele/v1/kran.webp",
+      "width": 960,
+      "height": 640,
+      "bytes": 39426,
+      "sha256": "5da0903c84c1eab82014274dccf8d0e6f14fc1e314437cbff121021936c81cfa"
+    }
+  ]
+}
