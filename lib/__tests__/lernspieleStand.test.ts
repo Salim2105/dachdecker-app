@@ -228,13 +228,14 @@ describe("Lernspiel wiederholen", () => {
 });
 
 describe("Lernspiel in der privaten ZIP-Sicherung", () => {
-  it("stellt den aktuellen und den vollständigen archivierten Versuch mit Varianten, Hilfen und ersten Abgaben wieder her", async () => {
+  it.each(["plan", "praxis"] as const)("stellt $0 mit aktuellem und archiviertem Versuch vollständig wieder her", async art => {
     vi.resetModules();
     localStorage.clear();
     vi.stubGlobal("indexedDB", new IDBFactory()); vi.stubGlobal("Blob", NodeBlob);
     const storage = await import("@/lib/lernSpeicher"), stand = await import("@/lib/lernspieleStand"), backup = await import("@/lib/backup");
     await storage.initializeStorage();
-    const s = abschliessen(spielHilfe(neuerLernspielStand(plan(), 0, 1000), "hinweis", 1100));
+    const definition = LERNSPIELE.find(spiel => spiel.art === art)!;
+    const s = abschliessen(spielHilfe(neuerLernspielStand(definition, 0, 1000), "hinweis", 1100));
     stand.speichereLernspielStand(s);
     const neu = await stand.wiederholeLernspiel(s);
     const daten = JSON.stringify(neu), archivDaten = JSON.stringify(s);
@@ -244,12 +245,12 @@ describe("Lernspiel in der privaten ZIP-Sicherung", () => {
     const publicMedia = vi.fn(() => { throw new Error("Öffentliche Medien gehören nicht ins private Archiv."); });
     vi.stubGlobal("caches", { open: publicMedia });
     const zip = backup.pruefeArchiv(await backup.exportiereArchiv())!;
-    expect(zip.daten[stand.spielStandKey(plan().id)]).toBe(daten);
+    expect(zip.daten[stand.spielStandKey(definition.id)]).toBe(daten);
     expect(zip.daten[stand.spielArchivKey(s)]).toBe(archivDaten);
     expect(zip.dateien.size).toBe(0);
     storage.appStorage.clear(); await storage.flushStorage();
     await backup.importiereArchiv(zip);
-    expect(stand.ladeLernspielStand(plan().id)).toEqual(neu);
+    expect(stand.ladeLernspielStand(definition.id)).toEqual(neu);
     expect(stand.parseLernspielStand(storage.appStorage.getItem(stand.spielArchivKey(s)))).toEqual(s);
     expect(storage.appStorage.getItem("lernwerkstatt-notiz")).toBe("Alte Notiz bleibt erhalten.");
     expect(() => stand.ladeLernspielStand("zukunft")).toThrow(/bleibt erhalten/);

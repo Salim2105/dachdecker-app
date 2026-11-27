@@ -3,15 +3,16 @@ import { readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import ts from "typescript";
 
-// These two pure modules only import types. Use the existing TypeScript compiler
+// Compile the local content modules with the existing TypeScript compiler
 // so the build checker does not depend on Node's native .ts module loader.
 async function lernmodul(datei) {
   const source = await readFile(new URL("../lib/" + datei, import.meta.url), "utf8");
   let { outputText } = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } });
-  if (datei === "lernspieleInhalte.ts") {
-    const werk = await readFile(new URL("../lib/lernspieleWerkstattInhalte.ts", import.meta.url), "utf8");
-    const code = ts.transpileModule(werk, {compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
-    outputText = outputText.replace("@/lib/lernspieleWerkstattInhalte", "data:text/javascript;base64,"+Buffer.from(code).toString("base64"));
+  for (const name of ["lernspieleWerkstattInhalte","lernspielePraxisInhalte","lernspieleTypen"]) {
+    if(!outputText.includes("@/lib/"+name))continue;
+    const input=await readFile(new URL("../lib/"+name+".ts",import.meta.url),"utf8");
+    const code=ts.transpileModule(input,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
+    outputText=outputText.replaceAll("@/lib/"+name,"data:text/javascript;base64,"+Buffer.from(code).toString("base64"));
   }
   return import("data:text/javascript;base64," + Buffer.from(outputText).toString("base64"));
 }
@@ -36,9 +37,12 @@ for (const spiel of LERNSPIELE) {
       varianten++;
     }
   }
-  if (spiel.art === "werkbank") {
-    const cover = await readFile(new URL("public/lernspiele/v2/"+spiel.lfId+".svg",wurzel));
-    assert(cover.length < 20*1024 && cover.toString().includes("<svg"));
+  if (spiel.art === "werkbank" || spiel.art === "praxis") {
+    const cover = await readFile(new URL(spiel.art==="praxis"?"public/lernspiele/v3/"+spiel.lfId+".webp":"public/lernspiele/v2/"+spiel.lfId+".svg",wurzel));
+    assert(cover.length < 250*1024);
+    if(spiel.art==="praxis")assert(cover.toString("ascii",0,4)==="RIFF"&&cover.toString("ascii",8,12)==="WEBP");
+    else assert(cover.toString().includes("<svg"));
+    bytes+=cover.length;
     continue;
   }
   const cover = manifest.covers.find(c => c.id === spiel.art);
@@ -54,4 +58,4 @@ for (const spiel of LERNSPIELE) {
 const figur = await readFile(new URL("public/lernspiele/v1/azubi.png", wurzel));
 assert(figur.length < 2 * 1024 * 1024, "Die Begleitfigur überschreitet das Grundpaket-Budget.");
 assert.equal(figur.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
-console.log("Lernspiele geprüft: 22 Spiele in 18 Lernfeldern, 66 Aufträge, " + varianten + " lösbare Varianten; fünf geprüfte Cover und Begleitfigur (" + ((bytes + figur.length) / 1024 / 1024).toFixed(2) + " MiB).");
+console.log("Lernspiele geprüft: 22 Spiele in 18 Lernfeldern, 66 Aufträge, " + varianten + " lösbare Varianten; eigene Modellansichten, fünf LF1-Cover und Begleitfigur (" + ((bytes + figur.length) / 1024 / 1024).toFixed(2) + " MiB).");

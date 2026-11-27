@@ -1,3 +1,4 @@
+import { PRAXIS_SPIELE } from "@/lib/lernspielePraxisInhalte";
 import { WERKSTATT_SPIELE } from "@/lib/lernspieleWerkstattInhalte";
 import type {
   BaustellenVariante, KranVariante, LernspielDefinition, PlanVariante,
@@ -198,7 +199,8 @@ const LF1_SPIELE: LernspielDefinition[] = [
   },
 ];
 
-export const LERNSPIELE = [...LF1_SPIELE, ...WERKSTATT_SPIELE];
+export const LERNSPIELE = [...LF1_SPIELE, ...PRAXIS_SPIELE];
+export const ARCHIV_SPIELE = WERKSTATT_SPIELE;
 
-export function getLernspiel(id: string): LernspielDefinition | undefined { return LERNSPIELE.find(s => s.id === id); }
+export function getLernspiel(id: string): LernspielDefinition | undefined { return LERNSPIELE.find(s => s.id === id) ?? ARCHIV_SPIELE.find(s=>s.id===id); }
 export function lernspieleFuer(lfId: string): LernspielDefinition[] { return LERNSPIELE.filter(s => s.lfId === lfId); }

@@ -1,6 +1,6 @@
 import type { Bewertung } from "@/content/schema";
 
-export type SpielArt = "baustelle" | "sicherheit" | "plan" | "winkel" | "kran" | "werkbank";
+export type SpielArt = "baustelle" | "sicherheit" | "plan" | "winkel" | "kran" | "werkbank" | "praxis";
 export type SpielPosition = [number, number, number];
 export interface SpielVarianteBasis {
   id: string; art: SpielArt; titel: string; auftrag: string; gegeben: string[];
@@ -39,7 +39,18 @@ export interface WerkbankVariante extends SpielVarianteBasis {
   teile: { id: string; label: string; form: WerkstueckForm; farbe: string }[];
   loesung: Record<string, string>; startBelegung: Record<string, string>;
 }
-export type SpielVariante = BaustellenVariante | SicherheitsVariante | PlanVariante | WinkelVariante | KranVariante | WerkbankVariante;
+export const PRAXIS_MODELLE = ["lf02","lf03","lf04","lf05","lf06","lf07","lf08","lf09","lf10","lf11","lf12","lf13a","lf13b","lf14","lf15","lf16","lf17"] as const;
+export type PraxisModell = typeof PRAXIS_MODELLE[number];
+export interface PraxisFeld {
+  id:string; label:string; einheit:string; min:number; max:number; schritt:number; start:number;
+  zielVon:number; zielBis:number; erklaerung:string;
+  steuerung:"regler"|"maske"|"schalter"|"hub"; spalten:number;
+}
+export interface PraxisVariante extends SpielVarianteBasis {
+  art:"praxis"; modell:PraxisModell; station:0|1|2; dauer:number;
+  felder:PraxisFeld[]; schritte:{titel:string;erklaerung:string}[];
+}
+export type SpielVariante = BaustellenVariante | SicherheitsVariante | PlanVariante | WinkelVariante | KranVariante | WerkbankVariante | PraxisVariante;
 export interface SpielAuftrag { id: string; titel: string; lernziel: string; varianten: [SpielVariante, SpielVariante] }
 export interface LernspielDefinition {
   id: string; version: number; lfId: string; art: SpielArt; titel: string; kurz: string;
@@ -69,5 +80,6 @@ export interface SpielBuehneProps {
   onAuswahl: (id: string) => void; onAktion: (aktion: SpielAktion) => void;
   bewertung: SpielBewertung | null; testSignal: number; reduziert: boolean;
   onVorschau?: () => boolean;
+  position?: number | null;
   pausiert?: boolean; tempo?: number; onAblauf?: (fortschritt: number) => void;
 }

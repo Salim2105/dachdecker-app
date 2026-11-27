@@ -4,13 +4,14 @@ import Image from "next/image";
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { LernLink } from "@/components/LernLink";
 import { useBearbeitungsSperre, type BearbeitungsSperre } from "@/components/useBearbeitungsSperre";
-import { lernspieleFuer, getLernspiel } from "@/lib/lernspieleInhalte";
+import { lernspieleFuer, getLernspiel, ARCHIV_SPIELE } from "@/lib/lernspieleInhalte";
 import { neueSpielAntwort, spielAntwortVollstaendig } from "@/lib/lernspieleLogik";
 import { appStorage, flushStorage, refreshStorage, retryStorageWrites } from "@/lib/lernSpeicher";
 import { aendereSpielAntwort, ladeLernspielStand, naechsterSpielAuftrag, neuerLernspielStand, pruefeSpielAuftrag, rueckgaengigSpielAntwort, setzeSpielAuftrag, speichereLernspielStand, spielHilfe, wiederholeLernspiel } from "@/lib/lernspieleStand";
 import { syncLernspielNachweise } from "@/lib/lernspieleNachweise";
 import { leseDezimalzahl } from "@/lib/zahlen";
 import type { LernspielDefinition, LernspielStand, SpielAktion, SpielAntwort, SpielVariante } from "@/lib/lernspieleTypen";
+import { PraxisBedienung } from "./PraxisBedienung";
 import { SpielBuehne } from "./SpielBuehne";
 import styles from "./Lernspiele.module.css";
 
@@ -30,7 +31,7 @@ export function Lernspiele({ lfId }: { lfId: string }) {
 
 function SpielAuswahl({ lfId }: { lfId: string }) {
   const spiele = lernspieleFuer(lfId);
-  const gueltig = (id: string) => spiele.some(s => s.id === id) ? id : "";
+  const gueltig = (id: string) => getLernspiel(id)?.lfId === lfId ? id : "";
   const [auswahl, setAuswahl] = useState(() => gueltig(window.location.hash.slice(1)));
   const [fehler, setFehler] = useState("");
   const kopf = useRef<HTMLHeadingElement>(null);
@@ -65,11 +66,12 @@ function SpielAuswahl({ lfId }: { lfId: string }) {
           try { stand = ladeLernspielStand(s.id); } catch { kaputt = true; }
           const erledigt = stand ? Object.values(stand.abgaben).filter(a => a.length).length : 0;
           return <button type="button" className={styles.spielKarte + (index === 0 ? " " + styles.ersteKarte : "")} key={s.id} onClick={() => void waehlen(s.id)}>
-            <div className={styles.cover}><Image src={s.art === "werkbank" ? "/lernspiele/v2/" + s.lfId + ".svg" : "/lernspiele/v1/" + s.art + ".webp"} alt="" width={960} height={640} loading={index === 0 ? "eager" : "lazy"} unoptimized/><span className={styles.kartenNummer}>0{index + 1}</span>{stand?.abgeschlossenAm && <span className={styles.bearbeitet}>Bearbeitet ✓</span>}</div>
+            <div className={styles.cover}><Image src={s.art==="praxis" ? "/lernspiele/v3/"+s.lfId+".webp" : s.art==="werkbank" ? "/lernspiele/v2/" + s.lfId + ".svg" : "/lernspiele/v1/" + s.art + ".webp"} alt="" width={960} height={640} loading={index === 0 ? "eager" : "lazy"} unoptimized/><span className={styles.kartenNummer}>0{index + 1}</span>{stand?.abgeschlossenAm && <span className={styles.bearbeitet}>Bearbeitet ✓</span>}</div>
             <div className={styles.kartenText}><small>{s.minuten} Minuten · 3 Aufträge</small><h3>{s.titel}</h3><p>{s.kurz}</p><span className={styles.kartenAktion}>{kaputt ? "Gespeicherten Stand prüfen" : stand?.abgeschlossenAm ? "Ansehen und wiederholen" : stand ? "Bei Auftrag " + (stand.auftragIndex + 1) + " weitermachen" : "Spielen"} <span aria-hidden="true">→</span></span>{stand && <progress max={3} value={erledigt} aria-label={erledigt + " von 3 Aufträgen bearbeitet"}/>}</div>
           </button>;
         })}</div>
       </section>
+      {ARCHIV_SPIELE.filter(s=>s.lfId===lfId&&appStorage.getItem(`lernspiel-stand-${s.id}-v1`)).map(s=><details key={s.id} className={styles.modellhinweis}><summary>Früheren Werkbankversuch ansehen</summary><p>Dein bisheriger Versuch bleibt erhalten. Das neue Praxisspiel hat einen eigenen Lernstand.</p><button type="button" onClick={()=>void waehlen(s.id)}>Alten Versuch öffnen</button></details>)}
       <p className={styles.katalogHinweis}>Du übst an festgelegten Schulmodellen. Die Spiele ergänzen die Lerntexte und die praktische Ausbildung.</p>
     </>}
   </div>;
@@ -219,7 +221,7 @@ function AktivesSpiel({ definition, onKatalog, sperre }: { definition: Lernspiel
         <div className={styles.buehnenOptionen}><label><input type="checkbox" checked={reduziert} onChange={e => setReduziert(e.target.checked)}/> Bewegung reduzieren</label><label><input type="checkbox" checked={ton} onChange={e => setTon(e.target.checked)}/> Kurze Rückmeldetöne</label><span>Übungsmodell · frei erkunden zählt nicht als Antwort</span></div>
       </div>
       <aside className={styles.bedienung} aria-label="Deine Spielaktionen">
-        <div className={styles.guide}><Image src="/lernspiele/v1/azubi.png" alt="" width={110} height={110} unoptimized/><div><strong>Du bist dran.</strong><p>{v.art === "werkbank" ? "Wähle ein Teil und danach seinen Funktionsplatz. Die Beschreibung sagt dir, was dort gebraucht wird." : v.art === "baustelle" ? "Wähle ein Objekt und dann einen Platz." : v.art === "winkel" ? "Versetze Punkt C und kontrolliere die Maße." : "Entscheide selbst. Mit „Lösung prüfen“ vergleichst du deinen Versuch."}</p></div></div>
+        <div className={styles.guide}><Image src="/lernspiele/v1/azubi.png" alt="" width={110} height={110} unoptimized/><div><strong>Du bist dran.</strong><p>{v.art === "praxis" ? "Du arbeitest direkt am Bauteil. Verändere es im Modell oder mit den Werkzeugen darunter und beobachte die Wirkung." : v.art === "werkbank" ? "Wähle ein Teil und danach seinen Funktionsplatz. Die Beschreibung sagt dir, was dort gebraucht wird." : v.art === "baustelle" ? "Wähle ein Objekt und dann einen Platz." : v.art === "winkel" ? "Versetze Punkt C und kontrolliere die Maße." : "Entscheide selbst. Mit „Lösung prüfen“ vergleichst du deinen Versuch."}</p></div></div>
         <details className={styles.angaben} open><summary>Deine Angaben</summary><ul>{v.gegeben.map((g, i) => <li key={i}>{g}</li>)}</ul></details>
         <fieldset className={styles.formular} disabled={deaktiviert}><legend>Meine Lösung</legend><SpielEingaben variante={v} antwort={antwort} aktion={aktion} selected={selected} onSelect={setAusgewaehlt}/></fieldset>
         <div className={styles.werkzeuge}><button type="button" className={styles.sekundaer} disabled={deaktiviert || !verlauf.length} onClick={() => {
@@ -247,6 +249,7 @@ function SpielEingaben({ variante: v, antwort: a, aktion, selected, onSelect }: 
   const prefix = useId();
   const wert = (feld: string, label: string, suffix?: string) => <label className={styles.eingabeLabel}>{label}<span className={styles.zahlFeld}><input inputMode="decimal" aria-label={label} aria-describedby={suffix ? prefix + "-" + feld + "-einheit" : undefined} value={a.werte[feld] ?? ""} onChange={e => aktion({ typ: "wert", feld, wert: e.target.value })}/>{suffix && <span id={prefix + "-" + feld + "-einheit"}>{suffix}</span>}</span></label>;
   const einheit = () => <label className={styles.eingabeLabel}>Einheit<select value={a.werte.einheit ?? ""} onChange={e => aktion({ typ: "wert", feld: "einheit", wert: e.target.value })}><option value="">Bitte wählen</option><option value="m">m</option><option value="cm">cm</option></select></label>;
+  if (v.art === "praxis") return <PraxisBedienung variante={v} antwort={a} aktion={aktion}/>;
   if (v.art === "werkbank") return <><div className={styles.chips} role="group" aria-label="Teile auswählen">{v.teile.map(t=><button key={t.id} type="button" aria-pressed={selected===t.id} onClick={()=>onSelect(t.id)}>{t.label}</button>)}</div><div className={styles.zielListe+" "+styles.werkPlaetze}>{v.plaetze.map(slot=><div key={slot.id}><button type="button" disabled={!selected} onClick={()=>selected&&aktion({typ:"platzieren",objektId:slot.id,zielId:selected})}><strong>{slot.label}</strong><span>{slot.funktion}</span><small>Dein Teil: {v.teile.find(t=>t.id===a.platzierung[slot.id])?.label??"noch frei"}</small></button>{a.platzierung[slot.id]&&<button type="button" aria-label={slot.label+" freiräumen"} onClick={()=>aktion({typ:"platzieren",objektId:slot.id,zielId:""})}>↶</button>}</div>)}</div></>;
   if (v.art === "baustelle") return <><div className={styles.chips}>{v.objekte.map(o => <button key={o.id} type="button" aria-pressed={selected === o.id} onClick={() => onSelect(o.id)}>{o.label}</button>)}</div><div className={styles.zielListe}>{v.ziele.map(z => <button type="button" key={z.id} disabled={!selected} onClick={() => selected && aktion({ typ: "platzieren", objektId: selected, zielId: z.id })}><strong>{z.label}</strong><span>{z.beschreibung}</span>{v.objekte.filter(o => a.platzierung[o.id] === z.id).map(o => <small key={o.id}>↳ {o.label}</small>)}</button>)}</div></>;
   if (v.art === "sicherheit") return <div className={styles.gefahren}>{v.bereiche.map(g => <div key={g.id}><label className={styles.auswahlZeile}><input type="checkbox" checked={a.auswahl.includes(g.id)} onChange={() => aktion({ typ: "auswahl", id: g.id })}/><span>{g.label}</span></label>{a.auswahl.includes(g.id) && <label className={styles.eingabeLabel}>Maßnahme für {g.label}<select value={a.platzierung[g.id] ?? ""} onChange={e => aktion({ typ: "platzieren", objektId: g.id, zielId: e.target.value })}><option value="">Maßnahme wählen</option>{g.massnahmen.map(m => <option key={m.id} value={m.id}>{m.text}</option>)}</select></label>}</div>)}</div>;

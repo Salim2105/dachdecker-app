@@ -26,14 +26,16 @@ export function spielGeometrie(variante: SpielVariante, antwort: SpielAntwort) {
   const aktuell = variante.art === "winkel" ? [x, y] : variante.art === "plan" ? [laenge] : variante.art === "kran" ? [radius] : [];
   const uebergross = aktuell.some(value => Math.abs(value) > SPIEL_ZEICHENGRENZE);
   const unphysikalisch = (variante.art === "plan" && laenge <= 0) || (variante.art === "kran" && radius <= 0);
-  const darstellbar = !uebergross && !unphysikalisch;
-  const hinweis = uebergross
+  const falsch = variante.art === "praxis" ? variante.felder.find(f=>{const raw=antwort.werte[f.id]?.trim()??"";return !/^[+-]?(?:\d+(?:[.,]\d+)?|[.,]\d+)$/.test(raw)||!Number.isFinite(Number(raw.replace(",",".")))||Number(raw.replace(",","."))<f.min||Number(raw.replace(",","."))>f.max;}) : undefined;
+  const darstellbar = !uebergross && !unphysikalisch && !falsch;
+  const hinweis = falsch ? `Bitte „${falsch.label}“ zwischen ${falsch.min} und ${falsch.max} ${falsch.einheit} eingeben. Dein Entwurf bleibt erhalten.` : uebergross
     ? "Dein Wert liegt außerhalb des darstellbaren Bereichs (bis 1000 m). Die Eingabe bleibt erhalten."
     : unphysikalisch
       ? `Für das Modell muss ${variante.art === "kran" ? "der Radius" : "die Länge"} größer als 0 m sein. Deine Eingabe bleibt erhalten.`
       : null;
   const grenzen: SpielGrenzen = { minX: -10, maxX: 10, minZ: -8, maxZ: 8 };
 
+  if (variante.art === "praxis") Object.assign(grenzen,{minX:-3.8,maxX:3.8,minZ:-3.4,maxZ:3.4});
   if (variante.art === "werkbank") Object.assign(grenzen,{minX:-9.5,maxX:9.5,minZ:-5.5,maxZ:5.5});
   if (darstellbar) {
     if (variante.art === "plan") grenzen.minX = Math.min(grenzen.minX, 1 - laenge - 1);

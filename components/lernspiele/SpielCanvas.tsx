@@ -9,6 +9,7 @@ import type { BaustellenVariante, KranVariante, SicherheitsVariante, SpielBuehne
 import type { SpielCanvasProps } from "./SpielBuehne";
 import { spielGeometrie, spielZahl, spielVerkehr } from "@/lib/lernspieleGeometrie";
 import { spielAblaufZeit } from "@/lib/lernspieleAblauf";
+import { PraxisSzene } from "./PraxisSzenen";
 import styles from "./SpielBuehne.module.css";
 
 // Every model and every texture is generated here. No network requests or font files.
@@ -159,18 +160,19 @@ function useAblauf(props:SpielBuehneProps) {
   const {testSignal,onAblauf}=props;
   const progress=useRef(0),running=useRef(false),lastPercent=useRef(-1),invalidate=useThree(s=>s.invalidate);
   useEffect(()=>{progress.current=0;lastPercent.current=-1;running.current=testSignal>0;onAblauf?.(0);invalidate();},[testSignal,onAblauf,invalidate]);
+  useEffect(()=>{if(props.position!==undefined&&props.position!==null){progress.current=props.position;running.current=props.position<1;onAblauf?.(props.position);invalidate();}},[props.position,onAblauf,invalidate]);
   useEffect(()=>{invalidate();},[props.pausiert,props.reduziert,props.tempo,invalidate]);
   useFrame((_,dt)=>{if(!running.current||props.pausiert||document.hidden)return;
-    progress.current=spielAblaufZeit(progress.current,dt,props.reduziert,props.tempo);
+    progress.current=spielAblaufZeit(progress.current,dt,false,props.tempo??1,props.variante.art==="praxis"?props.variante.dauer:7);
     const percent=Math.floor(progress.current*20);if(percent!==lastPercent.current){lastPercent.current=percent;props.onAblauf?.(progress.current);}
-    if(progress.current<1)invalidate();else running.current=false;
+    if(progress.current<1)invalidate();else {running.current=false;invalidate();}
   });
   return progress;
 }
 function TrafficTest({props,variant}: {props:SpielBuehneProps;variant:BaustellenVariante}) {
   const vehicle=useRef<THREE.Group>(null),worker=useRef<THREE.Group>(null),progress=useAblauf(props);
   const {roadEnd,walkEnd}=spielVerkehr(variant,props.antwort);
-  useFrame(()=>{const t=progress.current;if(vehicle.current)vehicle.current.position.z=Math.min(-6.8+13.6*Math.min(1,t*1.8),roadEnd);if(worker.current){worker.current.position.x=Math.min(-9+18*Math.max(0,(t-.3)/.7),walkEnd);const walking=t>.3&&t<1&&worker.current.position.x<walkEnd-.01&&!props.reduziert;worker.current.position.y=.07+(walking?Math.abs(Math.sin(t*100))*.07:0);for(const [name,sign] of [["schritt-links",1],["schritt-rechts",-1]] as const){const limb=worker.current.getObjectByName(name);if(limb)limb.rotation.x=walking?Math.sin(t*100)*.3*sign:0;}}});
+  useFrame(()=>{const t=props.reduziert?Math.floor(progress.current*4)/4:progress.current;if(vehicle.current)vehicle.current.position.z=Math.min(-6.8+13.6*Math.min(1,t*1.8),roadEnd);if(worker.current){worker.current.position.x=Math.min(-9+18*Math.max(0,(t-.3)/.7),walkEnd);const walking=t>.3&&t<1&&worker.current.position.x<walkEnd-.01&&!props.reduziert;worker.current.position.y=.07+(walking?Math.abs(Math.sin(t*100))*.07:0);for(const [name,sign] of [["schritt-links",1],["schritt-rechts",-1]] as const){const limb=worker.current.getObjectByName(name);if(limb)limb.rotation.x=walking?Math.sin(t*100)*.3*sign:0;}}});
   return <><group ref={vehicle} name="lieferwagen-test" position={[-8,.03,-6.8]} scale={.7}><Van color="#ef7535"/></group><group ref={worker} name="personenweg-test" position={[-9,.07,6.5]} rotation={[0,Math.PI/2,0]}><Worker/></group></>;
 }
 function LayoutGame(props:SpielBuehneProps&{variante:BaustellenVariante}) {
@@ -308,12 +310,14 @@ function CameraRig(props:SpielCanvasProps) {
   const target=useMemo(()=>new THREE.Vector3(targetX,art==="kran"?3:art==="werkbank"?0:1,targetZ),[targetX,targetZ,art]);
   const halfWidth=(g.grenzen.maxX-g.grenzen.minX)/2,halfDepth=(g.grenzen.maxZ-g.grenzen.minZ)/2;
   const fov=THREE.MathUtils.degToRad(39),horizontalFov=2*Math.atan(Math.tan(fov/2)*size.width/size.height);
-  const distance=Math.hypot(halfWidth,halfDepth,art==="kran"?5:3)/Math.sin(Math.min(fov,horizontalFov)/2)*1.08;
+  const distance=Math.hypot(halfWidth,halfDepth,art==="kran"?5:art==="praxis"?3.8:3)/Math.sin(Math.min(fov,horizontalFov)/2)*1.08;
   const destination=useRef(new THREE.Vector3(22,19,25));
   useEffect(()=>{const direction=kamera==="plan"?new THREE.Vector3(0,1,.001):new THREE.Vector3(.75,.9,1.15).normalize();destination.current.copy(target).addScaledVector(direction,distance);moving.current=true;invalidate();},[kamera,kameraSignal,target,distance,invalidate]);
   useFrame((_,dt)=>{if(!moving.current||!controls.current||document.hidden)return;if(reduziert)camera.position.copy(destination.current);else camera.position.lerp(destination.current,1-Math.exp(-Math.min(dt,.05)*6));controls.current.target.copy(target);controls.current.update();if(camera.position.distanceTo(destination.current)<.02)moving.current=false;else invalidate();});
   return <OrbitControls ref={controls} target={target} makeDefault enableDamping={!reduziert} dampingFactor={.12} minDistance={Math.min(12,distance/2)} maxDistance={distance*2.5} minPolarAngle={.015} maxPolarAngle={Math.PI*.465} maxAzimuthAngle={Math.PI*.9} minAzimuthAngle={-Math.PI*.9} enablePan={false} onStart={()=>{moving.current=false;}} onChange={()=>invalidate()}/>;
 }
+
+function PraxisMitUhr(props:SpielCanvasProps){const uhr=useAblauf(props);return props.variante.art==="praxis"?<PraxisSzene {...props} variante={props.variante} uhr={uhr}/>:null;}
 
 function Scene(props:SpielCanvasProps) {
   const gl=useThree(s=>s.gl),invalidate=useThree(s=>s.invalidate);
@@ -325,8 +329,8 @@ function Scene(props:SpielCanvasProps) {
   return <Gradient.Provider value={texture}>
     <color attach="background" args={["#a9dcf7"]}/><fog attach="fog" args={["#a9dcf7",Math.max(55,g.spannweite*2.5),Math.max(110,g.spannweite*6)]}/>
     <ambientLight intensity={.42} color="#e9f5ff"/><hemisphereLight args={["#f2faff","#438354",.55]}/><directionalLight position={[-8,16,10]} intensity={1.5} color="#fff9e9" castShadow shadow-mapSize={[1024,1024]} shadow-camera-left={-24} shadow-camera-right={24} shadow-camera-top={22} shadow-camera-bottom={-22} shadow-camera-far={65} shadow-bias={-.0003} shadow-normalBias={.045}/>
-    {v.art!=="werkbank"&&<World survey={v.art==="winkel"} workshop={v.art==="plan"} crane={v.art==="kran"} length={g.darstellbar?g.laenge:3.5}/>}
-    {v.art!=="winkel"&&v.art!=="plan"&&v.art!=="kran"&&v.art!=="werkbank"&&<House/>}
+    {v.art!=="werkbank"&&v.art!=="praxis"&&<World survey={v.art==="winkel"} workshop={v.art==="plan"} crane={v.art==="kran"} length={g.darstellbar?g.laenge:3.5}/>}
+    {v.art!=="winkel"&&v.art!=="plan"&&v.art!=="kran"&&v.art!=="werkbank"&&v.art!=="praxis"&&<House/>}
     {v.art==="baustelle"&&<LayoutGame {...props} variante={v}/>}
     {v.art==="sicherheit"&&<SafetyGame {...props} variante={v}/>}
     {g.darstellbar&&v.art==="plan"&&<PlanGame {...props}/>}
@@ -334,6 +338,7 @@ function Scene(props:SpielCanvasProps) {
     {g.darstellbar&&v.art==="kran"&&<CraneGame {...props} variante={v}/>}
     {v.art==="werkbank"&&<WerkbankGame {...props} variante={v}/>}
     {["sicherheit","plan","winkel"].includes(v.art)&&<KontrollSonde {...props}/>}
+    {g.darstellbar&&v.art==="praxis"&&<PraxisMitUhr {...props}/>}
     <CameraRig {...props}/>
   </Gradient.Provider>;
 }

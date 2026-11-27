@@ -1,0 +1,178 @@
+"use client";
+import { useId } from "react";
+import type {
+  PraxisVariante,
+  SpielAntwort,
+  SpielAktion,
+} from "@/lib/lernspieleTypen";
+
+export function PraxisBedienung({
+  variante,
+  antwort,
+  aktion,
+}: {
+  variante: PraxisVariante;
+  antwort: SpielAntwort;
+  aktion: (a: SpielAktion) => void;
+}) {
+  const uid = useId();
+  return (
+    <div style={{ display: "grid", gap: 16 }}>
+      {variante.felder.map((f) => {
+        const raw = antwort.werte[f.id] ?? String(f.start),
+          parsed = Number(raw.replace(",", ".")),
+          value = Number.isFinite(parsed) && raw.trim() ? parsed : f.start;
+        const set = (n: number | string) =>
+          aktion({ typ: "wert", feld: f.id, wert: String(n) });
+        return (
+          <section
+            key={f.id}
+            aria-labelledby={uid + f.id}
+            style={{
+              padding: 12,
+              border: "1px solid var(--border)",
+              borderRadius: 12,
+            }}
+          >
+            <h3 id={uid + f.id} style={{ fontWeight: 750, marginBottom: 9 }}>
+              {f.label}
+            </h3>
+            {f.steuerung === "maske" ? (
+              <>
+                <div
+                  role="group"
+                  aria-label={f.label}
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: `repeat(${f.spalten},minmax(0,1fr))`,
+                    gap: 6,
+                  }}
+                >
+                  {Array.from(
+                    { length: Math.round(Math.log2(f.max + 1)) },
+                    (_, i) => (
+                      <button
+                        type="button"
+                        key={i}
+                        aria-label={f.label + " · Feld " + (i + 1)}
+                        aria-pressed={Boolean(Math.round(value) & (1 << i))}
+                        onClick={() => set(Math.round(value) ^ (1 << i))}
+                        style={{
+                          minHeight: 44,
+                          border: "1px solid var(--border)",
+                          borderRadius: 8,
+                          background:
+                            Math.round(value) & (1 << i)
+                              ? "var(--brand-teal)"
+                              : "var(--surface-2)",
+                          color:
+                            Math.round(value) & (1 << i)
+                              ? "white"
+                              : "var(--text)",
+                          fontWeight: 750,
+                        }}
+                      >
+                        {i + 1}
+                        {Math.round(value) & (1 << i) ? " ✓" : ""}
+                      </button>
+                    ),
+                  )}
+                </div>
+                <p style={{ fontSize: 12, marginTop: 6 }}>
+                  Tippe dieselben Bereiche direkt am Modell oder nutze diese
+                  nummerierten Felder.
+                </p>
+              </>
+            ) : f.steuerung === "schalter" ? (
+              <button
+                type="button"
+                aria-pressed={value === 1}
+                onClick={() => set(value === 1 ? 0 : 1)}
+                style={{
+                  minHeight: 44,
+                  padding: "8px 12px",
+                  border: "1px solid var(--border)",
+                  borderRadius: 8,
+                  background:
+                    value === 1 ? "var(--brand-teal)" : "var(--surface-2)",
+                  color: value === 1 ? "white" : "var(--text)",
+                }}
+              >
+                {value === 1
+                  ? "✓ Aktiv – erneut antippen zum Zurücknehmen"
+                  : "Jetzt am Modell ausführen"}
+              </button>
+            ) : f.steuerung === "hub" ? (
+              <>
+                <progress
+                  aria-label={f.label}
+                  max={f.max}
+                  value={value}
+                  style={{ width: "100%" }}
+                />
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                  <button
+                    type="button"
+                    disabled={
+                      value >= f.max ||
+                      (variante.modell === "lf05" &&
+                        antwort.werte.gespannt !== "1")
+                    }
+                    onClick={() => set(Math.min(f.max, value + f.schritt))}
+                    style={{
+                      minHeight: 44,
+                      padding: "8px 12px",
+                      border: "1px solid var(--border)",
+                      borderRadius: 8,
+                    }}
+                  >
+                    Einen virtuellen Sägehub ausführen
+                  </button>
+                  <button type="button" onClick={() => set(f.start)}>
+                    Zurücksetzen
+                  </button>
+                </div>
+                {variante.modell === "lf05" &&
+                  antwort.werte.gespannt !== "1" && (
+                    <p>Spanne zuerst das virtuelle Werkstück.</p>
+                  )}
+              </>
+            ) : (
+              <>
+                <label
+                  style={{ display: "flex", gap: 8, alignItems: "center" }}
+                >
+                  <input
+                    aria-label={f.label}
+                    inputMode="decimal"
+                    value={raw}
+                    onChange={(e) => set(e.target.value)}
+                    style={{
+                      width: "100%",
+                      minWidth: 0,
+                      padding: 10,
+                      border: "1px solid var(--border)",
+                      borderRadius: 8,
+                      background: "var(--surface-2)",
+                    }}
+                  />
+                  <span>{f.einheit}</span>
+                </label>
+                <input
+                  aria-label={f.label + " einstellen"}
+                  type="range"
+                  min={f.min}
+                  max={f.max}
+                  step={f.schritt}
+                  value={Math.max(f.min, Math.min(f.max, value))}
+                  onChange={(e) => set(e.target.value)}
+                  style={{ width: "100%", minHeight: 40 }}
+                />
+              </>
+            )}
+          </section>
+        );
+      })}
+    </div>
+  );
+}

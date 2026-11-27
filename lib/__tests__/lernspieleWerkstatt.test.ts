@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { LERNSPIELE, lernspieleFuer } from "@/lib/lernspieleInhalte";
+import { LERNSPIELE, ARCHIV_SPIELE, lernspieleFuer } from "@/lib/lernspieleInhalte";
 import { getLernfelder } from "@/lib/lernfelder";
 import { getCurriculum } from "@/lib/curriculum";
 import { bewerteSpielAntwort, neueSpielAntwort, spielAktion, spielMusterAntwort, validSpielAntwort, validSpielDefinition } from "@/lib/lernspieleLogik";
@@ -8,7 +8,7 @@ import { appStorage } from "@/lib/lernSpeicher";
 import { letzterLernschritt } from "@/lib/lernFortsetzung";
 import { istLernRoute } from "@/lib/lernHinweise";
 import { spielAblaufZeit } from "@/lib/lernspieleAblauf";
-const spiele=LERNSPIELE.filter(s=>s.art==="werkbank");
+const spiele=ARCHIV_SPIELE;
 beforeEach(()=>appStorage.clear());
 describe("Werkbankspiele für alle beruflichen Lernfelder",()=>{
  it("hat direkte Einstiege für alle 18 Lernfelder und keine leeren Spielkarten",()=>{
@@ -58,7 +58,8 @@ describe("sichtbarer Ablauf statt einmaligem Startsignal",()=>{
   for(const fps of [30,60]){let p=0;for(let frame=0;frame<fps*7;frame++)p=spielAblaufZeit(p,1/fps,false);expect(p).toBeCloseTo(1,8);}
   expect(spielAblaufZeit(0,.05,false)).toBeGreaterThan(0);
   expect(spielAblaufZeit(.9,99,false)).toBeLessThan(1); // no jump after hidden tab
-  expect(spielAblaufZeit(.2,.016,true)).toBe(1);
+  expect(spielAblaufZeit(.2,.016,true)).toBeGreaterThan(.2);
+  expect(spielAblaufZeit(.2,.016,true)).toBeLessThan(.21);
   expect(spielAblaufZeit(.2,NaN,false)).toBe(.2);
  });
 });

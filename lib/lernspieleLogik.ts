@@ -1,9 +1,10 @@
+import { PRAXIS_MODELLE } from "@/lib/lernspieleTypen";
 import type {
   LernspielDefinition, SpielAktion, SpielAntwort, SpielBewertung,
   SpielKriterium, SpielVariante,
 } from "@/lib/lernspieleTypen";
 
-const arten = ["baustelle", "sicherheit", "plan", "winkel", "kran", "werkbank"];
+const arten = ["baustelle", "sicherheit", "plan", "winkel", "kran", "werkbank", "praxis"];
 const isRecord = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v) && [Object.prototype, null].includes(Object.getPrototypeOf(v));
 const text = (v: unknown): v is string => typeof v === "string" && v.trim().length > 0;
 const sichereId = (v: unknown): v is string => typeof v === "string" && /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(v) && !["prototype", "constructor"].includes(v);
@@ -28,6 +29,7 @@ function nahe(v: unknown, soll: number, toleranz: number): boolean {
 }
 function felder(v: SpielVariante): string[] {
   switch (v.art) {
+    case "praxis": return v.felder.map(f=>f.id);
     case "plan": return ["wert", "einheit", "laenge"];
     case "winkel": return ["x", "y", "kontrolle", "einheit"];
     case "kran": return ["radius", "entscheidung"];
@@ -38,7 +40,7 @@ function felder(v: SpielVariante): string[] {
 export function neueSpielAntwort(v: SpielVariante): SpielAntwort {
   return {
     platzierung: v.art === "werkbank" ? { ...v.startBelegung } : {}, auswahl: [],
-    werte: Object.fromEntries(felder(v).map(f => [f, v.art === "winkel" && (f === "x" || f === "y") ? String(v.startPunkt[f === "x" ? 0 : 1]) : ""])),
+    werte: Object.fromEntries(felder(v).map(f => [f, v.art === "winkel" && (f === "x" || f === "y") ? String(v.startPunkt[f === "x" ? 0 : 1]) : v.art === "praxis" ? String(v.felder.find(z=>z.id===f)!.start) : ""])),
   };
 }
 
@@ -89,6 +91,7 @@ export function spielAktion(v: SpielVariante, antwort: SpielAntwort, aktion: Spi
 export function spielAntwortVollstaendig(v: SpielVariante, antwort: SpielAntwort): boolean {
   if (!validSpielAntwort(v, antwort)) return false;
   switch (v.art) {
+    case "praxis": return v.felder.every(f=>{const x=dezimal(antwort.werte[f.id]);return x!==null&&x>=f.min&&x<=f.max&&(!["maske","schalter"].includes(f.steuerung)||Number.isInteger(x));});
     case "werkbank": return v.plaetze.every(p => !!antwort.platzierung[p.id]);
     case "baustelle": return v.objekte.every(o => !!antwort.platzierung[o.id]);
     case "sicherheit": return antwort.auswahl.length > 0 && antwort.auswahl.every(id => !!antwort.platzierung[id]);
@@ -111,6 +114,9 @@ export function bewerteSpielAntwort(v: SpielVariante, antwort: SpielAntwort): Sp
     kriterien.push({ id, titel, richtig: gueltig && richtig, erklaerung });
   }
   switch (v.art) {
+    case "praxis":
+      for(const f of v.felder){const n=dezimal(r.werte[f.id]);kriterium(f.id,f.label,n!==null && n>=f.zielVon-1e-8 && n<=f.zielBis+1e-8 && (["maske","schalter"].includes(f.steuerung)?Number.isInteger(n):true),f.erklaerung);}
+      break;
     case "werkbank":
       for (const p of v.plaetze) kriterium(`platz-${p.id}`, p.label, r.platzierung[p.id] === v.loesung[p.id], `${p.funktion} Hier gehört „${v.teile.find(t => t.id === v.loesung[p.id])!.label}“ hin.`);
       break;
@@ -154,6 +160,7 @@ export function bewerteSpielAntwort(v: SpielVariante, antwort: SpielAntwort): Sp
 export function spielMusterAntwort(v: SpielVariante): SpielAntwort {
   const r = neueSpielAntwort(v);
   switch (v.art) {
+    case "praxis": r.werte = Object.fromEntries(v.felder.map(f=>[f.id,String(f.zielVon)])); break;
     case "werkbank": r.platzierung = { ...v.loesung }; break;
     case "baustelle": {
       const layout = v;
@@ -193,6 +200,13 @@ function validVariante(value: unknown, art: unknown): value is SpielVariante {
   if (!isRecord(value) || value.art !== art || !sichereId(value.id) || !["titel", "auftrag", "hinweis", "erklaerung", "modellgrenze"].every(k => text(value[k])) || !texte(value.gegeben)) return false;
   const v = value;
   switch (v.art) {
+    case "praxis": {
+      if(!nurFelder(v,[...basisFelder,"modell","station","dauer","felder","schritte"]) || !(PRAXIS_MODELLE as readonly unknown[]).includes(v.modell) || ![0,1,2].includes(v.station as number) || !positiv(v.dauer) || v.dauer>30 ||
+        !liste(v.felder)||v.felder.length<1||v.felder.length>5||!v.felder.every(f=>isRecord(f)&&nurFelder(f,["id","label","einheit","min","max","schritt","start","zielVon","zielBis","erklaerung","steuerung","spalten"])&&sichereId(f.id)&&text(f.label)&&typeof f.einheit==="string"&&text(f.erklaerung)&&[f.min,f.max,f.start,f.zielVon,f.zielBis].every(endlich)&&positiv(f.schritt)&&Number(f.min)<Number(f.max)&&Number(f.start)>=Number(f.min)&&Number(f.start)<=Number(f.max)&&Number(f.zielVon)>=Number(f.min)&&Number(f.zielBis)<=Number(f.max)&&Number(f.zielVon)<=Number(f.zielBis)&&["regler","maske","schalter","hub"].includes(f.steuerung as string)&&Number.isInteger(f.spalten)&&Number(f.spalten)>=1&&Number(f.spalten)<=4)||
+        !liste(v.schritte)||v.schritte.length!==4||!v.schritte.every(s=>isRecord(s)&&nurFelder(s,["titel","erklaerung"])&&text(s.titel)&&text(s.erklaerung)))return false;
+      const p=v as unknown as Extract<SpielVariante,{art:"praxis"}>;
+      return eindeutig(p.felder.map(f=>f.id))&&p.felder.some(f=>f.start<f.zielVon||f.start>f.zielBis)&&p.felder.every(f=>f.steuerung!=="maske"||(Number.isInteger(f.max)&&f.max<=4095&&Number.isInteger(Math.log2(f.max+1))&&[f.start,f.zielVon,f.zielBis].every(Number.isInteger)&&f.schritt===1));
+    }
     case "werkbank": {
       const formen = ["platte", "holz", "ziegel", "schiefer", "rinne", "rohr", "metall", "reet", "solar", "vlies"];
       if (!nurFelder(v, [...basisFelder, "szene", "modus", "plaetze", "teile", "loesung", "startBelegung"]) || !formen.includes(v.szene as string) || !["bauen", "anschluss", "reparieren"].includes(v.modus as string) ||
@@ -234,5 +248,6 @@ export function validSpielDefinition(value: unknown): value is LernspielDefiniti
   if (!isRecord(value) || !nurFelder(value, ["id", "version", "lfId", "art", "titel", "kurz", "lernziel", "minuten", "einheitIds", "auftraege"]) || !sichereId(value.id) || !sichereId(value.lfId) || !["titel", "kurz", "lernziel"].every(k => text(value[k])) || !Number.isInteger(value.version) || (value.version as number) < 1 || !positiv(value.minuten) || !arten.includes(value.art as string) || !texte(value.einheitIds) || !eindeutig(value.einheitIds) || !value.einheitIds.every(id => sichereId(id) && id.startsWith(`${value.lfId}-`)) || !liste(value.auftraege) || value.auftraege.length !== 3) return false;
   if (!value.auftraege.every(a => isRecord(a) && nurFelder(a, ["id", "titel", "lernziel", "varianten"]) && sichereId(a.id) && ["titel", "lernziel"].every(k => text(a[k])) && liste(a.varianten) && a.varianten.length === 2 && a.varianten.every(v => validVariante(v, value.art)))) return false;
   const spiel = value as unknown as LernspielDefinition;
+  if(spiel.art==="praxis"&&!spiel.auftraege.every((a,i)=>a.varianten.every(v=>v.art==="praxis"&&v.modell===spiel.lfId&&v.station===i)))return false;
   return eindeutig(spiel.auftraege.map(a => a.id)) && eindeutig(spiel.auftraege.flatMap(a => a.varianten.map(v => v.id)));
 }
