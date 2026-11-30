@@ -1,0 +1,985 @@
+{
+  "version": "0.21.0",
+  "checked": "2026-11-30",
+  "environment": "Chromium on Linux; real Mac/iPhone and learner trials not performed",
+  "baseCommit": "2d154029ab581eb8b77c23b49f5378e21fc6454e",
+  "automatedTests": {
+    "fullSuite": {
+      "files": 152,
+      "passed": 1892
+    },
+    "additionalLF7Backup": "passed",
+    "storageAndGutterChecks": 68
+  },
+  "build": {
+    "typescript": "passed",
+    "lintErrors": 0,
+    "existingLintWarnings": 2,
+    "exportFiles": 3061
+  },
+  "browser": {
+    "check": {
+      "checks": [
+        {
+          "name": "visible/manual lf02 1",
+          "data": {
+            "draws": 2990,
+            "differentFrames": true,
+            "progress": 0.75
+          }
+        },
+        {
+          "name": "visible/manual lf02 2",
+          "data": {
+            "draws": 5854,
+            "differentFrames": true,
+            "progress": 0.75
+          }
+        },
+        {
+          "name": "visible/manual lf02 3",
+          "data": {
+            "draws": 6538,
+            "differentFrames": true,
+            "progress": 0.75
+          }
+        },
+        {
+          "name": "visible/manual lf03 1",
+          "data": {
+            "draws": 5018,
+            "differentFrames": true,
+            "progress": 0.75
+          }
+        },
+        {
+          "name": "visible/manual lf03 2",
+          "data": {
+            "draws": 6352,
+            "differentFrames": true,
+            "progress": 0.75
+          }
+        },
+        {
+          "name": "visible/manual lf03 3",
+          "data": {
+            "draws": 8347,
+            "differentFrames": true,
+            "progress": 0.75
+          }
+        },
+        {
+          "name": "visible/manual lf04 1",
+          "data": {
+            "draws": 3478,
+            "differentFrames": true,
+            "progress": 0.75
+          }
+        },
+        {
+          "name": "visible/manual lf04 2",
+          "data": {
+            "draws": 5340,
+            "differentFrames": true,
+            "progress": 0.75
+          }
+        },
+        {
+          "name": "visible/manual lf04 3",
+          "data": {
+            "draws": 6755,
+            "differentFrames": true,
+            "progress": 0.75
+          }
+        },
+        {
+          "name": "visible/manual lf05 1",
+          "data": {
+            "draws": 3960,
+            "differentFrames": true,
+            "progress": 0.75
+          }
+        },
+        {
+          "name": "visible/manual lf05 2",
+          "data": {
+            "draws": 7638,
+            "differentFrames": true,
+            "progress": 0.75
+          }
+        },
+        {
+          "name": "visible/manual lf05 3",
+          "data": {
+            "draws": 8988,
+            "differentFrames": true,
+            "progress": 0.75
+          }
+        },
+        {
+          "name": "visible/manual lf06 1",
+          "data": {
+            "draws": 2052,
+            "differentFrames": true,
+            "progress": 0.75
+          }
+        },
+        {
+          "name": "visible/manual lf06 2",
+          "data": {
+            "draws": 3607,
+            "differentFrames": true,
+            "progress": 0.75
+          }
+        },
+        {
+          "name": "visible/manual lf06 3",
+          "data": {
+            "draws": 4311,
+            "differentFrames": true,
+            "progress": 0.75
+          }
+        },
+        {
+          "name": "visible/manual lf07 1",
+          "data": {
+            "draws": 14868,
+            "differentFrames": true,
+            "progress": 0.75
+          }
+        },
+        {
+          "name": "visible/manual lf07 2",
+          "data": {
+            "draws": 21029,
+            "differentFrames": true,
+            "progress": 0.75
+          }
+        },
+        {
+          "name": "visible/manual lf07 3",
+          "data": {
+            "draws": 26425,
+            "differentFrames": true,
+            "progress": 0.75
+          }
+        },
+        {
+          "name": "visible/manual lf08 1",
+          "data": {
+            "draws": 4220,
+            "differentFrames": true,
+            "progress": 0.75
+          }
+        },
+        {
+          "name": "visible/manual lf08 2",
+          "data": {
+            "draws": 5663,
+            "differentFrames": true,
+            "progress": 0.75
+          }
+        },
+        {
+          "name": "visible/manual lf08 3",
+          "data": {
+            "draws": 7141,
+            "differentFrames": true,
+            "progress": 0.75
+          }
+        },
+        {
+          "name": "visible/manual lf09 1",
+          "data": {
+            "draws": 4040,
+            "differentFrames": true,
+            "progress": 0.75
+          }
+        },
+        {
+          "name": "visible/manual lf09 2",
+          "data": {
+            "draws": 5393,
+            "differentFrames": true,
+            "progress": 0.75
+          }
+        },
+        {
+          "name": "visible/manual lf09 3",
+          "data": {
+            "draws": 6210,
+            "differentFrames": true,
+            "progress": 0.75
+          }
+        },
+        {
+          "name": "visible/manual lf10 1",
+          "data": {
+            "draws": 2299,
+            "differentFrames": true,
+            "progress": 0.75
+          }
+        },
+        {
+          "name": "visible/manual lf10 2",
+          "data": {
+            "draws": 3549,
+            "differentFrames": true,
+            "progress": 0.75
+          }
+        },
+        {
+          "name": "visible/manual lf10 3",
+          "data": {
+            "draws": 4706,
+            "differentFrames": true,
+            "progress": 0.75
+          }
+        },
+        {
+          "name": "visible/manual lf11 1",
+          "data": {
+            "draws": 1898,
+            "differentFrames": true,
+            "progress": 0.75
+          }
+        },
+        {
+          "name": "visible/manual lf11 2",
+          "data": {
+            "draws": 2828,
+            "differentFrames": true,
+            "progress": 0.75
+          }
+        },
+        {
+          "name": "visible/manual lf11 3",
+          "data": {
+            "draws": 3916,
+            "differentFrames": true,
+            "progress": 0.75
+          }
+        },
+        {
+          "name": "visible/manual lf12 1",
+          "data": {
+            "draws": 990,
+            "differentFrames": true,
+            "progress": 0.75
+          }
+        },
+        {
+          "name": "visible/manual lf12 2",
+          "data": {
+            "draws": 1706,
+            "differentFrames": true,
+            "progress": 0.75
+          }
+        },
+        {
+          "name": "visible/manual lf12 3",
+          "data": {
+            "draws": 2222,
+            "differentFrames": true,
+            "progress": 0.75
+          }
+        },
+        {
+          "name": "visible/manual lf13a 1",
+          "data": {
+            "draws": 2858,
+            "differentFrames": true,
+            "progress": 0.75
+          }
+        },
+        {
+          "name": "visible/manual lf13a 2",
+          "data": {
+            "draws": 4344,
+            "differentFrames": true,
+            "progress": 0.75
+          }
+        },
+        {
+          "name": "visible/manual lf13a 3",
+          "data": {
+            "draws": 5538,
+            "differentFrames": true,
+            "progress": 0.75
+          }
+        },
+        {
+          "name": "visible/manual lf13b 1",
+          "data": {
+            "draws": 10816,
+            "differentFrames": true,
+            "progress": 0.75
+          }
+        },
+        {
+          "name": "visible/manual lf13b 2",
+          "data": {
+            "draws": 17500,
+            "differentFrames": true,
+            "progress": 0.75
+          }
+        },
+        {
+          "name": "visible/manual lf13b 3",
+          "data": {
+            "draws": 24600,
+            "differentFrames": true,
+            "progress": 0.75
+          }
+        },
+        {
+          "name": "visible/manual lf14 1",
+          "data": {
+            "draws": 849,
+            "differentFrames": true,
+            "progress": 0.75
+          }
+        },
+        {
+          "name": "visible/manual lf14 2",
+          "data": {
+            "draws": 1347,
+            "differentFrames": true,
+            "progress": 0.75
+          }
+        },
+        {
+          "name": "visible/manual lf14 3",
+          "data": {
+            "draws": 2309,
+            "differentFrames": true,
+            "progress": 0.75
+          }
+        },
+        {
+          "name": "visible/manual lf15 1",
+          "data": {
+            "draws": 1635,
+            "differentFrames": true,
+            "progress": 0.75
+          }
+        },
+        {
+          "name": "visible/manual lf15 2",
+          "data": {
+            "draws": 2541,
+            "differentFrames": true,
+            "progress": 0.75
+          }
+        },
+        {
+          "name": "visible/manual lf15 3",
+          "data": {
+            "draws": 3343,
+            "differentFrames": true,
+            "progress": 0.75
+          }
+        },
+        {
+          "name": "visible/manual lf16 1",
+          "data": {
+            "draws": 9852,
+            "differentFrames": true,
+            "progress": 0.75
+          }
+        },
+        {
+          "name": "visible/manual lf16 2",
+          "data": {
+            "draws": 12970,
+            "differentFrames": true,
+            "progress": 0.75
+          }
+        },
+        {
+          "name": "visible/manual lf16 3",
+          "data": {
+            "draws": 16394,
+            "differentFrames": true,
+            "progress": 0.75
+          }
+        },
+        {
+          "name": "visible/manual lf17 1",
+          "data": {
+            "draws": 11622,
+            "differentFrames": true,
+            "progress": 0.75
+          }
+        },
+        {
+          "name": "visible/manual lf17 2",
+          "data": {
+            "draws": 15732,
+            "differentFrames": true,
+            "progress": 0.75
+          }
+        },
+        {
+          "name": "visible/manual lf17 3",
+          "data": {
+            "draws": 19594,
+            "differentFrames": true,
+            "progress": 0.75
+          }
+        }
+      ],
+      "errors": [],
+      "status": "passed"
+    },
+    "focused": {
+      "checks": [
+        {
+          "name": "reasoning required",
+          "data": {
+            "physicalCorrect": true,
+            "reasonWrongDoesNotPass": true
+          }
+        },
+        {
+          "name": "explanation assistance",
+          "data": {
+            "tracked": true
+          }
+        },
+        {
+          "name": "wrong answer and restart",
+          "data": {
+            "draftPreserved": true,
+            "missionPreserved": true
+          }
+        },
+        {
+          "name": "assembly keyboard and persistence",
+          "data": {
+            "partialOrderPreserved": true,
+            "keyboard": true,
+            "noDoubleGrade": true
+          }
+        },
+        {
+          "name": "v1 to v2 upgrade",
+          "data": {
+            "oldPlayable": true,
+            "newExplicit": true,
+            "archivePreserved": true
+          }
+        },
+        {
+          "name": "labels and orbit",
+          "data": {
+            "hiddenInitially": true,
+            "hiddenOnDrag": true,
+            "restoredAfterRelease": true
+          }
+        }
+      ],
+      "status": "passed"
+    },
+    "regression": {
+      "checks": [
+        {
+          "name": "reduced motion, manual, pause, resume, repeat",
+          "data": {
+            "progress": 0.056441666666670554,
+            "fullRun": true
+          }
+        },
+        {
+          "name": "keyboard and restart",
+          "data": {
+            "draftPreserved": true,
+            "missionPreserved": true,
+            "keyboardToggle": true
+          }
+        },
+        {
+          "name": "existing LF1 playback",
+          "data": {
+            "progress": 0.056185714285720945
+          }
+        },
+        {
+          "name": "layout 390 light 130%",
+          "data": {
+            "width": 390,
+            "docWidth": 375,
+            "theme": "light",
+            "zoom": "1.3",
+            "overflow": false,
+            "clipped": [],
+            "draws": 272,
+            "canvas": [
+              {
+                "w": 300,
+                "h": 150,
+                "webgl": true
+              }
+            ],
+            "images": [],
+            "alerts": []
+          }
+        },
+        {
+          "name": "layout 390 dark 130%",
+          "data": {
+            "width": 390,
+            "docWidth": 375,
+            "theme": "dark",
+            "zoom": "1.3",
+            "overflow": false,
+            "clipped": [],
+            "draws": 1088,
+            "canvas": [
+              {
+                "w": 300,
+                "h": 150,
+                "webgl": true
+              }
+            ],
+            "images": [],
+            "alerts": []
+          }
+        },
+        {
+          "name": "layout 760 light 130%",
+          "data": {
+            "width": 760,
+            "docWidth": 745,
+            "theme": "light",
+            "zoom": "1.3",
+            "overflow": false,
+            "clipped": [],
+            "draws": 272,
+            "canvas": [
+              {
+                "w": 300,
+                "h": 150,
+                "webgl": true
+              }
+            ],
+            "images": [],
+            "alerts": []
+          }
+        },
+        {
+          "name": "layout 760 dark 130%",
+          "data": {
+            "width": 760,
+            "docWidth": 745,
+            "theme": "dark",
+            "zoom": "1.3",
+            "overflow": false,
+            "clipped": [],
+            "draws": 1088,
+            "canvas": [
+              {
+                "w": 300,
+                "h": 150,
+                "webgl": true
+              }
+            ],
+            "images": [],
+            "alerts": []
+          }
+        },
+        {
+          "name": "layout 1280 light 130%",
+          "data": {
+            "width": 1280,
+            "docWidth": 1265,
+            "theme": "light",
+            "zoom": "1.3",
+            "overflow": false,
+            "clipped": [],
+            "draws": 1224,
+            "canvas": [
+              {
+                "w": 300,
+                "h": 150,
+                "webgl": true
+              }
+            ],
+            "images": [],
+            "alerts": []
+          }
+        },
+        {
+          "name": "layout 1280 dark 130%",
+          "data": {
+            "width": 1280,
+            "docWidth": 1265,
+            "theme": "dark",
+            "zoom": "1.3",
+            "overflow": false,
+            "clipped": [],
+            "draws": 408,
+            "canvas": [
+              {
+                "w": 300,
+                "h": 150,
+                "webgl": true
+              }
+            ],
+            "images": [],
+            "alerts": []
+          }
+        },
+        {
+          "name": "field mobile130 lf03",
+          "data": {
+            "width": 390,
+            "docWidth": 375,
+            "theme": "dark",
+            "zoom": "1.3",
+            "overflow": false,
+            "clipped": [],
+            "draws": 108,
+            "canvas": [
+              {
+                "w": 329,
+                "h": 506,
+                "webgl": true
+              }
+            ],
+            "images": [],
+            "alerts": []
+          }
+        },
+        {
+          "name": "field mobile130 lf07",
+          "data": {
+            "width": 390,
+            "docWidth": 375,
+            "theme": "dark",
+            "zoom": "1.3",
+            "overflow": false,
+            "clipped": [],
+            "draws": 272,
+            "canvas": [
+              {
+                "w": 329,
+                "h": 506,
+                "webgl": true
+              }
+            ],
+            "images": [],
+            "alerts": []
+          }
+        },
+        {
+          "name": "field mobile130 lf10",
+          "data": {
+            "width": 390,
+            "docWidth": 375,
+            "theme": "dark",
+            "zoom": "1.3",
+            "overflow": false,
+            "clipped": [],
+            "draws": 105,
+            "canvas": [
+              {
+                "w": 329,
+                "h": 506,
+                "webgl": true
+              }
+            ],
+            "images": [],
+            "alerts": []
+          }
+        },
+        {
+          "name": "field mobile130 lf16",
+          "data": {
+            "width": 390,
+            "docWidth": 375,
+            "theme": "dark",
+            "zoom": "1.3",
+            "overflow": false,
+            "clipped": [],
+            "draws": 420,
+            "canvas": [
+              {
+                "w": 329,
+                "h": 506,
+                "webgl": true
+              }
+            ],
+            "images": [],
+            "alerts": []
+          }
+        },
+        {
+          "name": "no WebGL",
+          "data": {
+            "progress": 0.08332666666666666,
+            "controlsOnce": true,
+            "layout": {
+              "width": 390,
+              "docWidth": 375,
+              "theme": "dark",
+              "zoom": "1.3",
+              "overflow": false,
+              "clipped": [],
+              "draws": 0,
+              "canvas": [],
+              "images": [],
+              "alerts": []
+            }
+          }
+        }
+      ],
+      "status": "passed"
+    },
+    "visible": {
+      "checks": [
+        {
+          "name": "mounted scene 390 light 130%",
+          "data": {
+            "width": 390,
+            "docWidth": 375,
+            "theme": "light",
+            "zoom": "1.3",
+            "overflow": false,
+            "clipped": [],
+            "draws": 1632,
+            "canvas": [
+              {
+                "w": 329,
+                "h": 506,
+                "webgl": true
+              }
+            ],
+            "images": [],
+            "alerts": []
+          }
+        },
+        {
+          "name": "mounted scene 390 dark 130%",
+          "data": {
+            "width": 390,
+            "docWidth": 375,
+            "theme": "dark",
+            "zoom": "1.3",
+            "overflow": false,
+            "clipped": [],
+            "draws": 1632,
+            "canvas": [
+              {
+                "w": 329,
+                "h": 506,
+                "webgl": true
+              }
+            ],
+            "images": [],
+            "alerts": []
+          }
+        },
+        {
+          "name": "mounted scene 760 light 130%",
+          "data": {
+            "width": 760,
+            "docWidth": 745,
+            "theme": "light",
+            "zoom": "1.3",
+            "overflow": false,
+            "clipped": [],
+            "draws": 1088,
+            "canvas": [
+              {
+                "w": 699,
+                "h": 454,
+                "webgl": true
+              }
+            ],
+            "images": [],
+            "alerts": []
+          }
+        },
+        {
+          "name": "mounted scene 760 dark 130%",
+          "data": {
+            "width": 760,
+            "docWidth": 745,
+            "theme": "dark",
+            "zoom": "1.3",
+            "overflow": false,
+            "clipped": [],
+            "draws": 952,
+            "canvas": [
+              {
+                "w": 699,
+                "h": 454,
+                "webgl": true
+              }
+            ],
+            "images": [],
+            "alerts": []
+          }
+        },
+        {
+          "name": "mounted scene 1280 light 130%",
+          "data": {
+            "width": 1280,
+            "docWidth": 1265,
+            "theme": "light",
+            "zoom": "1.3",
+            "overflow": false,
+            "clipped": [],
+            "draws": 1224,
+            "canvas": [
+              {
+                "w": 464,
+                "h": 765,
+                "webgl": true
+              }
+            ],
+            "images": [],
+            "alerts": []
+          }
+        },
+        {
+          "name": "mounted scene 1280 dark 130%",
+          "data": {
+            "width": 1280,
+            "docWidth": 1265,
+            "theme": "dark",
+            "zoom": "1.3",
+            "overflow": false,
+            "clipped": [],
+            "draws": 952,
+            "canvas": [
+              {
+                "w": 464,
+                "h": 765,
+                "webgl": true
+              }
+            ],
+            "images": [],
+            "alerts": []
+          }
+        }
+      ],
+      "status": "passed"
+    },
+    "offline": {
+      "checks": [
+        {
+          "lf": "lf02",
+          "scene": true,
+          "draftPreserved": true,
+          "playback": true
+        },
+        {
+          "lf": "lf07",
+          "scene": true,
+          "draftPreserved": true,
+          "playback": true
+        },
+        {
+          "lf": "lf17",
+          "scene": true,
+          "draftPreserved": true,
+          "playback": true
+        }
+      ],
+      "status": "passed"
+    },
+    "render": {
+      "checks": [
+        {
+          "lf": "lf02",
+          "phase": 1,
+          "draws": 6412
+        },
+        {
+          "lf": "lf03",
+          "phase": 0,
+          "draws": 3834
+        },
+        {
+          "lf": "lf04",
+          "phase": 0,
+          "draws": 2405
+        },
+        {
+          "lf": "lf05",
+          "phase": 1,
+          "draws": 4176
+        },
+        {
+          "lf": "lf06",
+          "phase": 1,
+          "draws": 2286
+        },
+        {
+          "lf": "lf07",
+          "phase": 2,
+          "draws": 10744
+        },
+        {
+          "lf": "lf08",
+          "phase": 0,
+          "draws": 2863
+        },
+        {
+          "lf": "lf09",
+          "phase": 2,
+          "draws": 2368
+        },
+        {
+          "lf": "lf10",
+          "phase": 1,
+          "draws": 2655
+        },
+        {
+          "lf": "lf11",
+          "phase": 2,
+          "draws": 2232
+        },
+        {
+          "lf": "lf12",
+          "phase": 0,
+          "draws": 750
+        },
+        {
+          "lf": "lf13a",
+          "phase": 1,
+          "draws": 3906
+        },
+        {
+          "lf": "lf13b",
+          "phase": 1,
+          "draws": 11108
+        },
+        {
+          "lf": "lf14",
+          "phase": 2,
+          "draws": 1699
+        },
+        {
+          "lf": "lf15",
+          "phase": 0,
+          "draws": 1232
+        },
+        {
+          "lf": "lf16",
+          "phase": 2,
+          "draws": 8680
+        },
+        {
+          "lf": "lf17",
+          "phase": 0,
+          "draws": 8138
+        }
+      ],
+      "errors": [],
+      "status": "passed"
+    }
+  }
+}

@@ -37,7 +37,75 @@ export function PraxisBedienung({
             <h3 id={uid + f.id} style={{ fontWeight: 750, marginBottom: 9 }}>
               {f.label}
             </h3>
-            {f.steuerung === "maske" ? (
+            {f.steuerung === "auswahl" ? (
+              <div role="group" aria-label={f.label}>
+                {f.optionen?.map((text, i) => (
+                  <label
+                    key={text}
+                    style={{
+                      display: "flex",
+                      gap: 8,
+                      padding: "10px 0",
+                      alignItems: "start",
+                    }}
+                  >
+                    <input
+                      type="radio"
+                      name={uid + f.id}
+                      checked={value === i + 1}
+                      onChange={() => set(i + 1)}
+                    />
+                    <span>{text}</span>
+                  </label>
+                ))}
+              </div>
+            ) : f.steuerung === "folge" ? (
+              <>
+                <p>
+                  Bauteile in deiner Einbaureihenfolge auswählen. Danach kannst
+                  du einzelne Schritte zurücknehmen.
+                </p>
+                <ol>
+                  {String(value || "")
+                    .split("")
+                    .map((digit, i) => (
+                      <li key={digit}>
+                        {i + 1}. {f.optionen?.[Number(digit) - 1]}
+                      </li>
+                    ))}
+                </ol>
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                  {[...(f.optionen ?? [])]
+                    .map((text, i) => ({ text, n: i + 1 }))
+                    .reverse()
+                    .map(({ text, n }) => (
+                      <button
+                        key={n}
+                        type="button"
+                        disabled={String(value).includes(String(n))}
+                        onClick={() =>
+                          set((value === 0 ? "" : String(value)) + n)
+                        }
+                        style={{
+                          padding: 10,
+                          minHeight: 44,
+                          border: "1px solid var(--border)",
+                          borderRadius: 8,
+                        }}
+                      >
+                        {text}
+                      </button>
+                    ))}
+                </div>
+                <button
+                  type="button"
+                  disabled={!value}
+                  onClick={() => set(String(value).slice(0, -1) || "0")}
+                >
+                  Letztes Bauteil zurücknehmen
+                </button>
+              </>
+            ) : f.steuerung === "maske" ? (
               <>
                 <div
                   role="group"

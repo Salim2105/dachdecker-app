@@ -2,7 +2,7 @@
 
 Lokale Lernapp für die Dachdecker-Ausbildung mit Mac-Oberfläche und offline nutzbarem Web-Export. Bestehende Lernfelder, Schulbuchbezüge und Aufgaben-IDs bleiben erhalten.
 
-Neu in **0.20.0**: [Individuelle Praxisszenen für LF2–17](docs/praxisspiele-0.20.md). Ziegeldach, Mauerverband, Beton, Holzarbeit, Putz, Rinne, Dämmung, Schiefer, Flüssigabdichtung, Fassade, Metallfalz, Schornsteinanschluss, Reet, Flachdachdetails, Fensterbank, PV und Instandhaltung verwenden eigene Modelle und Handlungen. Reduzierte Bewegung überspringt den Ablauf nicht mehr. Frühere Werkbankversuche bleiben als Archiv erhalten.
+Neu in **0.21.0**: [Verstehen, ausprobieren und begründen](docs/praxisspiele-0.21.md). Alle 51 Praxisspiel-Aufträge von LF2–17 erhalten eine Verständnisfrage und eine aufklappbare Erklärung. Viele Maße müssen aus Planangaben hergeleitet werden. LF7 bekommt eine ausgearbeitete Rinnenwerkstatt und eine Montageaufgabe; Beschriftungen lassen sich ausblenden. Alte Versuche bleiben erhalten und können ausdrücklich auf die neue Aufgabenfassung wechseln.
 
 Seit **0.17.1**: [Übungen direkt wiederholen](docs/uebungen-wiederholen-0.17.1.md). Nach einer Quizantwort und am Ende einer Fachwissen-Einheit öffnet „Diese Übung wiederholen“ einen neuen Bearbeitungsversuch. Erste Bewertungen, Wiederholungstermine und frühere Notizen bleiben erhalten.
 

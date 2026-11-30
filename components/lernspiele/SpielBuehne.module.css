@@ -18,3 +18,8 @@
 .pinContent>.label,.pinContent>.measure{max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}
 .stageHead{flex-wrap:wrap}.stageHead>div:first-child{min-width:0;max-width:100%}.cameraButtons{margin-left:auto;flex-wrap:wrap}
 .stage[data-werkbank=true] .viewport{height:clamp(320px,32vw,440px)}@media(max-width:600px){.stage[data-werkbank=true] .viewport{height:340px}}
+
+/* Keep the actual workpiece visible while inspecting it. */
+.stage[data-labels=false] [data-scene-label=text],.stage[data-interacting=true] [data-scene-label]{visibility:hidden!important;pointer-events:none!important}
+.labelToggle{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 16px;color:#314c43;font-size:13px;background:#fff9ed}
+.labelToggle small{font-size:11px;flex-basis:100%;line-height:1.4}

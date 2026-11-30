@@ -38,7 +38,7 @@ for (const spiel of LERNSPIELE) {
     }
   }
   if (spiel.art === "werkbank" || spiel.art === "praxis") {
-    const cover = await readFile(new URL(spiel.art==="praxis"?"public/lernspiele/v3/"+spiel.lfId+".webp":"public/lernspiele/v2/"+spiel.lfId+".svg",wurzel));
+    const cover = await readFile(new URL(spiel.art==="praxis"?"public/lernspiele/v4/"+spiel.lfId+".webp":"public/lernspiele/v2/"+spiel.lfId+".svg",wurzel));
     assert(cover.length < 250*1024);
     if(spiel.art==="praxis")assert(cover.toString("ascii",0,4)==="RIFF"&&cover.toString("ascii",8,12)==="WEBP");
     else assert(cover.toString().includes("<svg"));

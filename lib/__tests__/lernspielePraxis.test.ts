@@ -25,9 +25,9 @@ import { spielAblaufZeit } from "@/lib/lernspieleAblauf";
 const neu = LERNSPIELE.filter((s) => s.art === "praxis");
 describe("eigenständige handwerkliche Szenen", () => {
   it("halbiert bei langsamem Tempo die Geschwindigkeit auch bei zwölf Sekunden Grunddauer", () => {
-    const normal = spielAblaufZeit(0, .1, false, 1, 12);
-    const langsam = spielAblaufZeit(0, .1, false, .5, 12);
-    const schnell = spielAblaufZeit(0, .1, false, 1.5, 12);
+    const normal = spielAblaufZeit(0, 0.1, false, 1, 12);
+    const langsam = spielAblaufZeit(0, 0.1, false, 0.5, 12);
+    const schnell = spielAblaufZeit(0, 0.1, false, 1.5, 12);
     expect(langsam).toBeCloseTo(normal / 2);
     expect(schnell).toBeCloseTo(normal * 1.5);
   });
@@ -55,10 +55,31 @@ describe("eigenständige handwerkliche Szenen", () => {
           expect(v.modell).toBe(s.lfId);
           expect(v.station).toBe(index);
           expect(v.schritte).toHaveLength(4);
+          expect(v.verstehen?.length).toBeGreaterThan(30);
+          const begruendung = v.felder.find((f) => f.id === "begruendung")!;
+          expect(begruendung.steuerung).toBe("auswahl");
+          expect(begruendung.optionen).toHaveLength(3);
           expect(bewerteSpielAntwort(v, neueSpielAntwort(v)).richtig).toBe(
             false,
           );
           const muster = spielMusterAntwort(v);
+          // Physical actions alone are not a complete answer. Reasoning must
+          // be chosen deliberately, and a wrong reason cannot pass the task.
+          const offen = spielAktion(v, muster, {
+            typ: "wert",
+            feld: "begruendung",
+            wert: "0",
+          });
+          expect(spielAntwortVollstaendig(v, offen)).toBe(false);
+          const falscheBegruendung = spielAktion(v, muster, {
+            typ: "wert",
+            feld: "begruendung",
+            wert: String((begruendung.zielVon % 3) + 1),
+          });
+          expect(spielAntwortVollstaendig(v, falscheBegruendung)).toBe(true);
+          expect(bewerteSpielAntwort(v, falscheBegruendung).richtig).toBe(
+            false,
+          );
           expect(bewerteSpielAntwort(v, muster).richtig).toBe(true);
           expect(spielGeometrie(v, muster).darstellbar).toBe(true);
           for (const f of v.felder) {

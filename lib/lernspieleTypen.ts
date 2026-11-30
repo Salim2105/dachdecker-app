@@ -44,11 +44,11 @@ export type PraxisModell = typeof PRAXIS_MODELLE[number];
 export interface PraxisFeld {
   id:string; label:string; einheit:string; min:number; max:number; schritt:number; start:number;
   zielVon:number; zielBis:number; erklaerung:string;
-  steuerung:"regler"|"maske"|"schalter"|"hub"; spalten:number;
+  steuerung:"regler"|"maske"|"schalter"|"hub"|"auswahl"|"folge"; spalten:number; optionen?:string[];
 }
 export interface PraxisVariante extends SpielVarianteBasis {
   art:"praxis"; modell:PraxisModell; station:0|1|2; dauer:number;
-  felder:PraxisFeld[]; schritte:{titel:string;erklaerung:string}[];
+  verstehen?:string; felder:PraxisFeld[]; schritte:{titel:string;erklaerung:string}[];
 }
 export type SpielVariante = BaustellenVariante | SicherheitsVariante | PlanVariante | WinkelVariante | KranVariante | WerkbankVariante | PraxisVariante;
 export interface SpielAuftrag { id: string; titel: string; lernziel: string; varianten: [SpielVariante, SpielVariante] }

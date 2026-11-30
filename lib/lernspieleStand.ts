@@ -152,7 +152,8 @@ export function naechsterSpielAuftrag(s: LernspielStand, now = Date.now()): Lern
 }
 
 /** Commit the complete archive before replacing the current attempt. */
-export async function wiederholeLernspiel(s: LernspielStand): Promise<LernspielStand> {
+export async function wiederholeLernspiel(s: LernspielStand, definition = s.definition): Promise<LernspielStand> {
+  if(!validSpielDefinition(definition)||definition.id!==s.definition.id||definition.lfId!==s.definition.lfId||definition.version<s.definition.version)throw new Error("Diese Aufgabenfassung passt nicht zum bisherigen Spiel.");
   speichereLernspielStand(s);
   const key = spielStandKey(s.definition.id), vorher = appStorage.getItem(key)!;
   await flushStorage();
@@ -161,7 +162,7 @@ export async function wiederholeLernspiel(s: LernspielStand): Promise<LernspielS
   if (archiv === null) appStorage.setItem(archivKey, vorher);
   await flushStorage();
   if (appStorage.getItem(key) !== vorher) throw new Error("Ein neuerer Lernspielstand bleibt geöffnet. Bitte den Bereich neu öffnen.");
-  const neu = neuerLernspielStand(s.definition, s.variante === 0 ? 1 : 0, Math.max(Date.now(), s.aktualisiertAm));
+  const neu = neuerLernspielStand(definition, s.variante === 0 ? 1 : 0, Math.max(Date.now(), s.aktualisiertAm));
   neu.nachErklaerung = true;
   try {
     speichereLernspielStand(neu);

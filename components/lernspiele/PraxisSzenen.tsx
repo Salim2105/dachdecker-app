@@ -1,9 +1,10 @@
 "use client";
 
 import { useFrame, useThree } from "@react-three/fiber";
-import { Html, Edges } from "@react-three/drei";
+import { Html, Edges, RoundedBox } from "@react-three/drei";
 import { useRef, type MutableRefObject } from "react";
 import * as T from "three";
+import { RinnenWerkstatt } from "./RinnenWerkstatt";
 import type {
   PraxisVariante,
   SpielBuehneProps,
@@ -97,7 +98,9 @@ function werkzeugPunkt(
 }
 function Mat({ color, alpha = 1 }: { color: string; alpha?: number }) {
   return (
-    <meshToonMaterial
+    <meshStandardMaterial
+      roughness={color === C.metall || color === "#98b8c4" ? 0.37 : 0.78}
+      metalness={color === C.metall || color === "#98b8c4" ? 0.45 : 0}
       color={color}
       transparent={alpha < 1}
       opacity={alpha}
@@ -123,7 +126,10 @@ function Block({
   outline?: boolean;
 }) {
   return (
-    <mesh
+    <RoundedBox
+      args={size}
+      radius={Math.min(...size) * 0.14}
+      smoothness={2}
       position={at}
       rotation={rot}
       castShadow
@@ -137,10 +143,9 @@ function Block({
           : undefined
       }
     >
-      <boxGeometry args={size} />
       <Mat color={color} alpha={alpha} />
       {outline && <Edges color="#253e4b" threshold={25} />}
-    </mesh>
+    </RoundedBox>
   );
 }
 function Ball({
@@ -184,7 +189,7 @@ function Rod({
       )}
       castShadow
     >
-      <cylinderGeometry args={[r, r, d.length(), 10]} />
+      <cylinderGeometry args={[r, r, d.length(), 24]} />
       <Mat color={color} />
     </mesh>
   );
@@ -220,6 +225,11 @@ function Label({
       }}
     >
       <span
+        data-scene-label={
+          typeof children === "number" || /^\d+(?: ✓)?$/.test(String(children))
+            ? "number"
+            : "text"
+        }
         ref={(node) => {
           content.current = node;
           if (textRef) textRef.current = node;
@@ -1027,93 +1037,6 @@ function Channel({
     </group>
   );
 }
-function Rinne(p: PraxisProps) {
-  const s = p.variante.station,
-    g = n(p, "gefaelle", 20),
-    st = s === 1 ? n(p, "stutzen") : 2,
-    clear = s !== 2 || n(p, "laub", 15) === 0;
-  return (
-    <>
-      <Base />
-      <Block at={[0, 2.3, -0.9]} size={[6, 0.2, 1]} color={C.holz} />
-      <group position={[0, 2, 0]}>
-        <Channel tilt={s === 0 ? -g / 350 : 0} />
-        {s === 2 &&
-          Array.from(
-            { length: 4 },
-            (_, i) =>
-              has(p, "laub", i, 15) && (
-                <mesh
-                  key={i}
-                  position={[-2.3 + i * 1.5, 0.05, 0]}
-                  rotation={[-Math.PI / 2, 0, 0.5]}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    bit(p, "laub", i);
-                  }}
-                >
-                  <circleGeometry args={[0.37, 5]} />
-                  <Mat color="#855c35" />
-                </mesh>
-              ),
-          )}
-        <Rod a={[st, -0.2, 0]} b={[st, -0.7, 0.5]} r={0.18} />
-        <Rod
-          a={[st, -0.7, 0.5]}
-          b={[st, -0.7 - (s === 1 ? n(p, "rohr", 1) * 0.35 : 1.5), 0.5]}
-          r={0.18}
-        />
-        {s === 1 && (
-          <>
-            <Rod
-              a={[goal(p, "stutzen", 1.5) - 0.4, -1.75, 0.5]}
-              b={[goal(p, "stutzen", 1.5) + 0.4, -1.75, 0.5]}
-              color="#286d9c"
-              r={0.04}
-            />
-            <Label at={[goal(p, "stutzen", 1.5), -1.5, 1]}>
-              Anschlussmarke · Rohr verkürzt gezeigt
-            </Label>
-          </>
-        )}
-        <Flow
-          p={p}
-          points={
-            s === 0 && g <= 0
-              ? [
-                  [2, 0.2 - (2 * g) / 350, 0],
-                  [-2.8, 0.2 + (2.8 * g) / 350, 0],
-                  [-3.2, -1.8, 0],
-                ]
-              : clear
-                ? [
-                    [-2.8, 0.2, 0],
-                    [st, 0.1, 0],
-                    [st, -0.7, 0.5],
-                    [st, -1.9, 0.5],
-                  ]
-                : [
-                    [-2.8, 0.2, 0],
-                    [-1, 0.3, 0],
-                    [-1, 0.3, 0.5],
-                    [-1, -1.5, 1],
-                  ]
-          }
-        />
-      </group>
-      {s === 1 && (
-        <Label at={[st, 3, 0.5]}>
-          Stutzen x {n(p, "stutzen")} m · Rohr {n(p, "rohr")} m
-        </Label>
-      )}
-      {s === 2 && (
-        <Label at={[0, 3, 0]}>
-          {clear ? "Abflussweg frei" : "Laub bleibt im Wasserweg"}
-        </Label>
-      )}
-    </>
-  );
-}
 function Daemmung(p: PraxisProps) {
   const s = p.variante.station,
     thick = n(p, "daemmstaerke", 18) / 100;
@@ -1514,7 +1437,7 @@ function Metall(p: PraxisProps) {
             color="#e7ad45"
           />
           <Label at={[0, 2.2, 0]}>
-            Längenzunahme 3,3 mm · Bewegung deutlich überhöht
+            Längenzunahme beim Erwärmen · Bewegung deutlich überhöht
           </Label>
         </>
       )}
@@ -2185,7 +2108,7 @@ const MODELLE = {
   lf04: Beton,
   lf05: Holz,
   lf06: Putz,
-  lf07: Rinne,
+  lf07: RinnenWerkstatt,
   lf08: Daemmung,
   lf09: Schiefer,
   lf10: Fluessig,

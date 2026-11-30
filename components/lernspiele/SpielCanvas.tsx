@@ -47,7 +47,7 @@ function SceneHtml({at,children,interactive=false}: {at:SpielPosition;children:R
     const width=canvas.clientWidth||size.width,height=canvas.clientHeight||size.height;
     const w=Math.min(content.current?.offsetWidth??32,width-16),h=content.current?.offsetHeight??28;
     return [clamp((p.x+1)*width/2,8+w/2,width-8-w/2),clamp((1-p.y)*height/2,8+h/2,height-65-h/2)];
-  }}><div ref={content} className={styles.pinContent}>{children}</div></Html>;
+  }}><div ref={content} className={styles.pinContent} data-scene-label={interactive?undefined:"text"}>{children}</div></Html>;
 }
 function Label({at,children,measure=false}: {at:SpielPosition;children:React.ReactNode;measure?:boolean}) {return <SceneHtml at={at}><span className={measure?styles.measure:styles.label}>{children}</span></SceneHtml>;}
 function Dimension({a,b,label,color="#41878b"}: {a:SpielPosition;b:SpielPosition;label:string;color?:string}) {
@@ -314,7 +314,7 @@ function CameraRig(props:SpielCanvasProps) {
   const destination=useRef(new THREE.Vector3(22,19,25));
   useEffect(()=>{const direction=kamera==="plan"?new THREE.Vector3(0,1,.001):new THREE.Vector3(.75,.9,1.15).normalize();destination.current.copy(target).addScaledVector(direction,distance);moving.current=true;invalidate();},[kamera,kameraSignal,target,distance,invalidate]);
   useFrame((_,dt)=>{if(!moving.current||!controls.current||document.hidden)return;if(reduziert)camera.position.copy(destination.current);else camera.position.lerp(destination.current,1-Math.exp(-Math.min(dt,.05)*6));controls.current.target.copy(target);controls.current.update();if(camera.position.distanceTo(destination.current)<.02)moving.current=false;else invalidate();});
-  return <OrbitControls ref={controls} target={target} makeDefault enableDamping={!reduziert} dampingFactor={.12} minDistance={Math.min(12,distance/2)} maxDistance={distance*2.5} minPolarAngle={.015} maxPolarAngle={Math.PI*.465} maxAzimuthAngle={Math.PI*.9} minAzimuthAngle={-Math.PI*.9} enablePan={false} onStart={()=>{moving.current=false;}} onChange={()=>invalidate()}/>;
+  return <OrbitControls ref={controls} target={target} makeDefault enableDamping={!reduziert} dampingFactor={.12} minDistance={Math.min(12,distance/2)} maxDistance={distance*2.5} minPolarAngle={.015} maxPolarAngle={Math.PI*.465} maxAzimuthAngle={Math.PI*.9} minAzimuthAngle={-Math.PI*.9} enablePan={false} onStart={()=>{moving.current=false;props.onInteraktion(true);}} onEnd={()=>props.onInteraktion(false)} onChange={()=>invalidate()}/>;
 }
 
 function PraxisMitUhr(props:SpielCanvasProps){const uhr=useAblauf(props);return props.variante.art==="praxis"?<PraxisSzene {...props} variante={props.variante} uhr={uhr}/>:null;}

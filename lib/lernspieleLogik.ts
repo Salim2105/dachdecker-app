@@ -91,7 +91,7 @@ export function spielAktion(v: SpielVariante, antwort: SpielAntwort, aktion: Spi
 export function spielAntwortVollstaendig(v: SpielVariante, antwort: SpielAntwort): boolean {
   if (!validSpielAntwort(v, antwort)) return false;
   switch (v.art) {
-    case "praxis": return v.felder.every(f=>{const x=dezimal(antwort.werte[f.id]);return x!==null&&x>=f.min&&x<=f.max&&(!["maske","schalter"].includes(f.steuerung)||Number.isInteger(x));});
+    case "praxis": return v.felder.every(f=>{const x=dezimal(antwort.werte[f.id]);return x!==null&&x>=f.min&&x<=f.max&&(!["maske","schalter","auswahl","folge"].includes(f.steuerung)||Number.isInteger(x))&&(f.steuerung!=="auswahl"||x>=1)&&(f.steuerung!=="folge"||String(x).split("").sort().join("")===f.optionen?.map((_,i)=>String(i+1)).join(""));});
     case "werkbank": return v.plaetze.every(p => !!antwort.platzierung[p.id]);
     case "baustelle": return v.objekte.every(o => !!antwort.platzierung[o.id]);
     case "sicherheit": return antwort.auswahl.length > 0 && antwort.auswahl.every(id => !!antwort.platzierung[id]);
@@ -201,10 +201,12 @@ function validVariante(value: unknown, art: unknown): value is SpielVariante {
   const v = value;
   switch (v.art) {
     case "praxis": {
-      if(!nurFelder(v,[...basisFelder,"modell","station","dauer","felder","schritte"]) || !(PRAXIS_MODELLE as readonly unknown[]).includes(v.modell) || ![0,1,2].includes(v.station as number) || !positiv(v.dauer) || v.dauer>30 ||
-        !liste(v.felder)||v.felder.length<1||v.felder.length>5||!v.felder.every(f=>isRecord(f)&&nurFelder(f,["id","label","einheit","min","max","schritt","start","zielVon","zielBis","erklaerung","steuerung","spalten"])&&sichereId(f.id)&&text(f.label)&&typeof f.einheit==="string"&&text(f.erklaerung)&&[f.min,f.max,f.start,f.zielVon,f.zielBis].every(endlich)&&positiv(f.schritt)&&Number(f.min)<Number(f.max)&&Number(f.start)>=Number(f.min)&&Number(f.start)<=Number(f.max)&&Number(f.zielVon)>=Number(f.min)&&Number(f.zielBis)<=Number(f.max)&&Number(f.zielVon)<=Number(f.zielBis)&&["regler","maske","schalter","hub"].includes(f.steuerung as string)&&Number.isInteger(f.spalten)&&Number(f.spalten)>=1&&Number(f.spalten)<=4)||
-        !liste(v.schritte)||v.schritte.length!==4||!v.schritte.every(s=>isRecord(s)&&nurFelder(s,["titel","erklaerung"])&&text(s.titel)&&text(s.erklaerung)))return false;
+      if(!nurFelder(v,[...basisFelder,"modell","station","dauer","felder","schritte","verstehen"]) || !(PRAXIS_MODELLE as readonly unknown[]).includes(v.modell) || ![0,1,2].includes(v.station as number) || !positiv(v.dauer) || v.dauer>30 ||
+        !liste(v.felder)||v.felder.length<1||v.felder.length>5||!v.felder.every(f=>isRecord(f)&&nurFelder(f,["id","label","einheit","min","max","schritt","start","zielVon","zielBis","erklaerung","steuerung","spalten","optionen"])&&sichereId(f.id)&&text(f.label)&&typeof f.einheit==="string"&&text(f.erklaerung)&&[f.min,f.max,f.start,f.zielVon,f.zielBis].every(endlich)&&positiv(f.schritt)&&Number(f.min)<Number(f.max)&&Number(f.start)>=Number(f.min)&&Number(f.start)<=Number(f.max)&&Number(f.zielVon)>=Number(f.min)&&Number(f.zielBis)<=Number(f.max)&&Number(f.zielVon)<=Number(f.zielBis)&&["regler","maske","schalter","hub","auswahl","folge"].includes(f.steuerung as string)&&Number.isInteger(f.spalten)&&Number(f.spalten)>=1&&Number(f.spalten)<=4)||
+        !liste(v.schritte)||v.schritte.length!==4||!v.schritte.every(s=>isRecord(s)&&nurFelder(s,["titel","erklaerung"])&&text(s.titel)&&typeof s.erklaerung==="string"))return false;
       const p=v as unknown as Extract<SpielVariante,{art:"praxis"}>;
+      if(p.verstehen!==undefined&&!text(p.verstehen))return false;
+      if(!p.felder.every(f=>!["auswahl","folge"].includes(f.steuerung)||(texte(f.optionen)&&f.optionen.length>=2&&f.optionen.length<=6&&f.min===0&&f.start===0&&f.zielVon===f.zielBis&&Number.isInteger(f.zielVon)&& (f.steuerung==="auswahl"?f.max===f.optionen.length&&f.zielVon>=1&&f.zielVon<=f.max:String(f.zielVon).split("").sort().join("")===f.optionen.map((_,i)=>String(i+1)).join("")))))return false;
       return eindeutig(p.felder.map(f=>f.id))&&p.felder.some(f=>f.start<f.zielVon||f.start>f.zielBis)&&p.felder.every(f=>f.steuerung!=="maske"||(Number.isInteger(f.max)&&f.max<=4095&&Number.isInteger(Math.log2(f.max+1))&&[f.start,f.zielVon,f.zielBis].every(Number.isInteger)&&f.schritt===1));
     }
     case "werkbank": {

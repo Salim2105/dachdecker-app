@@ -148,6 +148,18 @@ describe("persistenter Lernspielstand", () => {
 });
 
 describe("Lernspiel wiederholen", () => {
+  it("archiviert die alte Fassung vor dem ausdrücklichen Wechsel auf neue Aufgaben", async () => {
+    const alteDefinition=clone(LERNSPIELE.find(s=>s.art==="praxis")!);
+    alteDefinition.version=1;
+    const s=neuerLernspielStand(alteDefinition,0,1000);
+    speichereLernspielStand(s);
+    const neu=await wiederholeLernspiel(s,LERNSPIELE.find(s=>s.art==="praxis")!);
+    expect(neu.definition.version).toBe(2);
+    expect(appStorage.getItem(spielArchivKey(s))).toBe(JSON.stringify(s));
+    expect(parseLernspielStand(JSON.stringify(neu))).toEqual(neu);
+    expect(neu.nachErklaerung).toBe(true);
+  });
+
   it("wartet auf das vollständige Archiv und wechselt anschließend zwischen beiden Varianten", async () => {
     const s = abschliessen(spielHilfe(neuerLernspielStand(plan(), 0, 1000), "hinweis", 1100));
     speichereLernspielStand(s);
@@ -228,13 +240,13 @@ describe("Lernspiel wiederholen", () => {
 });
 
 describe("Lernspiel in der privaten ZIP-Sicherung", () => {
-  it.each(["plan", "praxis"] as const)("stellt $0 mit aktuellem und archiviertem Versuch vollständig wieder her", async art => {
+  it.each(["plan", "praxis", "lf07-praxis"] as const)("stellt $0 mit aktuellem und archiviertem Versuch vollständig wieder her", async art => {
     vi.resetModules();
     localStorage.clear();
     vi.stubGlobal("indexedDB", new IDBFactory()); vi.stubGlobal("Blob", NodeBlob);
     const storage = await import("@/lib/lernSpeicher"), stand = await import("@/lib/lernspieleStand"), backup = await import("@/lib/backup");
     await storage.initializeStorage();
-    const definition = LERNSPIELE.find(spiel => spiel.art === art)!;
+    const definition = LERNSPIELE.find(spiel => spiel.art === art || spiel.id === art)!;
     const s = abschliessen(spielHilfe(neuerLernspielStand(definition, 0, 1000), "hinweis", 1100));
     stand.speichereLernspielStand(s);
     const neu = await stand.wiederholeLernspiel(s);

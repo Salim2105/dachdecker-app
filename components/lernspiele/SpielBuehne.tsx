@@ -13,6 +13,7 @@ export interface SpielCanvasProps extends SpielBuehneProps {
   kamera: SpielKamera;
   kameraSignal: number;
   onFehler: () => void;
+  onInteraktion: (aktiv:boolean)=>void;
 }
 
 const Canvas = dynamic(() => import("./SpielCanvas"), {
@@ -37,7 +38,7 @@ function ErsatzBuehne(props: SpielBuehneProps) {
   const [ax,ay]=xy(0,0),[bx,by]=xy(v.art==="winkel"?v.basisM:0,0),[px,py]=xy(cx,-cy);
   const [hx,hy]=xy(1,-4.5),[kx,ky]=xy(-4,-2),[lx,ly]=xy(-4+radius,-2);
   const n=(value:number)=>new Intl.NumberFormat("de-DE",{maximumFractionDigits:2}).format(value);
-  if(v.art==="praxis")return <div className={styles.fallback}><p className={styles.fallbackNotice}>Die 3D-Ansicht ist hier nicht verfügbar. Deine Eingaben bleiben erhalten. Die Werkzeuge lassen sich unten vollständig bedienen.</p><Image src={"/lernspiele/v3/"+v.modell+".webp"} width={600} height={500} unoptimized alt={"Statische Beispielansicht aus dem Spiel: "+v.titel} style={{width:"100%",height:"auto",maxHeight:240,objectFit:"contain"}}/><p>Statische Beispielansicht; deine aktuellen Werte stehen an den Werkzeugen.</p>{v.felder.filter(f=>["bunde","schaden","ersetzt"].includes(f.id)).map(f=><p key={f.id}>{f.id==="bunde"?"Bildbeschreibung: helle, unbeschädigte Bunde":"Bildbeschreibung: sichtbar gebrochene Ziegel"} an den Nummern {Array.from({length:Math.round(Math.log2(f.max+1))},(_,i)=>i+1).filter(i=>Boolean(f.zielVon&(1<<(i-1)))).join(", ")}.</p>)}<p>{v.auftrag}</p><ol>{v.schritte.map(s=><li key={s.titel}>{s.titel}</li>)}</ol><ul>{v.felder.map(f=><li key={f.id}>{f.label}: {antwort.werte[f.id]} {f.einheit}</li>)}</ul><p>Nutze die Werkzeuge unter beziehungsweise neben der Abbildung.</p></div>;
+  if(v.art==="praxis")return <div className={styles.fallback}><p className={styles.fallbackNotice}>Die 3D-Ansicht ist hier nicht verfügbar. Deine Eingaben bleiben erhalten. Die Werkzeuge lassen sich unten vollständig bedienen.</p><Image src={"/lernspiele/v4/"+v.modell+".webp"} width={600} height={500} unoptimized alt={"Statische Beispielansicht aus dem Spiel: "+v.titel} style={{width:"100%",height:"auto",maxHeight:240,objectFit:"contain"}}/><p>Statische Beispielansicht; deine aktuellen Werte stehen an den Werkzeugen.</p>{v.felder.filter(f=>["bunde","schaden","ersetzt"].includes(f.id)).map(f=><p key={f.id}>{f.id==="bunde"?"Bildbeschreibung: helle, unbeschädigte Bunde":"Bildbeschreibung: sichtbar gebrochene Ziegel"} an den Nummern {Array.from({length:Math.round(Math.log2(f.max+1))},(_,i)=>i+1).filter(i=>Boolean(f.zielVon&(1<<(i-1)))).join(", ")}.</p>)}<p>{v.auftrag}</p><ol>{v.schritte.map(s=><li key={s.titel}>{s.titel}</li>)}</ol><ul>{v.felder.map(f=><li key={f.id}>{f.label}: {antwort.werte[f.id]} {f.einheit}</li>)}</ul><p>Nutze die Werkzeuge unter beziehungsweise neben der Abbildung.</p></div>;
   return <div className={styles.fallback}>
     <svg className={styles.fallbackMap} viewBox="0 0 600 390" role="img" aria-label={`Baustelle in der Draufsicht. ${v.art==="winkel"?`Dein Punkt C: x ${n(cx)}, y ${n(cy)} Meter.`:v.art==="plan"?`Dein Anbau: ${n(laenge)} Meter.`:v.art==="kran"?`Dein Radius: ${n(radius)} Meter.`:""} Alle Spielaktionen sind über die Schaltflächen darunter erreichbar.`} onClick={e=>{if(v.art!=="winkel"||!g.darstellbar)return;const svg=e.currentTarget,matrix=svg.getScreenCTM();if(!matrix)return;const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const local=p.matrixTransform(matrix.inverse());onAktion({typ:"punkt",x:Math.round(Math.max(-12,Math.min(12,(local.x-300)/scale+g.mittelpunkt[0]))*4)/4,y:Math.round(Math.max(-12,Math.min(12,-((local.y-182)/scale+g.mittelpunkt[1])))*4)/4});}}>
       <rect x="20" y="15" width="560" height="335" rx="20" fill="#b9dba8" stroke="#547b69" strokeWidth="2"/>
@@ -64,6 +65,11 @@ function ErsatzBuehne(props: SpielBuehneProps) {
 
 export function SpielBuehne(props: SpielBuehneProps) {
   const [status, setStatus] = useState<"pruefen"|"3d"|"ersatz">("pruefen");
+  const [beschriftungen,setBeschriftungen]=useState(false);
+  const [interaktion,setInteraktion]=useState(false);
+  const interaktionsTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
+  const meldeInteraktion=useCallback((aktiv:boolean)=>{if(interaktionsTimer.current)clearTimeout(interaktionsTimer.current);if(aktiv)setInteraktion(true);else interaktionsTimer.current=setTimeout(()=>setInteraktion(false),700);},[]);
+  useEffect(()=>()=>{if(interaktionsTimer.current)clearTimeout(interaktionsTimer.current);},[]);
   const [kamera, setKamera] = useState<SpielKamera>("perspektive");
   const [kameraSignal, setKameraSignal] = useState(0);
   const [position,setPosition]=useState<number|null>(null);
@@ -107,17 +113,18 @@ export function SpielBuehne(props: SpielBuehneProps) {
   }, []);
   const ersatz = <ErsatzBuehne {...props} />;
   const aendern = (ansicht: SpielKamera) => { setKamera(ansicht);setKameraSignal(s=>s+1); };
-  return <figure data-werkbank={props.variante.art==="werkbank"} data-praxis={props.variante.art==="praxis"} className={styles.stage} aria-label={`${namen[props.variante.art]} · interaktive Lernspielbühne`}>
+  return <figure data-labels={beschriftungen} data-interacting={interaktion} data-werkbank={props.variante.art==="werkbank"} data-praxis={props.variante.art==="praxis"} className={styles.stage} aria-label={`${namen[props.variante.art]} · interaktive Lernspielbühne`}>
     <div className={styles.stageHead}><div><span className={styles.liveDot} /><strong>{namen[props.variante.art]}</strong><span className={styles.sceneTag}>{status === "ersatz" ? "Draufsicht" : "3D · interaktiv"}</span></div>
       {status === "3d" && <div className={styles.cameraButtons} aria-label="Kamera"><button type="button" onClick={()=>aendern("perspektive")} aria-pressed={kamera==="perspektive"} title="Baustelle aus der Perspektive">◈ <span>Perspektive</span></button><button type="button" onClick={()=>aendern("plan")} aria-pressed={kamera==="plan"} title="Baustelle von oben">▦ <span>Von oben</span></button><button type="button" onClick={()=>setKameraSignal(s=>s+1)} title="Kamera zurücksetzen" aria-label="Kamera zurücksetzen">↺</button></div>}
     </div>
     <div ref={modellRef} className={styles.viewport}>
-      {status === "pruefen" ? <div className={styles.loading}>Die Baustelle wird vorbereitet …</div> : status === "ersatz" ? ersatz : <BuehnenGrenze key={props.variante.id} ersatz={ersatz} onFehler={()=>setStatus("ersatz")}><Canvas {...laufProps} kamera={kamera} kameraSignal={kameraSignal} onFehler={()=>setStatus("ersatz")} /></BuehnenGrenze>}
+      {status === "pruefen" ? <div className={styles.loading}>Die Baustelle wird vorbereitet …</div> : status === "ersatz" ? ersatz : <BuehnenGrenze key={props.variante.id} ersatz={ersatz} onFehler={()=>setStatus("ersatz")}><Canvas {...laufProps} kamera={kamera} kameraSignal={kameraSignal} onInteraktion={meldeInteraktion} onFehler={()=>setStatus("ersatz")} /></BuehnenGrenze>}
       {props.bewertung && <div className={styles.verdict} data-richtig={props.bewertung.richtig}><strong>{props.bewertung.richtig ? "✓ Funktion geprüft" : "↻ Finde die Ursache"}</strong><span>{props.bewertung.erreicht}/{props.bewertung.moeglich} Kriterien · {props.bewertung.richtig ? "Auftrag gelöst" : "Du kannst direkt verbessern"}</span></div>}
       {geometrie.hinweis && <p className={styles.modelNotice} role="status">{geometrie.hinweis}</p>}
       {status === "3d" && props.variante.art === "winkel" && geometrie.darstellbar && <div className={styles.sceneReadout} aria-live="polite"><strong>C ({zahlText(geometrie.x)} | {zahlText(geometrie.y)}) m</strong><span>AC {zahlText(Math.hypot(geometrie.x,geometrie.y))} m</span><span>BC {zahlText(Math.hypot(geometrie.x-props.variante.basisM,geometrie.y))} m</span></div>}
       {status === "3d" && <div className={styles.sceneInstructions}><span>{props.variante.art === "praxis" ? "Am Bauteil arbeiten · Werkzeuge darunter nutzen" : props.variante.art === "werkbank" ? "Teil wählen → Funktionsplatz antippen" : props.variante.art === "baustelle" ? "Bauteil wählen → nummerierten Platz antippen" : props.variante.art === "sicherheit" ? "Baustelle erkunden · Bereiche antippen" : props.variante.art === "winkel" ? "Punkt C auf der Messfläche setzen" : props.variante.art === "kran" ? "Radius einstellen · Traglast prüfen" : "Deine Maße werden zum 3D-Modell"}</span><small>Ziehen: drehen · 2 Finger: zoomen</small></div>}
     </div>
+    {status==="3d"&&<label className={styles.labelToggle}><input type="checkbox" checked={beschriftungen} onChange={e=>setBeschriftungen(e.target.checked)}/> Erklärschilder im Modell anzeigen <small>Beim Drehen und Zoomen ausgeblendet. Feldnummern stehen zusätzlich an den Werkzeugen.</small></label>}
     <div className={styles.playback} aria-label="Funktionstest steuern">
       <p role="status">{pausiert ? "Pause · dein Ablauf bleibt an dieser Stelle" : props.variante.art==="praxis" ? props.variante.schritte[Math.min(3,Math.floor(fortschritt*4))].titel : spielAblaufPhase(fortschritt)}</p>
       {verkehr&&laufSignal>0&&<p className={styles.verkehr}>{verkehr.fahrspurFrei ? "✓ Fahrzeug: Fahrspur frei" : "⛔ Fahrzeug hält vor dem Hindernis"}<br/>{verkehr.personenwegFrei ? "✓ Person: Fußweg frei" : "⛔ Person hält vor dem Hindernis"}</p>}
