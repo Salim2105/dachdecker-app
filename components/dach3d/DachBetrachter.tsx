@@ -14,7 +14,7 @@ export interface DachBetrachterProps {
   form: DachForm; deckung: DachDeckung; detailId: string | null; ansicht: DachAnsicht;
   phase: DachPhase; schritt: number; schichten: string[]; kamera: DachPosition["kamera"]; wasser: number;
   reduzierteBewegung?: boolean; pruefmodus?: boolean; fehler?: boolean; resetSignal?: number;
-  activeDetailIds?: string[]; orbit?: DachOrbit;
+  activeDetailIds?: string[]; orbit?: DachOrbit; eingebettet?: boolean;
   onDetail: (id: string) => void; onKamera?: (preset: DachPosition["kamera"]) => void; onOrbit?: (orbit: DachOrbit) => void;
 }
 
@@ -38,7 +38,7 @@ export function kannDach3D(): boolean {
 }
 
 export function DachBetrachter({ form, deckung, detailId, ansicht, phase, schritt, schichten, kamera, wasser,
-  reduzierteBewegung = false, pruefmodus = false, fehler = false, resetSignal = 0, activeDetailIds, orbit,
+  reduzierteBewegung = false, pruefmodus = false, fehler = false, resetSignal = 0, activeDetailIds, orbit, eingebettet = false,
   onDetail, onKamera, onOrbit,
 }: DachBetrachterProps) {
   const id = useId(), medien = dachMedien(form, deckung, detailId ?? undefined);
@@ -106,7 +106,7 @@ export function DachBetrachter({ form, deckung, detailId, ansicht, phase, schrit
   const statustext = fehler ? "Fehlerbeispiel · feste Renderansicht" : pruefmodus ? "Aufgabenansicht ohne Lösungsmarkierungen" : festeAnsicht ? "Feste Ansicht aus demselben Lehrmodell" : fehlerText ? "3D konnte nicht geöffnet werden. Die feste Ansicht und deine Eingaben bleiben verfügbar." : webgl === false ? "Auf diesem Gerät ist 3D gerade nicht verfügbar. Du kannst mit denselben festen Ansichten weiterlernen." : !url ? "Feste Ansicht · das Modell ist derzeit nicht verfügbar." : !bereit ? "3D-Modell wird geladen …" : leereUrl === url ? "Für diesen Schritt sind alle Bauteile ausgeblendet. Blende eine Schicht ein oder wähle den nächsten Montageschritt." : "";
 
   return <figure className={styles.figure} data-dach-betrachter data-status={bereit ? "3d-bereit" : dreid ? "3d-laedt" : "feste-ansicht"} data-modell-url={url}>
-    <div className={styles.stage}>
+    <div className={styles.stage} data-eingebettet={eingebettet || undefined}>
     <header className={styles.header}><div><span className={styles.eyebrow}>{detailId ? "DETAILANSICHT" : "DAS GANZE DACH"}</span><strong>{titel}</strong></div><span className={styles.badge}>{bereit ? "3D · interaktiv" : "Lehrmodell · feste Ansicht"}</span></header>
     <div className={styles.viewport} role="region" aria-label={`Dachansicht: ${titel}`} aria-describedby={`${id}-hilfe`} tabIndex={dreid ? 0 : undefined} onKeyDown={tastatur}>
       {/* These images are own same-scene renders; their aspect ratio must remain visible. */}

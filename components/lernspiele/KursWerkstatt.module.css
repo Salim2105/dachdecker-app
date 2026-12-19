@@ -23,6 +23,13 @@
 .aktionen a:focus-visible { outline:3px solid #ffc791; outline-offset:3px; }
 .bild { position:relative; background:#a6daf7; overflow:hidden; }
 .bild img { position:absolute; width:100%; height:100%; object-fit:cover; object-position:50% 48%; }
+/* Die Praxisfotos enthalten am unteren Rand die alte Bedienleiste. */
+.bild[data-praxis] img {
+  top:50%;
+  height:auto;
+  transform:translateY(-55%);
+  clip-path:inset(0 0 11%);
+}
 @media (max-width:780px) {
   .band { grid-template-columns:minmax(0,1fr); }
   .bild { display:none; }

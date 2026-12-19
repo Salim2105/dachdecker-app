@@ -28,7 +28,12 @@ it("prüft die Wege aus allen Kursen in Aufgaben, Modelle und Filme", () => {
       expect(new Set(links.map(l => l.href)).size, e.id).toBe(links.length);
       const clips = links.filter(l => l.art === "Film");
       if (clips.length) videos++;
-      if (links.some(l => l.art === "3D-Modell")) details++;
+      const modelleDerEinheit = links.filter(l => l.art === "3D-Modell");
+      if (modelleDerEinheit.length) details++;
+      for (const modell of modelleDerEinheit) {
+        expect(modell.href, e.id).toMatch(/^\/projekte\?deckung=(falzziegel|biber-doppel|warmdach)#dach-/);
+        expect(clips.map(c => c.href), e.id).toContain(modell.href.replace("?", "?medium=film&"));
+      }
       for (const link of clips) expect(praxisVideoMedien(getPraxisVideo(link.id)!).video).toBeTruthy();
     }
     filme += videos;
@@ -42,9 +47,9 @@ it("prüft die Wege aus allen Kursen in Aufgaben, Modelle und Filme", () => {
   expect(spielpfadZiel("lf07-k01-e01","lf01")).toBeNull();
   expect(spielpfadZiel("lf07-fremd")).toBeNull();
   expect(Object.keys(EINHEITS_DETAILS).filter(id => !bekannt.has(id))).toEqual([]);
-  expect(filme).toBeGreaterThan(100);
-  expect(modelle).toBeGreaterThan(100);
-  expect(felder).toBeGreaterThan(14);
+  expect(filme).toBeGreaterThanOrEqual(148);
+  expect(modelle).toBeGreaterThanOrEqual(147);
+  expect(felder).toBeGreaterThanOrEqual(20);
 });
 
 it("verknüpft dieselbe Dachform und Deckung im Film und am Modell", () => {

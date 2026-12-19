@@ -25,7 +25,7 @@ function Ansicht({ auftrag, index, fehler, vorschau }: { auftrag: Auftrag; index
     return <WerkstattSzene systemkarte={auftrag.einheit.systemkarte} szene={bild.szene}
       ansicht={bild.ansicht} schritt={index} />;
   }
-  return <DachBetrachter form={auftrag.form} deckung={auftrag.deckung}
+  return <DachBetrachter eingebettet form={auftrag.form} deckung={auftrag.deckung}
     detailId={auftrag.detail.id} ansicht={auftrag.schritte[index].ansicht}
     phase={fehler ? "kontrolle" : vorschau ? "erkennen" : "montage"} schritt={index} schichten={schichten}
     kamera="nah" wasser={0} reduzierteBewegung={ruhig} fehler={fehler} onDetail={() => {}} />;

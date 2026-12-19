@@ -26,7 +26,7 @@ export function KursWerkstatt({ lf }: { lf: string }) {
         <LernLink href={route}>Alle Lernspiele</LernLink>
       </div>
     </div>
-    <div className={css.bild}>
+    <div className={css.bild} data-praxis={spiel.art === "praxis" || undefined}>
       <Image src={"/lernspiele/" + bild + ".webp"} alt="" width={570} height={588} unoptimized/>
     </div>
   </section>;

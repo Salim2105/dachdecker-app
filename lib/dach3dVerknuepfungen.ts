@@ -67,7 +67,8 @@ export function lernDachVerweise(lektionIds: readonly string[], einheitId?: stri
     const key = [ref.form, ref.deckung, ref.detailId].join("-");
     if (!detail?.formen.includes(ref.form) || gesehen.has(key)) return [];
     gesehen.add(key);
-    const query = ref.deckung === "biber-doppel" ? "?deckung=biber-doppel" : "";
+    // Im Kurs soll unabhängig vom zuletzt betrachteten Dach dieselbe Deckung wie im Film erscheinen.
+    const query = einheitId ? `?deckung=${ref.deckung}` : "";
     return [{ ...ref, titel: detail.titel, href: `/projekte${query}#dach-${ref.form}-${ref.detailId}` }];
   });
 }
