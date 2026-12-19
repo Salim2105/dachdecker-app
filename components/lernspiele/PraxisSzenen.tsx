@@ -5,6 +5,13 @@ import { Html, Edges, RoundedBox } from "@react-three/drei";
 import { useRef, type MutableRefObject } from "react";
 import * as T from "three";
 import { RinnenWerkstatt } from "./RinnenWerkstatt";
+import {
+  musterKarten,
+  saegeblatt,
+  werkstattMatte,
+  ziegelProfil,
+  type Struktur,
+} from "./WerkstattMaterial";
 import type {
   PraxisVariante,
   SpielBuehneProps,
@@ -96,11 +103,22 @@ function werkzeugPunkt(
   }
   return new T.Vector3(...a).lerp(new T.Vector3(...b), t);
 }
-function Mat({ color, alpha = 1 }: { color: string; alpha?: number }) {
+function Mat({
+  color,
+  alpha = 1,
+  struktur,
+}: {
+  color: string;
+  alpha?: number;
+  struktur?: Struktur;
+}) {
+  const metall = struktur === "stahl";
+  const harz = color === C.harz;
   return (
     <meshStandardMaterial
-      roughness={color === C.metall || color === "#98b8c4" ? 0.37 : 0.78}
-      metalness={color === C.metall || color === "#98b8c4" ? 0.45 : 0}
+      map={struktur ? musterKarten[struktur] : null}
+      roughness={metall ? 0.33 : harz ? 0.28 : struktur === "ton" ? 0.59 : 0.82}
+      metalness={metall ? 0.36 : 0}
       color={color}
       transparent={alpha < 1}
       opacity={alpha}
@@ -116,6 +134,7 @@ function Block({
   alpha = 1,
   click,
   outline = false,
+  struktur,
 }: {
   at?: SpielPosition;
   size?: SpielPosition;
@@ -124,12 +143,17 @@ function Block({
   alpha?: number;
   click?: () => void;
   outline?: boolean;
+  struktur?: Struktur;
 }) {
+  const holz = color === C.holz || color === C.holzhell;
+  const laengs = size[0] < Math.max(size[1], size[2]);
+  const muster = struktur ?? (holz ? (laengs ? "laengsholz" : "holz") : undefined);
   return (
     <RoundedBox
       args={size}
       radius={Math.min(...size) * 0.14}
       smoothness={2}
+      bevelSegments={2}
       position={at}
       rotation={rot}
       castShadow
@@ -143,7 +167,7 @@ function Block({
           : undefined
       }
     >
-      <Mat color={color} alpha={alpha} />
+      <Mat color={color} alpha={alpha} struktur={muster} />
       {outline && <Edges color="#253e4b" threshold={25} />}
     </RoundedBox>
   );
@@ -171,11 +195,13 @@ function Rod({
   b,
   r = 0.045,
   color = C.metall,
+  struktur,
 }: {
   a: SpielPosition;
   b: SpielPosition;
   r?: number;
   color?: string;
+  struktur?: Struktur;
 }) {
   const av = new T.Vector3(...a),
     bv = new T.Vector3(...b),
@@ -189,8 +215,8 @@ function Rod({
       )}
       castShadow
     >
-      <cylinderGeometry args={[r, r, d.length(), 24]} />
-      <Mat color={color} />
+      <cylinderGeometry args={[r, r, d.length(), r < 0.08 ? 12 : 24]} />
+      <Mat color={color} struktur={struktur ?? (color === C.metall ? "stahl" : undefined)} />
     </mesh>
   );
 }
@@ -254,8 +280,14 @@ function Label({
 function Base() {
   return (
     <>
-      <Block at={[0, -0.4, 0]} size={[9, 0.6, 7]} color="#62887e" />
-      <Block at={[0, -0.07, 0]} size={[9, 0.05, 7]} color="#c9d5bb" />
+      <directionalLight position={[5, 5, 6]} intensity={0.88} color="#e3f2ff" />
+      <Block at={[0, -0.44, 0]} size={[9, 0.52, 7]} color="#25445c" />
+      <Block at={[0, -0.15, 0]} size={[8.96, 0.06, 6.96]} color="#eeb763" />
+      <Block at={[0, -0.06, 0]} size={[9, 0.12, 7]} color="#49677c" />
+      <mesh position={[0, 0.002, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[8.84, 6.84]} />
+        <meshStandardMaterial map={werkstattMatte} color="#a6c8ce" roughness={0.94} />
+      </mesh>
     </>
   );
 }
@@ -406,18 +438,12 @@ function Tool({
         </>
       ) : kind === "saege" ? (
         <>
-          <Block size={[1.8, 0.055, 0.5]} color="#d9e0e0" />
-          {Array.from({ length: 10 }, (_, i) => (
-            <mesh
-              key={i}
-              position={[-0.8 + i * 0.17, -0.06, 0.27]}
-              rotation={[Math.PI / 2, 0, 0]}
-            >
-              <coneGeometry args={[0.07, 0.14, 3]} />
-              <Mat color="#c1d0d3" />
-            </mesh>
-          ))}
-          <Block at={[1, 0.02, 0]} size={[0.5, 0.15, 0.42]} color="#db9b3b" />
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0.08]} castShadow receiveShadow>
+            <extrudeGeometry args={[saegeblatt, { depth: 0.04, bevelEnabled: false }]} />
+            <Mat color="#d9e0e0" struktur="stahl" />
+          </mesh>
+          <Block at={[0.94, 0.02, -0.05]} size={[0.44, 0.17, 0.46]} color="#db9b3b" />
+          <Rod a={[0.85,-0.09,0]} b={[0.85,0.12,0]} r={0.04} color={C.metall} />
         </>
       ) : kind === "roller" ? (
         <>
@@ -451,6 +477,10 @@ function Tool({
     </group>
   );
 }
+const ziegelOptionen = {
+  depth: 1.38, curveSegments: 4, bevelSegments: 1, bevelSize: 0.006, bevelThickness: 0.008,
+};
+
 function Tile({
   at,
   click,
@@ -464,16 +494,18 @@ function Tile({
 }) {
   return (
     <group position={at}>
-      <Block size={[1.38, 0.1, 1.4]} color={color} click={click} />
-      {[-0.36, 0, 0.36].map((x) => (
-        <Rod
-          key={x}
-          a={[x, 0.08, -0.43]}
-          b={[x, 0.08, 0.43]}
-          r={0.08}
-          color={color}
-        />
-      ))}
+      <mesh
+        castShadow
+        receiveShadow
+        position={[0, 0, -0.69]}
+        onClick={click ? (event) => {
+          event.stopPropagation();
+          click();
+        } : undefined}
+      >
+        <extrudeGeometry args={[ziegelProfil, ziegelOptionen]} />
+        <Mat color={color} struktur="ton" />
+      </mesh>
       {cracked && (
         <>
           <Rod
@@ -584,7 +616,7 @@ function Ziegeldach(p: PraxisProps) {
             <Block
               at={[line * 1.5, 0, 0]}
               size={[line * 3, 0.18, 2.4]}
-              color={C.ziegel}
+              color={C.ziegel} struktur="ton"
             />
             <Rod
               a={[line * 3, 0.2, -1.2]}
@@ -602,7 +634,7 @@ function Ziegeldach(p: PraxisProps) {
               <Block
                 at={[-(1 - line) * 1.5, 0, 0]}
                 size={[(1 - line) * 3, 0.18, 2.4]}
-                color="#d69783"
+                color="#d69783" struktur="ton"
               />
             </group>
             <group ref={blade} position={[line * 3, 0.3, -1.2]}>
@@ -655,7 +687,7 @@ function Mauerwerk(p: PraxisProps) {
                       0,
                     ]}
                     size={[1.06, 0.52, 0.65]}
-                    color={row % 2 ? "#d99465" : "#c87b54"}
+                    color={row % 2 ? "#d99465" : "#c87b54"} struktur="ton"
                     outline
                   />
                 </Build>
@@ -677,7 +709,7 @@ function Mauerwerk(p: PraxisProps) {
         </>
       ) : (
         <>
-          <Block at={[0, 0.4, 0]} size={[5.8, 0.8, 2.8]} color="#c38459" />
+          <Block at={[0, 0.4, 0]} size={[5.8, 0.8, 2.8]} color="#c38459" struktur="ton" />
           {Array.from({ length: 9 }, (_, i) => (
             <Block
               key={i}
@@ -687,7 +719,7 @@ function Mauerwerk(p: PraxisProps) {
                 -0.85 + Math.floor(i / 3) * 0.85,
               ]}
               size={[1.64, has(p, "moertel", i) ? 0.16 : 0.025, 0.8]}
-              color={has(p, "moertel", i) ? "#c8c4ad" : "#714d36"}
+              color={has(p, "moertel", i) ? "#c8c4ad" : "#714d36"} struktur="moertel"
               click={() => bit(p, "moertel", i)}
             />
           ))}
@@ -729,7 +761,7 @@ function Beton(p: PraxisProps) {
         <Block
           at={[0, 0.38, 0]}
           size={[5.85, 0.75, 3.85]}
-          color={C.beton}
+          color={C.beton} struktur="moertel"
           alpha={s === 0 ? 0.48 : 1}
         />
       </group>
@@ -739,7 +771,7 @@ function Beton(p: PraxisProps) {
           a={[-2.7 + i * 0.9, 0.055 + d, -1.8]}
           b={[-2.7 + i * 0.9, 0.055 + d, 1.8]}
           r={0.045}
-          color="#496b7e"
+          color="#496b7e" struktur="stahl"
         />
       ))}
       {[-1, 0, 1].map((z) => (
@@ -748,7 +780,7 @@ function Beton(p: PraxisProps) {
           a={[-2.7, 0.055 + d, z]}
           b={[2.7, 0.055 + d, z]}
           r={0.045}
-          color="#496b7e"
+          color="#496b7e" struktur="stahl"
         />
       ))}
       {s === 0 && (
@@ -772,7 +804,7 @@ function Beton(p: PraxisProps) {
             >
               <Block
                 size={[2.7, 0.06, 1.7]}
-                color={has(p, "verdichtet", i) ? "#b7c3bf" : "#a6b1b4"}
+                color={has(p, "verdichtet", i) ? "#b7c3bf" : "#a6b1b4"} struktur="moertel"
                 click={() => bit(p, "verdichtet", i)}
               />
               {!has(p, "verdichtet", i) &&
@@ -864,15 +896,6 @@ function Holz(p: PraxisProps) {
               color={C.holzhell}
               outline
             />
-            {Array.from({ length: 10 }, (_, i) => (
-              <Rod
-                key={i}
-                a={[0.8, 1.36, -0.4 + i * 0.08]}
-                b={[3, 1.36, -0.4 + i * 0.08]}
-                r={0.008}
-                color="#b88d57"
-              />
-            ))}
           </group>
         </>
       ) : (
@@ -891,27 +914,10 @@ function Holz(p: PraxisProps) {
           color="#758b8f"
         />
       ))}
-      {Array.from({ length: 10 }, (_, i) => (
-        <Rod
-          key={i}
-          a={[
-            -2.8,
-            1.36 + (s === 2 ? n(p, "abstand") / 80 : 0),
-            -0.4 + i * 0.08,
-          ]}
-          b={[
-            s === 1 ? 0.8 : 2.8,
-            1.36 + (s === 2 ? n(p, "abstand") / 80 : 0),
-            -0.4 + i * 0.08,
-          ]}
-          r={0.008}
-          color="#b88d57"
-        />
-      ))}
       {s === 0 && (
         <>
           <Rod a={[x, 1.4, -0.7]} b={[x, 1.4, 0.7]} color="#273e4b" r={0.025} />
-          <Block at={[x, 1.5, -0.65]} size={[0.08, 0.3, 1.5]} color="#a1b8c5" />
+          <Block at={[x, 1.5, -0.65]} size={[0.08, 0.3, 1.5]} color="#a1b8c5" struktur="stahl" />
           <Label at={[x, 2, 0.5]}>{n(p, "anriss")} cm ab linker Kante</Label>
           <Tool p={p} kind="stift" a={[x, 1.45, -0.6]} b={[x, 1.45, 0.6]} />
         </>
@@ -975,14 +981,14 @@ function Putz(p: PraxisProps) {
   return (
     <>
       <Base />
-      <Block at={[0, 2, 0]} size={[5.7, 4, 0.4]} color="#9c9e93" />
+      <Block at={[0, 2, 0]} size={[5.7, 4, 0.4]} color="#9c9e93" struktur="moertel" />
       {s === 0 ? (
         Array.from({ length: 4 }, (_, i) => (
           <Block
             key={i}
             at={[-1.4 + (i % 2) * 2.8, 1 + Math.floor(i / 2) * 2, 0.25]}
             size={[1.7, 1.3, 0.1]}
-            color={has(p, "sauber", i) ? "#bdbbb0" : "#67685e"}
+            color={has(p, "sauber", i) ? "#bdbbb0" : "#67685e"} struktur="moertel"
             click={() => bit(p, "sauber", i)}
           />
         ))
@@ -992,7 +998,7 @@ function Putz(p: PraxisProps) {
             <Block
               at={[-2 + (i % 4) * 1.33, 0.65 + Math.floor(i / 4) * 1.28, 0.3]}
               size={[1.29, 1.24, has(p, "putz", i) ? 0.13 : 0.03]}
-              color={has(p, "putz", i) ? "#f0dec0" : "#9c9e93"}
+              color={has(p, "putz", i) ? "#f0dec0" : "#9c9e93"} struktur="moertel"
               click={() => bit(p, "putz", i)}
             />
           </Build>
@@ -1002,7 +1008,7 @@ function Putz(p: PraxisProps) {
           <Block
             at={[0, 2, 0.35 + n(p, "dicke", 10) / 100]}
             size={[5.7, 4, n(p, "dicke", 10) / 50]}
-            color="#e8d8bb"
+            color="#e8d8bb" struktur="moertel"
           />
           <Rod a={[3.1, 0.3, 0.15]} b={[3.1, 3.7, 0.15]} color="#f6c84d" />
           <Label at={[2.6, 4.5, 0.2]}>
@@ -1028,7 +1034,7 @@ function Channel({
     <group rotation={[0, 0, tilt]}>
       <mesh rotation={[0, 0, Math.PI / 2]}>
         <cylinderGeometry args={[0.5, 0.5, 6, 20, 1, true, Math.PI, Math.PI]} />
-        <Mat color="#98b8c4" />
+        <Mat color="#98b8c4" struktur="stahl" />
       </mesh>
       {[-2.5, -1.5, -0.5, 0.5, 1.5, 2.5].map((x) => (
         <Rod key={x} a={[x, -0.35, -0.3]} b={[x, 0.7, -0.8]} color="#637d89" />
@@ -1058,7 +1064,7 @@ function Daemmung(p: PraxisProps) {
             at={[-1.35 + (i % 3) * 1.35, 0.17, 0.9 - Math.floor(i / 3) * 2]}
             size={[1.18, s === 2 ? thick * 2.5 : 0.3, 2]}
             alpha={s === 0 && !has(p, "daemmung", i) ? 0.18 : 1}
-            color={s === 0 && !has(p, "daemmung", i) ? "#8a6c50" : C.daemm}
+            color={s === 0 && !has(p, "daemmung", i) ? "#8a6c50" : C.daemm} struktur="daemmstoff"
             click={s === 0 ? () => bit(p, "daemmung", i) : undefined}
           />
         ))}
@@ -1140,7 +1146,7 @@ function Schiefer(p: PraxisProps) {
                     1.6 - r * 1.1 + c * Math.sin(slope) * 0.7,
                   ]}
                   size={[1.2, 0.09, 1.6]}
-                  color={r % 2 ? "#546878" : "#40586b"}
+                  color={r % 2 ? "#546878" : "#40586b"} struktur="schiefer"
                   rot={[0, dir * 0.06, 0]}
                   outline
                 />
@@ -1162,7 +1168,7 @@ function Schiefer(p: PraxisProps) {
           <Block
             at={[0, 0.62, 0]}
             size={[3, 0.12, 3]}
-            color="#435e72"
+            color="#435e72" struktur="schiefer"
             outline
           />
           <Block
@@ -1213,8 +1219,8 @@ function Fluessig(p: PraxisProps) {
   return (
     <>
       <Base />
-      <Block at={[0, 0.1, 0]} size={[6, 0.2, 4]} color="#879b9e" />
-      <Block at={[0, 1.2, -1.8]} size={[6, 2.2, 0.2]} color="#a7b4b0" />
+      <Block at={[0, 0.1, 0]} size={[6, 0.2, 4]} color="#879b9e" struktur="moertel" />
+      <Block at={[0, 1.2, -1.8]} size={[6, 2.2, 0.2]} color="#a7b4b0" struktur="moertel" />
       {s === 0 ? (
         Array.from({ length: 4 }, (_, i) => (
           <Block
@@ -1295,8 +1301,8 @@ function Fassade(p: PraxisProps) {
   return (
     <>
       <Base />
-      <Block at={[0, 2, -0.8]} size={[5.4, 4, 0.4]} color="#b3a999" />
-      <Block at={[0, 2, -0.47]} size={[5.3, 3.9, 0.25]} color={C.daemm} />
+      <Block at={[0, 2, -0.8]} size={[5.4, 4, 0.4]} color="#b3a999" struktur="moertel" />
+      <Block at={[0, 2, -0.47]} size={[5.3, 3.9, 0.25]} color={C.daemm} struktur="daemmstoff" />
       {Array.from(
         { length: 4 },
         (_, i) =>
@@ -1310,7 +1316,7 @@ function Fassade(p: PraxisProps) {
                   0.5 + gap,
                 ]}
                 r={0.07}
-                color="#678897"
+                color="#678897" struktur="stahl"
               />
             </Build>
           ),
@@ -1407,12 +1413,12 @@ function Metall(p: PraxisProps) {
       <Base />
       <Block at={[0, 0.35, 0]} size={[6, 0.6, 3.5]} color={C.holz} />
       <group ref={moving}>
-        <Block at={[0, 0.7, 0]} size={[5.5, 0.06, 2.6]} color="#8faebe" />
+        <Block at={[0, 0.7, 0]} size={[5.5, 0.06, 2.6]} color="#8faebe" struktur="stahl" />
         <group ref={bend} position={[0, 0.7, -1.3]} rotation={[angle, 0, 0]}>
           <Block
             at={[0, 0.03, -0.35]}
             size={[5.5, 0.06, 0.7]}
-            color="#a9c2cc"
+            color="#a9c2cc" struktur="stahl"
           />
         </group>
       </group>
@@ -1456,7 +1462,7 @@ function Schornstein(p: PraxisProps) {
         <Block
           at={[0, 1.3, 0]}
           size={[1.5, 2.8, 1.4]}
-          color="#bd8969"
+          color="#bd8969" struktur="ton"
           outline
         />
         {Array.from({ length: 6 }, (_, i) => (
@@ -1472,7 +1478,7 @@ function Schornstein(p: PraxisProps) {
             <Block
               at={[0, 0.2, 1.2]}
               size={[2.3, 0.08, n(p, "schuerze", 50) / 50]}
-              color="#a5bbc7"
+              color="#a5bbc7" struktur="stahl"
             />
           </Build>
         )}
@@ -1489,7 +1495,7 @@ function Schornstein(p: PraxisProps) {
                       0.7 - Math.floor(i / 2) * 0.6,
                     ]}
                     size={[0.55, 0.25, 0.85]}
-                    color="#8eafbf"
+                    color="#8eafbf" struktur="stahl"
                   />
                 </Build>
               ),
@@ -1499,7 +1505,7 @@ function Schornstein(p: PraxisProps) {
             at={[0, 0.2, -1]}
             size={[2.5, 0.1, 0.8]}
             rot={[0, 0, -n(p, "ruecken") * 0.025]}
-            color="#8eafbf"
+            color="#8eafbf" struktur="stahl"
           />
         )}
         <Flow
@@ -1554,7 +1560,7 @@ function Bundle({
           a={[-0.3 + (i % 3) * 0.26, 0.08 + Math.floor(i / 3) * 0.13, -0.9]}
           b={[-0.3 + (i % 3) * 0.26, 0.08 + Math.floor(i / 3) * 0.13, 0.9]}
           r={0.055}
-          color={dark ? "#6b6348" : "#d9bd76"}
+          color={dark ? "#6b6348" : "#d9bd76"} struktur="laengsholz"
         />
       ))}
       <Block
@@ -1657,7 +1663,7 @@ function Flachdach(p: PraxisProps) {
   return (
     <>
       <Base />
-      <Block at={[0, 0.25, 0]} size={[6, 0.5, 4.5]} color="#b2b9b5" />
+      <Block at={[0, 0.25, 0]} size={[6, 0.5, 4.5]} color="#b2b9b5" struktur="moertel" />
       {s === 0 ? (
         <>
           <mesh position={[x, 0.55, 0]}>
@@ -1686,7 +1692,7 @@ function Flachdach(p: PraxisProps) {
         </>
       ) : s === 1 ? (
         <>
-          <Rod a={[0, 0.5, 0]} b={[0, 3, 0]} r={0.35} color="#b9c7c9" />
+          <Rod a={[0, 0.5, 0]} b={[0, 3, 0]} r={0.35} color="#b9c7c9" struktur="stahl" />
           <Build p={p}>
             <mesh position={[0, 0.57, 0]} rotation={[-Math.PI / 2, 0, 0]}>
               <ringGeometry
@@ -1714,22 +1720,22 @@ function Flachdach(p: PraxisProps) {
           <Block
             at={[-1.2, 1.25, -2.2]}
             size={[3.6, 1.5, 0.18]}
-            color="#a3aaa5"
+            color="#a3aaa5" struktur="moertel"
           />
           <Block
             at={[2.2, 1.25, -2.2]}
             size={[1.6, 1.5, 0.18]}
-            color="#a3aaa5"
+            color="#a3aaa5" struktur="moertel"
           />
           <Block
             at={[1, (0.5 + entry - 0.15) / 2, -2.2]}
             size={[0.8, Math.max(0.01, entry - 0.65), 0.18]}
-            color="#a3aaa5"
+            color="#a3aaa5" struktur="moertel"
           />
           <Block
             at={[1, (2 + entry + 0.15) / 2, -2.2]}
             size={[0.8, Math.max(0.01, 1.85 - entry), 0.18]}
-            color="#a3aaa5"
+            color="#a3aaa5" struktur="moertel"
           />
           <group ref={r}>
             <Block size={[5.8, 0.03, 4.1]} color="#239fc9" alpha={0.55} />
@@ -1772,7 +1778,7 @@ function Fenster(p: PraxisProps) {
   return (
     <>
       <Base />
-      <Block at={[0, 2, -0.5]} size={[6, 4.3, 0.35]} color="#d6c9ad" />
+      <Block at={[0, 2, -0.5]} size={[6, 4.3, 0.35]} color="#d6c9ad" struktur="moertel" />
       <Block
         at={[0, 2.8, -0.25]}
         size={[3, 2.2, 0.18]}
@@ -1792,7 +1798,7 @@ function Fenster(p: PraxisProps) {
         <Block
           at={[0, 0, 0.45 + dist]}
           size={[3.6, 0.08, 1.3 + dist]}
-          color="#a6bdc8"
+          color="#a6bdc8" struktur="stahl"
         />
         {s === 1 &&
           [-1, 1].map(
@@ -1802,7 +1808,7 @@ function Fenster(p: PraxisProps) {
                   <Block
                     at={[k * 1.75, 0.2, 0.5]}
                     size={[0.08, 0.4, 1.35]}
-                    color="#a6bdc8"
+                    color="#a6bdc8" struktur="stahl"
                   />
                 </Build>
               ),
@@ -1876,7 +1882,7 @@ function Solar(p: PraxisProps) {
                   a={[tileAt(i, 3)[0], 0, tileAt(i, 3)[2]]}
                   b={[tileAt(i, 3)[0], 0.7 + h, tileAt(i, 3)[2]]}
                   r={0.055}
-                  color="#617f91"
+                  color="#617f91" struktur="stahl"
                 />
               </Build>
             )}
@@ -1889,7 +1895,7 @@ function Solar(p: PraxisProps) {
                 <Block
                   at={[0, 0.75 + h, z]}
                   size={[4, 0.1, 0.13]}
-                  color="#9cb4c2"
+                  color="#9cb4c2" struktur="stahl"
                 />
               </Build>
             ))}
