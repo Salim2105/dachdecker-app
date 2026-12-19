@@ -31,8 +31,27 @@ export function Lernspiele({ lfId }: { lfId: string }) {
   return client ? <SpielAuswahl key={lfId} lfId={lfId}/> : <p className="mt-6">Deine Lernspiele werden geladen …</p>;
 }
 
+function RegenEinstieg({ kurs, starten }: { kurs: LernspielDefinition; starten: () => void }) {
+  let stand: LernspielStand | null = null;
+  let fehler = false;
+  try { stand = ladeLernspielStand(kurs.id); } catch { fehler = true; }
+  const erledigt = stand ? Object.values(stand.abgaben).filter(a => a.length).length : 0;
+  const aktion = fehler ? "Spielstand prüfen" : stand?.abgeschlossenAm ? "Ergebnis ansehen"
+    : stand ? "Mission " + (stand.auftragIndex + 1) + " fortsetzen" : "Kurs starten";
+  return <button type="button" className={styles.regenEinstieg} onClick={starten}>
+    <span>
+      <small>3D-Werkstatt · {kurs.auftraege.length} Missionen · {kurs.minuten} Minuten</small>
+      <strong>{kurs.titel}</strong>
+      <span>Vermiss das Dach, setze die Rinne ein und finde beim ersten Regen den Fehler im Wasserweg.</span>
+      {stand && <span>{erledigt} von {kurs.auftraege.length} bearbeitet · Plan {stand.variante + 1} von {kurs.auftraege[0].varianten.length}</span>}
+    </span>
+    <b>{aktion} <span aria-hidden="true">→</span></b>
+  </button>;
+}
+
 function SpielAuswahl({ lfId }: { lfId: string }) {
   const spiele = lernspieleFuer(lfId);
+  const kurs = spiele.find(s => s.id === "lf07-regen");
   const gueltig = (id: string) => (gueltigerEinstieg(lfId,id)||getLernspiel(id)?.lfId === lfId) ? id : "";
   const [auswahl, setAuswahl] = useState(() => gueltig(window.location.hash.slice(1)));
   const [fehler, setFehler] = useState("");
@@ -62,15 +81,16 @@ function SpielAuswahl({ lfId }: { lfId: string }) {
         <div><span className={styles.kicker}>DEINE LERNBAUSTELLE · {lfName(lfId)}</span><h1 ref={kopf} tabIndex={-1}>Selbst machen.<br/><span>Besser verstehen.</span></h1><p>{lfId === "lf01" ? "Richte die Baustelle ein, prüfe Gefahren und bring deinen Plan in die richtige Form." : "Baue das Übungsmodell selbst, prüfe seine Funktionen und repariere fehlerhafte Stellen."} Du entscheidest, was als Nächstes passiert.</p><div className={styles.heroTags}><span>{spiele.length + 1} Lernspiele + Spielpfad</span><span>Ohne Zeitdruck</span><span>Dein Stand bleibt gespeichert</span></div></div>
         <Image src="/lernspiele/v1/azubi.png" alt="" width={420} height={420} unoptimized priority className={styles.heroFigur}/>
       </header>
+      {kurs && <RegenEinstieg kurs={kurs} starten={() => void waehlen(kurs.id)}/>}
       <SpielEingang lf={lfId} oeffne={waehlen}/>
-      <section aria-labelledby="spiele-auswahl"><div className={styles.abschnittKopf}><h2 id="spiele-auswahl">Womit möchtest du anfangen?</h2><p>Je Spiel drei kurze Aufträge. Jeder Auftrag lässt sich verbessern und wiederholen.</p></div>
-        <div className={styles.spieleGrid}>{spiele.map((s, index) => {
+      <section aria-labelledby="spiele-auswahl"><div className={styles.abschnittKopf}><h2 id="spiele-auswahl">Womit möchtest du anfangen?</h2><p>Jeder Auftrag lässt sich verbessern und wiederholen.</p></div>
+        <div className={styles.spieleGrid}>{spiele.filter(s => s !== kurs).map((s, index) => {
           let stand: LernspielStand | null = null, kaputt = false;
           try { stand = ladeLernspielStand(s.id); } catch { kaputt = true; }
           const erledigt = stand ? Object.values(stand.abgaben).filter(a => a.length).length : 0;
           return <button type="button" className={styles.spielKarte + (index === 0 ? " " + styles.ersteKarte : "")} key={s.id} onClick={() => void waehlen(s.id)}>
             <div className={styles.cover}><Image src={s.art==="praxis" ? "/lernspiele/v4/"+s.lfId+".webp" : s.art==="werkbank" ? "/lernspiele/v2/" + s.lfId + ".svg" : "/lernspiele/v1/" + s.art + ".webp"} alt="" width={960} height={640} loading={index === 0 ? "eager" : "lazy"} unoptimized/><span className={styles.kartenNummer}>0{index + 1}</span>{stand?.abgeschlossenAm && <span className={styles.bearbeitet}>Bearbeitet ✓</span>}</div>
-            <div className={styles.kartenText}><small>{s.minuten} Minuten · 3 Aufträge</small><h3>{s.titel}</h3><p>{s.kurz}</p><span className={styles.kartenAktion}>{kaputt ? "Gespeicherten Stand prüfen" : stand?.abgeschlossenAm ? "Ansehen und wiederholen" : stand ? "Bei Auftrag " + (stand.auftragIndex + 1) + " weitermachen" : "Spielen"} <span aria-hidden="true">→</span></span>{stand && <progress max={3} value={erledigt} aria-label={erledigt + " von 3 Aufträgen bearbeitet"}/>}</div>
+            <div className={styles.kartenText}><small>{s.minuten} Minuten · {s.auftraege.length} Aufträge</small><h3>{s.titel}</h3><p>{s.kurz}</p><span className={styles.kartenAktion}>{kaputt ? "Gespeicherten Stand prüfen" : stand?.abgeschlossenAm ? "Ansehen und wiederholen" : stand ? "Bei Auftrag " + (stand.auftragIndex + 1) + " weitermachen" : "Spielen"} <span aria-hidden="true">→</span></span>{stand && <progress max={s.auftraege.length} value={erledigt} aria-label={erledigt + " von " + s.auftraege.length + " Aufträgen bearbeitet"}/>}</div>
           </button>;
         })}</div>
       </section>
@@ -108,6 +128,7 @@ function AktivesSpiel({ definition, onKatalog, sperre }: { definition: Lernspiel
   const [fehler, setFehler] = useState(initial.fehler), [busy, setBusy] = useState(false);
   const [ausgewaehlt, setAusgewaehlt] = useState<string | null>(null);
   const [verlauf, setVerlauf] = useState<SpielAntwort[]>([]);
+  const [neustart, setNeustart] = useState(0);
   const [hilfeOffen, setHilfeOffen] = useState(false), [testSignal, setTestSignal] = useState(0);
   const [abschlussZeigen, setAbschlussZeigen] = useState(() => initial.stand?.abgeschlossenAm !== null && initial.stand?.abgeschlossenAm !== undefined);
   const [reduziert, setReduziert] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches), [ton, setTon] = useState(false);
@@ -190,6 +211,7 @@ function AktivesSpiel({ definition, onKatalog, sperre }: { definition: Lernspiel
   function freigeben() { beschaeftigt.current = false; if (aktiv.current) setBusy(false); }
   function wechseln(index: number) {
     if (!ref.current || beschaeftigt.current) return;
+    if (index === ref.current.auftragIndex && !abschlussZeigen) return;
     if (speichern(setzeSpielAuftrag(ref.current, index))) { setVerlauf([]); setHilfeOffen(false); setAusgewaehlt(null); setTestSignal(0); setAbschlussZeigen(false); }
   }
   function weiter() {
@@ -207,22 +229,23 @@ function AktivesSpiel({ definition, onKatalog, sperre }: { definition: Lernspiel
   const deaktiviert = busy || !editierbar;
   return <>
     <button type="button" className={styles.zurueck} onClick={onKatalog} disabled={busy}>← Alle Lernspiele in {lfName(d.lfId)}</button>
-    <header className={styles.spielKopf}><div><span className={styles.kicker}>{lfName(d.lfId)} · DEIN LERNSPIEL</span><h1 ref={titelRef} tabIndex={-1}>{d.titel}</h1><p>{d.lernziel}</p></div><span className={styles.versuchBadge}>{stand.nachErklaerung ? "Wiederholungsvariante" : "Dein erster Durchgang"}</span></header>
+    <header className={styles.spielKopf}><div><span className={styles.kicker}>{lfName(d.lfId)} · DEIN LERNSPIEL</span><h1 ref={titelRef} tabIndex={-1}>{d.titel}</h1><p>{d.lernziel}</p></div><span className={styles.versuchBadge}>{d.id==="lf07-regen" ? "Bauplan " + (stand.variante+1) + " von 3" : stand.nachErklaerung ? "Wiederholungsvariante" : "Dein erster Durchgang"}</span></header>
     {fehler && <div role="alert" className={styles.fehler}><p>{fehler}</p><button type="button" onClick={() => void retryStorageWrites().then(() => { if (ref.current) syncLernspielNachweise(ref.current); setFehler(""); }).catch(() => setFehler("Noch nicht dauerhaft gespeichert. Bitte sichere deinen Stand unter Lernstand & Sicherungen."))}>Speichern erneut versuchen</button></div>}
     {d.version<definition.version&&<section className={styles.hinweis}><strong>Eine überarbeitete Aufgabenfassung ist verfügbar.</strong><p>Dein bisheriger Versuch bleibt erhalten. Die neue Fassung ergänzt Erklärungen und eigenständige Entscheidungen.</p><button type="button" disabled={deaktiviert} onClick={()=>void wiederholen()}>Neue Aufgabenfassung starten</button></section>}
     {fertig ? <section className={styles.abschluss}>
       <Image src="/lernspiele/v1/azubi.png" alt="" width={210} height={210} unoptimized/>
-      <div><span className={styles.kicker}>AUFTRAG ERLEDIGT</span><h2>Drei Schritte weiter.</h2><p>Du hast alle drei Aufträge bearbeitet. Schau, was schon passt und was du noch einmal ausprobieren möchtest.</p>
+      <div><span className={styles.kicker}>AUFTRAG ERLEDIGT</span><h2>{d.id==="lf07-regen" ? "Regenprobe abgeschlossen" : "Drei Schritte weiter."}</h2><p>Du hast alle {d.auftraege.length} Aufträge bearbeitet. Schau, was schon passt und was du noch einmal ausprobieren möchtest.</p>
       <ul className={styles.ergebnisse}>{d.auftraege.map((a, i) => { const first = stand.abgaben[a.id]?.[0], last = stand.abgaben[a.id]?.at(-1); return <li key={a.id}><span aria-hidden="true">{last?.ergebnis.richtig ? "✓" : "↻"}</span><div><strong>{a.titel}</strong><small>Erstversuch: {first?.ergebnis.erreicht ?? 0}/{first?.ergebnis.moeglich ?? 0} Kriterien · zuletzt: {last?.ergebnis.erreicht ?? 0}/{last?.ergebnis.moeglich ?? 0}{first?.hilfen.length || first?.nachErklaerung ? " · mit Hilfe oder nach Erklärung" : " · vor dem Prüfen ohne geöffnete Hilfe"}</small></div><button type="button" onClick={() => wechseln(i)}>Ansehen</button></li>; })}</ul>
       <button type="button" className={styles.primaer} disabled={deaktiviert} onClick={() => void wiederholen()}>{busy ? "Bisherigen Versuch sichern …" : "Diese Übung wiederholen"}</button><p className={styles.klein}>Die nächste Variante beginnt mit neuen Eingaben. Dein bisheriger Versuch bleibt in der vollständigen Sicherung erhalten.</p></div>
     </section> : <>
       <nav className={styles.auftraege} aria-label="Aufträge im Lernspiel">{d.auftraege.map((a, i) => <button key={a.id} type="button" aria-current={stand.auftragIndex === i ? "step" : undefined} disabled={deaktiviert} onClick={() => wechseln(i)}><span>{stand.abgaben[a.id]?.at(-1)?.ergebnis.richtig ? "✓" : stand.abgaben[a.id]?.length ? "↻" : i + 1}</span><span>{a.titel}</span></button>)}</nav>
       <div className={styles.spielLayout}><div className={styles.buehnenSpalte}>
-        <div className={styles.auftragBanner}><span>AUFTRAG {stand.auftragIndex + 1} VON 3</span><h2>{v.titel}</h2><p>{v.auftrag}</p></div>
+        <div className={styles.auftragBanner}><span>AUFTRAG {stand.auftragIndex + 1} VON {d.auftraege.length}</span><h2>{v.titel}</h2><p>{v.auftrag}</p></div>
         <div className={styles.buehnenRahmen} aria-busy={busy}>
-          <SpielBuehne key={stand.id + ":" + auftrag.id} variante={v} antwort={antwort} ausgewaehlt={selected} onAuswahl={id => { if (!deaktiviert) setAusgewaehlt(id); }} onAktion={aktion} bewertung={bewertung} testSignal={testSignal} reduziert={reduziert} onVorschau={() => !!ref.current && !deaktiviert && speichern(spielHilfe(ref.current, "funktionstest"))}/>
+          <SpielBuehne key={stand.id + ":" + auftrag.id + ":" + neustart} variante={v} antwort={antwort} ausgewaehlt={selected} onAuswahl={id => { if (!deaktiviert) setAusgewaehlt(id); }} onAktion={aktion} bewertung={bewertung} testSignal={testSignal} reduziert={reduziert} onVorschau={() => !!ref.current && !deaktiviert && (d.id==="lf07-regen" && stand.auftragIndex===7 || speichern(spielHilfe(ref.current, "funktionstest")))}/>
         </div>
-        {v.art==="praxis" && v.modell==="lf07" && <p className={styles.klein}>{v.station===1 ? "Der blaue Ring markiert den geplanten Rohranschluss. Die senkrechte Rohrstrecke ist verkürzt dargestellt; rechne mit den Planangaben." : v.station===2 && v.felder.some(f=>f.id==="montage") ? "Materialplatz: 1 vorbereitete Rinne · 2 Fallrohr mit Schellen · 3 Rinnenhalter · 4 Ablaufstutzen. Die Nummern benennen die Teile, nicht die Montagereihenfolge. Der Funktionstest zeigt erst deine Montage, dann den Wasserweg." : "Der Wasserweg zeigt die Wirkung deiner Einstellungen. Rinnengefälle und Schichtabstände sind für die Betrachtung überhöht dargestellt."} Farben kennzeichnen Bauteile, keine Werkstoffe.</p>}
+        {d.id==="lf07-regen" && <p className={styles.klein}>Plan {stand.variante + 1} von 3 · Jede Mission beginnt am vorbereiteten Schulmodell. Für Berechnungen gelten die Planmaße. Die Darstellung ist verkürzt.</p>}
+        {v.art==="praxis" && v.modell==="lf07" && d.id!=="lf07-regen" && <p className={styles.klein}>{v.station===1 ? "Der blaue Ring markiert den geplanten Rohranschluss. Die senkrechte Rohrstrecke ist verkürzt dargestellt. Rechne mit den Planangaben." : v.station===2 && v.felder.some(f=>f.id==="montage") ? "Materialplatz: 1 vorbereitete Rinne · 2 Fallrohr mit Schellen · 3 Rinnenhalter · 4 Ablaufstutzen. Die Nummern benennen die Teile, nicht die Montagereihenfolge. Der Funktionstest zeigt erst deine Montage, dann den Wasserweg." : "Der Wasserweg zeigt die Wirkung deiner Einstellungen. Rinnengefälle und Schichtabstände sind für die Betrachtung überhöht dargestellt."} Farben kennzeichnen Bauteile, keine Werkstoffe.</p>}
         <div className={styles.buehnenOptionen}><label><input type="checkbox" checked={reduziert} onChange={e => setReduziert(e.target.checked)}/> Bewegung reduzieren</label><label><input type="checkbox" checked={ton} onChange={e => setTon(e.target.checked)}/> Kurze Rückmeldetöne</label><span>Übungsmodell · frei erkunden zählt nicht als Antwort</span></div>
       </div>
       <aside className={styles.bedienung} aria-label="Deine Spielaktionen">
@@ -238,6 +261,13 @@ function AktivesSpiel({ definition, onKatalog, sperre }: { definition: Lernspiel
           if (hilfeOffen) { setHilfeOffen(false); return; }
           if (speichern(spielHilfe(ref.current, "hinweis"))) setHilfeOffen(true);
         }}>♡ Hinweis</button></div>
+        {d.id==="lf07-regen" && <button type="button" className={styles.sekundaer} disabled={deaktiviert}
+          onClick={() => {
+            if (!ref.current) return;
+            if (speichern(rueckgaengigSpielAntwort(ref.current, neueSpielAntwort(v)))) {
+              setVerlauf([]); setTestSignal(0); setHilfeOffen(false); setNeustart(n => n + 1);
+            }
+          }}>Mission neu beginnen</button>}
         {hilfeOffen && <p className={styles.hinweis} role="status">{v.hinweis}</p>}
         <button type="button" className={styles.primaer + " " + styles.pruefen} disabled={deaktiviert || !spielAntwortVollstaendig(v, antwort)} onClick={() => void pruefen()}>{busy ? "Deine Antwort sichern …" : geprueft ? "Ablauf noch einmal ansehen" : "Lösung prüfen"}</button>
         {!spielAntwortVollstaendig(v, antwort) && <p className={styles.klein}>Vervollständige deine Auswahl und Eingaben, damit du prüfen kannst.</p>}

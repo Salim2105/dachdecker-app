@@ -1,7 +1,7 @@
 import { Blob as NodeBlob } from "node:buffer";
 import { IDBFactory } from "fake-indexeddb";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { LERNSPIELE } from "@/lib/lernspieleInhalte";
+import { LERNSPIELE, SPIELKATALOG } from "@/lib/lernspieleInhalte";
 import { spielMusterAntwort } from "@/lib/lernspieleLogik";
 import {
   aendereSpielAntwort, ladeLernspielStand, naechsterSpielAuftrag, neuerLernspielStand, parseLernspielStand,
@@ -240,16 +240,17 @@ describe("Lernspiel wiederholen", () => {
 });
 
 describe("Lernspiel in der privaten ZIP-Sicherung", () => {
-  it.each(["plan", "praxis", "lf07-praxis"] as const)("stellt $0 mit aktuellem und archiviertem Versuch vollständig wieder her", async art => {
+  it.each(["plan", "praxis", "lf07-praxis", "lf07-regen"] as const)("stellt $0 mit aktuellem und archiviertem Versuch vollständig wieder her", async art => {
     vi.resetModules();
     localStorage.clear();
     vi.stubGlobal("indexedDB", new IDBFactory()); vi.stubGlobal("Blob", NodeBlob);
     const storage = await import("@/lib/lernSpeicher"), stand = await import("@/lib/lernspieleStand"), backup = await import("@/lib/backup");
     await storage.initializeStorage();
-    const definition = LERNSPIELE.find(spiel => spiel.art === art || spiel.id === art)!;
-    const s = abschliessen(spielHilfe(neuerLernspielStand(definition, 0, 1000), "hinweis", 1100));
+    const definition = SPIELKATALOG.find(spiel => spiel.art === art || spiel.id === art)!;
+    const s = abschliessen(spielHilfe(neuerLernspielStand(definition, art === "lf07-regen" ? 1 : 0, 1000), "hinweis", 1100));
     stand.speichereLernspielStand(s);
     const neu = await stand.wiederholeLernspiel(s);
+    if (art === "lf07-regen") expect(neu.variante).toBe(2);
     const daten = JSON.stringify(neu), archivDaten = JSON.stringify(s);
     storage.appStorage.setItem("lernwerkstatt-notiz", "Alte Notiz bleibt erhalten.");
     const zukunft = '{"version":2,"notiz":"Fassung aus einer neueren App"}';

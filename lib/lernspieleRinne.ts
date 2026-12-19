@@ -1,45 +1,149 @@
-import type { SpielPosition } from "./lernspieleTypen";
+import { LEISTUNGEN, schulplan } from "./lf07Missionen";
+import type { PraxisVariante, SpielAntwort, SpielPosition } from "./lernspieleTypen";
 export interface RinnenSituation {
   gefaelle: number;
   stutzen: number;
   rohr: number;
   laub: number;
+  planStutzen?: number;
+  planRohr?: number;
+  planGefaelle?: number;
+  lot?: number;
+  oeffnung?: number;
+  ueberlast?: boolean;
+  sitz?: boolean;
+  verbunden?: boolean;
+  winkel?: number;
+  halterachse?: number;
+  material?: number;
+  lage?: number;
+  band?: number;
+  tiefe?: number;
+  flaeche?: number;
+  zufluss?: number;
   halter?: boolean;
   rinne?: boolean;
   auslauf?: boolean;
   fallrohr?: boolean;
 }
-// The vertical pipe is compressed so its connection remains above the plinth.
-export const RINNEN_ROHRMASSSTAB = 0.45;
+// Nur Modellkoordinaten. Die Eingaben bleiben mm (Höhendifferenz) und m (Rohr).
+export const RINNEN_ROHRMASSSTAB = 0.4;
+export const LAUBSTELLEN = [-2.3, -0.8, 0.7, 2.2];
+export const BOGEN: SpielPosition[] = [
+  [0, -0.53, 0], [0, -0.56, 0.16], [0, -0.56, 0.48], [0, -0.65, 0.65],
+];
+
+export function rinnenSituation(v: PraxisVariante, antwort: SpielAntwort): RinnenSituation {
+  const feld = (id: string) => v.felder.find(f => f.id === id);
+  const wert = (id: string, standard: number) => {
+    const f = feld(id);
+    const raw = antwort.werte[id]?.trim();
+    const n = Number(raw?.replace(",", "."));
+    return f && raw && n >= f.min && n <= f.max ? n : f?.start ?? standard;
+  };
+  const plan = schulplan(v);
+  if (plan) {
+    const fehler = v.station === 7 ? plan.fehler : 0;
+    const eingriff = wert("reparatur", 0);
+    const leistung = LEISTUNGEN[wert("leistung", 0) - 1] ?? 0;
+    const verbunden = wert("verbinden", 2) === 2 && (fehler !== 2 || eingriff === 3);
+    return {
+      gefaelle: fehler === 1 && eingriff !== 2 ? -plan.fall : wert("gefaelle", plan.fall),
+      stutzen: wert("stutzen", plan.achse), rohr: wert("rohr", plan.rohr),
+      planStutzen: plan.achse, planRohr: plan.rohr, planGefaelle: plan.fall,
+      oeffnung: plan.achse, lot: wert("lot", 0), verbunden,
+      laub: fehler === 3 && eingriff !== 1 ? 2 : 0,
+      ueberlast: v.station === 1 && leistung < 6 * plan.tiefe * plan.regen / 10000,
+      winkel: wert("winkel", 0), sitz: wert("einlegen", 12) === 12,
+      halterachse: wert("halterachse", plan.halter), material: wert("material", 3),
+      lage: wert("lage", 2), band: wert("band", 0), tiefe: wert("tiefe", 0),
+      flaeche: wert("flaeche", 0), zufluss: wert("zufluss", 0),
+    };
+  }
+  const teile = feld("montage")
+    ? montierbar(montageSchritte(antwort.werte.montage ?? ""))
+    : [1, 2, 3, 4];
+  return {
+    gefaelle: wert("gefaelle", 20), stutzen: wert("stutzen", 2.5),
+    rohr: wert("rohr", 2.35), laub: wert("laub", 0),
+    planStutzen: feld("stutzen")?.zielVon, planRohr: feld("rohr")?.zielVon,
+    planGefaelle: feld("gefaelle")?.zielVon,
+    halter: teile.includes(1), rinne: teile.includes(2),
+    auslauf: teile.includes(3), fallrohr: teile.includes(4),
+  };
+}
+
+export function rinnenGeometrie(s: RinnenSituation) {
+  const planX = s.planStutzen ?? 2.5;
+  // Die Höhendifferenz gilt bis zur festen Planachse. Verschieben des
+  // Stutzens verändert weder den Rinnenwinkel noch den Zielanschluss.
+  const neigung = s.gefaelle * 0.003 / (planX + 3);
+  const rand = (x: number) => 2.55 - (x + 3) * neigung;
+  const wasser = (x: number) => rand(x) - 0.3;
+  const laenge = s.rohr * RINNEN_ROHRMASSSTAB;
+  const [, versatz, z] = BOGEN[BOGEN.length - 1];
+  // Die offene Muffe liegt neben dem festen Bogen. Nur das Rohr und sein Griff
+  // werden versetzt. Der Regen fällt weiterhin direkt vom Bogen zum Boden.
+  const rohrStart: SpielPosition = [
+    s.stutzen + (s.verbunden === false ? 0.48 : 0), rand(s.stutzen) + versatz, z,
+  ];
+  const drehung = (s.lot ?? 0) * Math.PI / 180;
+  const ende: SpielPosition = [rohrStart[0] + Math.sin(drehung) * laenge,
+    rohrStart[1] - Math.cos(drehung) * laenge, z];
+  const marke: SpielPosition = [
+    planX, 2.55 - (s.planGefaelle ?? s.gefaelle) * 0.003 + versatz
+      - (s.planRohr ?? s.rohr) * RINNEN_ROHRMASSSTAB, z,
+  ];
+  return { rand, wasser, neigung, laenge, rohrStart, ende, marke, drehung };
+}
+
 /** Coordinates belong to the illustrative model, not a hydraulic simulation. */
 export function rinnenWasserweg(s: RinnenSituation): {
   punkte: SpielPosition[];
   fehler: string | null;
 } {
-  const h = (x: number) => 2.25 - ((x + 3) * s.gefaelle) / 200;
-  const start: SpielPosition = [-2.8, 3.6, -2.1];
+  const { wasser: h, rand, ende, marke } = rinnenGeometrie(s);
+  const dach: SpielPosition[] = [[-2.8, 3.27, -2.45], [-2.8, 2.67, -0.54], [-2.8, 2.65, -0.12]];
+  if (s.ueberlast || s.winkel || s.sitz === false) {
+    return {
+      punkte: [...dach, [-2.8, h(-2.8), 0], [-2.8, rand(-2.8) + 0.06, 0.38], [-2.8, 0.05, 0.8]],
+      fehler: s.ueberlast ? "Die verfügbare Leistung reicht für den Planregen nicht aus."
+        : s.winkel ? "Das Profil ist verdreht. Prüfe die Öffnung."
+        : "Der Verschluss greift erst nach dem Einlegen.",
+    };
+  }
+  if (s.oeffnung !== undefined && s.stutzen !== s.oeffnung)
+    return {
+      punkte: [...dach, [-2.8, h(-2.8), 0], [s.oeffnung, h(s.oeffnung), 0], [s.oeffnung, 0.05, 0]],
+      fehler: "Der Stutzen sitzt neben der Rinnenöffnung. Prüfe die Bezugskante.",
+    };
   if (s.rinne === false)
     return {
-      punkte: [start, [-2.8, 2.6, 0], [-2.8, 0.05, 0.5]],
+      punkte: [...dach, [-2.8, 2.6, 0], [-2.8, 0.05, 0.5]],
       fehler: "Die Rinne fehlt: Wasser fällt an der Traufe vorbei.",
     };
   if (s.halter === false)
     return {
-      punkte: [start, [-2.8, h(-2.8), 0], [-2.8, 0.05, 1]],
+      punkte: [...dach, [-2.8, h(-2.8), 0], [-2.8, 0.05, 1]],
       fehler:
         "Ohne Halter ist die Rinne nicht in der geplanten Lage gesichert.",
     };
   if (s.gefaelle < 0)
     return {
       punkte: [
-        start,
+        ...dach,
         [-2.8, h(-2.8), 0],
         [-3.1, h(-3.1), 0],
         [-3.3, 0.05, 0.4],
       ],
       fehler: "Das Gefälle führt vom vorgesehenen Auslauf weg.",
     };
-  const xs = [-2.3, -0.8, 0.7, 2.2];
+  if (s.gefaelle === 0)
+    return {
+      punkte: [...dach, [-2.8, h(-2.8), 0], [-2.45, h(-2.45), 0]],
+      fehler: "Die Rinne ist waagerecht. Das geplante Gefälle zum Stutzen fehlt.",
+    };
+  const xs = LAUBSTELLEN;
   const index = xs.findIndex(
     (x, i) => (s.laub & (1 << i)) !== 0 && x <= s.stutzen,
   );
@@ -47,7 +151,7 @@ export function rinnenWasserweg(s: RinnenSituation): {
     const x = xs[index];
     return {
       punkte: [
-        start,
+        ...dach,
         [-2.8, h(-2.8), 0],
         [x, h(x) + 0.2, 0],
         [x, h(x) + 0.3, 0.5],
@@ -57,7 +161,7 @@ export function rinnenWasserweg(s: RinnenSituation): {
     };
   }
   const upper: SpielPosition[] = [
-    start,
+    ...dach,
     [-2.8, h(-2.8), 0],
     [s.stutzen, h(s.stutzen), 0],
     [s.stutzen, h(s.stutzen) - 0.18, 0],
@@ -67,19 +171,27 @@ export function rinnenWasserweg(s: RinnenSituation): {
       punkte: [...upper, [s.stutzen, 0.05, 0]],
       fehler: "Am Auslauf fehlt der Stutzen.",
     };
-  if (s.fallrohr === false)
+  const bogen = BOGEN.map(([dx, dy, z]): SpielPosition =>
+    [s.stutzen + dx, rand(s.stutzen) + dy, z]);
+  if (s.fallrohr === false || s.verbunden === false)
     return {
-      punkte: [...upper, [s.stutzen, 0.05, 0.6]],
+      punkte: [...upper, ...bogen, [s.stutzen, 0.05, ende[2]]],
       fehler: "Vom Stutzen fehlt der angeschlossene Rohrweg.",
     };
-  const ende: SpielPosition = [
-    s.stutzen,
-    h(s.stutzen) - 0.35 - s.rohr * RINNEN_ROHRMASSSTAB,
-    0.65,
-  ];
+  const punkte = [...upper, ...bogen, ende];
+  if (s.planRohr !== undefined && (ende[0] !== marke[0] || s.rohr !== s.planRohr)) {
+    const fehler = s.lot ? "Das Rohr steht schräg und verfehlt die Anschlussachse." : ende[0] !== marke[0]
+      ? "Das Wasser tritt neben dem Anschluss aus. Prüfe den Abstand von der linken Bezugskante."
+      : s.rohr < s.planRohr
+        ? "Zwischen Rohr und Anschluss bleibt eine Lücke. Vergleiche die beiden Planhöhen."
+        : "Das Rohr reicht über den Anschluss hinaus. Prüfe die senkrechte Länge.";
+    return { punkte: [...punkte, [ende[0], 0.05, ende[2]]], fehler };
+  }
   return {
-    punkte: [...upper, [s.stutzen, h(s.stutzen) - 0.35, 0.65], ende],
-    fehler: null,
+    punkte,
+    fehler: s.planGefaelle !== undefined && s.gefaelle !== s.planGefaelle
+      ? "Das Wasser läuft zum Stutzen, aber die Höhendifferenz weicht vom Plan ab."
+      : null,
   };
 }
 export function montageSchritte(wert: string): number[] {

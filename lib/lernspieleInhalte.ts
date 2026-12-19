@@ -1,3 +1,4 @@
+import { REGENWERKSTATT } from "@/lib/lf07Missionen";
 import { PRAXIS_SPIELE } from "@/lib/lernspielePraxisInhalte";
 import { WERKSTATT_SPIELE } from "@/lib/lernspieleWerkstattInhalte";
 import type {
@@ -200,7 +201,8 @@ const LF1_SPIELE: LernspielDefinition[] = [
 ];
 
 export const LERNSPIELE = [...LF1_SPIELE, ...PRAXIS_SPIELE];
+export const SPIELKATALOG = [...LERNSPIELE, REGENWERKSTATT];
 export const ARCHIV_SPIELE = WERKSTATT_SPIELE;
 
-export function getLernspiel(id: string): LernspielDefinition | undefined { return LERNSPIELE.find(s => s.id === id) ?? ARCHIV_SPIELE.find(s=>s.id===id); }
-export function lernspieleFuer(lfId: string): LernspielDefinition[] { return LERNSPIELE.filter(s => s.lfId === lfId); }
+export function getLernspiel(id: string): LernspielDefinition | undefined { return SPIELKATALOG.find(s => s.id === id) ?? ARCHIV_SPIELE.find(s=>s.id===id); }
+export function lernspieleFuer(lfId: string): LernspielDefinition[] { return SPIELKATALOG.filter(s => s.lfId === lfId); }

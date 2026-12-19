@@ -21,7 +21,7 @@ describe("tatsächlicher Wasserweg und Montageabhängigkeiten", () => {
     expect(b.punkte.at(-1)?.[0]).toBe(1.5);
     expect(a.punkte.at(-1)?.[1]).not.toBe(b.punkte.at(-1)?.[1]);
     // Correct 3 m pipe ends at the visible connection above the ground.
-    expect(b.punkte.at(-1)?.[1]).toBeCloseTo(0.1);
+    expect(b.punkte.at(-1)?.[1]).toBeCloseTo(1.9 - 0.06 * 4.5 / 5.5 - 3 * 0.4);
   });
   it("verhindert schwebende Montage und führt Wasser an der fehlenden Verbindung aus", () => {
     expect(montierbar([4, 2, 1, 3])).toEqual([1]);

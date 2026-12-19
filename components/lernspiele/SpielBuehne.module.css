@@ -23,3 +23,27 @@
 .stage[data-labels=false] [data-scene-label=text],.stage[data-interacting=true] [data-scene-label]{visibility:hidden!important;pointer-events:none!important}
 .labelToggle{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 16px;color:#314c43;font-size:13px;background:#fff9ed}
 .labelToggle small{font-size:11px;flex-basis:100%;line-height:1.4}
+
+.rinnenGriff {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+  background: radial-gradient(circle, #063b51 44%, #fff 46% 51%, transparent 54%);
+  border: none;
+  color: white;
+  font: bold 18px/1 system-ui;
+  border-radius: 50%;
+  filter: drop-shadow(0 2px 3px #00243955);
+}
+.rinnenGriff:active { cursor: grabbing }
+.rinnenGriff:focus-visible { outline: 3px solid #e67914 }
+.stage[data-interacting=true] .rinnenGriff { visibility: hidden }
+.stage[data-labels=false] [data-scene-label=material] { visibility: hidden }
+.viewport[data-lauf=true] .rinnenGriff,
+.viewport[data-plan=true] .rinnenGriff { visibility: hidden }
+.stageHead, .cameraButtons { flex-wrap: wrap }

@@ -8,7 +8,7 @@ import ts from "typescript";
 async function lernmodul(datei) {
   const source = await readFile(new URL("../lib/" + datei, import.meta.url), "utf8");
   let { outputText } = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } });
-  for (const name of ["lernspieleWerkstattInhalte","lernspielePraxisInhalte","lernspieleTypen"]) {
+  for (const name of ["lf07Missionen","lernspieleWerkstattInhalte","lernspielePraxisInhalte","lernspieleTypen"]) {
     if(!outputText.includes("@/lib/"+name))continue;
     const input=await readFile(new URL("../lib/"+name+".ts",import.meta.url),"utf8");
     const code=ts.transpileModule(input,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
@@ -16,20 +16,20 @@ async function lernmodul(datei) {
   }
   return import("data:text/javascript;base64," + Buffer.from(outputText).toString("base64"));
 }
-const [{ LERNSPIELE }, { bewerteSpielAntwort, spielAntwortVollstaendig, spielMusterAntwort, validSpielDefinition }] = await Promise.all([
+const [{ SPIELKATALOG: LERNSPIELE }, { bewerteSpielAntwort, spielAntwortVollstaendig, spielMusterAntwort, validSpielDefinition }] = await Promise.all([
   lernmodul("lernspieleInhalte.ts"), lernmodul("lernspieleLogik.ts"),
 ]);
 
 const wurzel = new URL("../", import.meta.url);
 const manifest = JSON.parse(await readFile(new URL("public/lernspiele/v1/covers-manifest.json", wurzel), "utf8"));
-assert.equal(LERNSPIELE.length, 22);
-assert.equal(new Set(LERNSPIELE.map(s => s.id)).size, 22);
+assert.equal(LERNSPIELE.length, 23);
+assert.equal(new Set(LERNSPIELE.map(s => s.id)).size, 23);
 let varianten = 0, bytes = 0;
 for (const spiel of LERNSPIELE) {
   assert(validSpielDefinition(spiel), "Ungültiges Lernspiel: " + spiel.id);
-  assert.equal(spiel.auftraege.length, 3);
+  assert.equal(spiel.auftraege.length, spiel.id === "lf07-regen" ? 8 : 3);
   for (const auftrag of spiel.auftraege) {
-    assert.equal(auftrag.varianten.length, 2);
+    assert.equal(auftrag.varianten.length, spiel.id === "lf07-regen" ? 3 : 2);
     for (const variante of auftrag.varianten) {
       const antwort = spielMusterAntwort(variante);
       assert(spielAntwortVollstaendig(variante, antwort), "Unvollständige Musterantwort: " + variante.id);
@@ -58,4 +58,4 @@ for (const spiel of LERNSPIELE) {
 const figur = await readFile(new URL("public/lernspiele/v1/azubi.png", wurzel));
 assert(figur.length < 2 * 1024 * 1024, "Die Begleitfigur überschreitet das Grundpaket-Budget.");
 assert.equal(figur.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
-console.log("Lernspiele geprüft: 22 Spiele in 18 Lernfeldern, 66 Aufträge, " + varianten + " lösbare Varianten; eigene Modellansichten, fünf LF1-Cover und Begleitfigur (" + ((bytes + figur.length) / 1024 / 1024).toFixed(2) + " MiB).");
+console.log("Lernspiele geprüft: 23 Spiele in 18 Lernfeldern, 74 Aufträge, " + varianten + " lösbare Varianten; eigene Modellansichten, fünf LF1-Cover und Begleitfigur (" + ((bytes + figur.length) / 1024 / 1024).toFixed(2) + " MiB).");

@@ -157,3 +157,20 @@
 .werkPlaetze>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;align-items:start}.werkPlaetze>div>button+button{width:44px;min-height:44px;height:44px;padding:0;align-items:center;justify-content:center;font-size:20px}
 /* Slot descriptions stay fully readable before the learner chooses a piece. */
 .werkPlaetze button:disabled{opacity:1;cursor:default}
+.auftraege:has(button:nth-child(8)) { grid-template-columns: repeat(4,minmax(0,1fr)); }
+@media (max-width: 860px) {
+  .auftraege:has(button:nth-child(8)) { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .auftraege:has(button:nth-child(8)) button { flex-direction: row; align-items: center; }
+}
+.regenEinstieg {
+  width: 100%; margin-top: 18px; padding: 22px 24px; border-radius: 20px;
+  background: linear-gradient(118deg, #123657, #005a7a);
+  color: #fff; text-align: left; display: flex; flex-wrap: wrap;
+  align-items: center; justify-content: space-between; gap: 16px;
+  overflow-wrap: anywhere;
+}
+.regenEinstieg > span { display: grid; flex: 1 1 380px; gap: 5px; font-size: .925rem; line-height: 1.5; }
+.regenEinstieg small { color: #8ae8ed; font-size: .8rem; font-weight: 750; }
+.regenEinstieg strong { font-size: 1.4rem; letter-spacing: -.025em; line-height: 1.25; }
+.regenEinstieg b { padding: 12px 16px; border-radius: 14px; background: #e6fbff; color: #063653; }
+.regenEinstieg:hover b, .regenEinstieg:focus-visible b { background: white; text-decoration: underline; }

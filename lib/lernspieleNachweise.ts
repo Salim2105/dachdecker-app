@@ -37,14 +37,14 @@ export function syncLernspielNachweise(s: LernspielStand): void {
   // Previous app editions used the global marker and diagnosis. Keep both
   // byte-for-byte; only new events enter this game's independent journal.
   const bekannt = new Set([...synchronisierteIds(), ...journal.ids]), signale: LernSignal[] = [];
-  for (const auftrag of stand.definition.auftraege) {
+  for (const [index, auftrag] of stand.definition.auftraege.entries()) {
     const variante = auftrag.varianten[stand.variante];
     for (const abgabe of stand.abgaben[auftrag.id] ?? []) {
       const id = `lernspiel:${abgabe.id}`;
       if (bekannt.has(id)) continue;
       signale.push({
         id, am: abgabe.am, quelle: "projekt", aufgabeId: variante.id,
-        lernzielId: stand.definition.einheitIds[0], richtig: abgabe.ergebnis.richtig,
+        lernzielId: stand.definition.einheitIds[stand.definition.id === "lf07-regen" ? index : 0], richtig: abgabe.ergebnis.richtig,
         kategorie: ["plan", "winkel"].includes(stand.definition.art) ? "rechenweg" : stand.definition.art === "baustelle" ? "ablauf" : "fachwissen",
         hilfen: [...abgabe.hilfen, ...(abgabe.nachErklaerung ? ["direkt-nach-erklaerung"] : [])],
         route: `/lernen/${stand.definition.lfId}/spiele#${stand.definition.id}`,

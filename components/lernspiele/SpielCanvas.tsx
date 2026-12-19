@@ -306,15 +306,19 @@ function WerkbankGame(props:SpielBuehneProps&{variante:WerkbankVariante}) {
 function CameraRig(props:SpielCanvasProps) {
   const {kamera,kameraSignal,reduziert,variante}=props,g=spielGeometrie(variante,props.antwort),art=variante.art;
   const controls=useRef<OrbitControlsImpl>(null),camera=useThree(s=>s.camera),size=useThree(s=>s.size),invalidate=useThree(s=>s.invalidate),moving=useRef(false);
+  const rinne = variante.art === "praxis" && variante.modell === "lf07";
+  const glCanvas = useThree(state => state.gl.domElement);
   const [targetX,targetZ]=g.mittelpunkt;
-  const target=useMemo(()=>new THREE.Vector3(targetX,art==="kran"?3:art==="werkbank"?0:1,targetZ),[targetX,targetZ,art]);
+  const target=useMemo(()=>new THREE.Vector3(targetX,rinne ? 1.6 : art==="kran"?3:art==="werkbank"?0:1,targetZ),[targetX,targetZ,art,rinne]);
   const halfWidth=(g.grenzen.maxX-g.grenzen.minX)/2,halfDepth=(g.grenzen.maxZ-g.grenzen.minZ)/2;
   const fov=THREE.MathUtils.degToRad(39),horizontalFov=2*Math.atan(Math.tan(fov/2)*size.width/size.height);
-  const distance=Math.hypot(halfWidth,halfDepth,art==="kran"?5:art==="praxis"?3.8:3)/Math.sin(Math.min(fov,horizontalFov)/2)*1.08;
+  const distance=rinne
+    ? Math.max((kamera==="traufseite"?4.1:5.25)/Math.tan(horizontalFov/2), (kamera==="traufseite"?2.9:4.15)/Math.tan(fov/2)) + 1
+    : Math.hypot(halfWidth,halfDepth,art==="kran"?5:art==="praxis"?3.8:3)/Math.sin(Math.min(fov,horizontalFov)/2)*1.08;
   const destination=useRef(new THREE.Vector3(22,19,25));
-  useEffect(()=>{const direction=kamera==="plan"?new THREE.Vector3(0,1,.001):new THREE.Vector3(.75,.9,1.15).normalize();destination.current.copy(target).addScaledVector(direction,distance);moving.current=true;invalidate();},[kamera,kameraSignal,target,distance,invalidate]);
+  useEffect(()=>{const direction=kamera==="traufseite"?new THREE.Vector3(0,.14,1).normalize():kamera==="plan"?new THREE.Vector3(0,1,.001):new THREE.Vector3(rinne ? .4 : .75,rinne ? .65 : .9,1.15).normalize();destination.current.copy(target).addScaledVector(direction,distance);moving.current=true;invalidate();},[kamera,kameraSignal,target,distance,invalidate,rinne]);
   useFrame((_,dt)=>{if(!moving.current||!controls.current||document.hidden)return;if(reduziert)camera.position.copy(destination.current);else camera.position.lerp(destination.current,1-Math.exp(-Math.min(dt,.05)*6));controls.current.target.copy(target);controls.current.update();if(camera.position.distanceTo(destination.current)<.02)moving.current=false;else invalidate();});
-  return <OrbitControls ref={controls} target={target} makeDefault enableDamping={!reduziert} dampingFactor={.12} minDistance={Math.min(12,distance/2)} maxDistance={distance*2.5} minPolarAngle={.015} maxPolarAngle={Math.PI*.465} maxAzimuthAngle={Math.PI*.9} minAzimuthAngle={-Math.PI*.9} enablePan={false} onStart={()=>{moving.current=false;props.onInteraktion(true);}} onEnd={()=>props.onInteraktion(false)} onChange={()=>invalidate()}/>;
+  return <OrbitControls ref={controls} target={target} makeDefault domElement={rinne ? glCanvas : undefined} enableDamping={!reduziert} dampingFactor={.12} minDistance={rinne ? 3 : Math.min(12,distance/2)} maxDistance={distance*2.5} minPolarAngle={.015} maxPolarAngle={Math.PI*.465} maxAzimuthAngle={Math.PI*.9} minAzimuthAngle={-Math.PI*.9} enablePan={false} onStart={()=>{moving.current=false;props.onInteraktion(true);}} onEnd={()=>props.onInteraktion(false)} onChange={()=>invalidate()}/>;
 }
 
 function PraxisMitUhr(props:SpielCanvasProps){const uhr=useAblauf(props);return props.variante.art==="praxis"?<PraxisSzene {...props} variante={props.variante} uhr={uhr}/>:null;}
@@ -326,9 +330,12 @@ function Scene(props:SpielCanvasProps) {
   useEffect(()=>()=>texture.dispose(),[texture]);
   useEffect(()=>{const canvas=gl.domElement;const lost=(event:Event)=>{event.preventDefault();onFehler();};const visibility=()=>{if(!document.hidden)invalidate();};canvas.addEventListener("webglcontextlost",lost);document.addEventListener("visibilitychange",visibility);return()=>{canvas.removeEventListener("webglcontextlost",lost);document.removeEventListener("visibilitychange",visibility);document.body.style.cursor="";};},[gl,onFehler,invalidate]);
   const v=props.variante,g=spielGeometrie(v,props.antwort);
+  const rinne = v.art==="praxis" && v.modell==="lf07";
+  const shadowSize = v.art === "praxis" ? 6 : 24;
   return <Gradient.Provider value={texture}>
     <color attach="background" args={["#a9dcf7"]}/><fog attach="fog" args={["#a9dcf7",Math.max(55,g.spannweite*2.5),Math.max(110,g.spannweite*6)]}/>
-    <ambientLight intensity={.42} color="#e9f5ff"/><hemisphereLight args={["#f2faff","#438354",.55]}/><directionalLight position={[-8,16,10]} intensity={1.5} color="#fff9e9" castShadow shadow-mapSize={[1024,1024]} shadow-camera-left={-24} shadow-camera-right={24} shadow-camera-top={22} shadow-camera-bottom={-22} shadow-camera-far={65} shadow-bias={-.0003} shadow-normalBias={.045}/>
+    {rinne && <directionalLight position={[5, 4, 8]} intensity={1.35} color="#f4fbff" />}
+    <ambientLight intensity={.42} color="#e9f5ff"/><hemisphereLight args={["#f2faff","#438354",.55]}/><directionalLight position={[-8,16,10]} intensity={1.5} color="#fff9e9" castShadow shadow-mapSize={[1024,1024]} shadow-camera-left={-shadowSize} shadow-camera-right={shadowSize} shadow-camera-top={shadowSize} shadow-camera-bottom={-shadowSize} shadow-camera-far={65} shadow-bias={-.0003} shadow-normalBias={.045}/>
     {v.art!=="werkbank"&&v.art!=="praxis"&&<World survey={v.art==="winkel"} workshop={v.art==="plan"} crane={v.art==="kran"} length={g.darstellbar?g.laenge:3.5}/>}
     {v.art!=="winkel"&&v.art!=="plan"&&v.art!=="kran"&&v.art!=="werkbank"&&v.art!=="praxis"&&<House/>}
     {v.art==="baustelle"&&<LayoutGame {...props} variante={v}/>}

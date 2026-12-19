@@ -3,13 +3,19 @@ import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Html, RoundedBox } from "@react-three/drei";
 import * as T from "three";
+import { schulplan } from "@/lib/lf07Missionen";
+import { RinnenGriff } from "./RinnenGriff";
 import type { PraxisProps } from "./PraxisSzenen";
 import type { SpielPosition } from "@/lib/lernspieleTypen";
 import {
   montageSchritte,
   montierbar,
+  rinnenSituation,
+  rinnenGeometrie,
+  BOGEN,
+  LAUBSTELLEN,
   rinnenWasserweg,
-  RINNEN_ROHRMASSSTAB,
+
 } from "@/lib/lernspieleRinne";
 const metal = "#73aeb9",
   accent = "#dc9b52";
@@ -180,22 +186,23 @@ function RoofSurface() {
     </>
   );
 }
-function Brackets({ fall }: { fall: number }) {
-  const top = 0.15 + (fall * 3) / 200;
+function Brackets({ slope, stellen = [-2.7, -1.6, -0.5, 0.6, 1.7, 2.8], drehen = false,
+  farbe = "#376e81" }: { slope: number; stellen?: number[]; drehen?: boolean; farbe?: string }) {
+  const top = 0.05 + slope * 3;
   return (
     <>
-      {[-2.7, -1.6, -0.5, 0.6, 1.7, 2.8].map((x) => (
-        <group key={x}>
+      {stellen.map((x) => (
+        <group key={x} scale={[1, drehen ? -1 : 1, 1]}>
           <Pipe
             r={0.033}
-            color="#376e81"
+            color={farbe}
             points={[
               [x, top, -0.8],
-              [x, 0.1 - (x * fall) / 200, -0.39],
-              [x, -0.28 - (x * fall) / 200, -0.23],
-              [x, -0.38 - (x * fall) / 200, 0],
-              [x, -0.28 - (x * fall) / 200, 0.26],
-              [x, 0.04 - (x * fall) / 200, 0.38],
+              [x, 0.1 - x * slope, -0.39],
+              [x, -0.28 - x * slope, -0.23],
+              [x, -0.38 - x * slope, 0],
+              [x, -0.28 - x * slope, 0.26],
+              [x, 0.04 - x * slope, 0.38],
             ]}
           />
           {[top - 0.04, top - 0.1].map((y) => (
@@ -225,15 +232,7 @@ function Outlet() {
           side={T.DoubleSide}
         />
       </mesh>
-      <Pipe
-        color={accent}
-        points={[
-          [0, -0.55, 0],
-          [0, -0.65, 0.16],
-          [0, -0.65, 0.48],
-          [0, -0.78, 0.65],
-        ]}
-      />
+      <Pipe color={accent} points={BOGEN} />
     </>
   );
 }
@@ -241,11 +240,11 @@ function Downpipe({ length }: { length: number }) {
   return (
     <>
       <mesh
-        position={[0, -0.65 - (length * RINNEN_ROHRMASSSTAB) / 2, 0.65]}
+        position={[0, -length / 2, 0]}
         castShadow
       >
         <cylinderGeometry
-          args={[0.12, 0.12, length * RINNEN_ROHRMASSSTAB, 24, 1, true]}
+          args={[0.12, 0.12, length, 24, 1, true]}
         />
         <meshStandardMaterial
           color={metal}
@@ -257,7 +256,7 @@ function Downpipe({ length }: { length: number }) {
       {[0.25, 0.75].map((t) => (
         <group
           key={t}
-          position={[0, -0.65 - length * RINNEN_ROHRMASSSTAB * t, 0.65]}
+          position={[0, -length * t, 0]}
         >
           <mesh rotation={[Math.PI / 2, 0, 0]}>
             <torusGeometry args={[0.13, 0.025, 8, 24]} />
@@ -273,10 +272,12 @@ function Water({
   p,
   points,
   start = 0,
+  menge = 30,
 }: {
   p: PraxisProps;
   points: SpielPosition[];
   start?: number;
+  menge?: number;
 }) {
   const group = useRef<T.Group>(null);
   const curve = useMemo(
@@ -295,23 +296,27 @@ function Water({
     const u = p.reduziert ? Math.floor(time * 8) / 8 : time;
     group.current.visible = p.testSignal > 0 && u > 0 && u < 1;
     group.current.children.forEach((m, i) => {
-      const t = (u * 1.4 + i / 30) % 1;
-      m.position.copy(curve.getPoint(t));
+      // Die erste Welle wandert vom Dach bis zum tatsächlichen Rohrende.
+      const t = u * 2 - i / menge;
+      m.visible = t >= 0 && t <= 1;
+      if (!m.visible) return;
+      m.position.copy(curve.getPointAt(t));
       m.quaternion.setFromUnitVectors(
         new T.Vector3(0, 1, 0),
-        curve.getTangent(t),
+        curve.getTangentAt(t),
       );
     });
   });
   return (
     <group ref={group} visible={false}>
-      {Array.from({ length: 30 }, (_, i) => (
-        <mesh key={i} scale={[0.6, 1.65, 0.6]}>
+      {Array.from({ length: menge }, (_, i) => (
+        <mesh key={i} renderOrder={5} scale={[1.3, 2.4, 1.3]}>
           <sphereGeometry args={[0.038, 8, 6]} />
           <meshStandardMaterial
             color="#0a92dc"
             emissive="#095f9e"
-            emissiveIntensity={0.12}
+            emissiveIntensity={0.8}
+            transparent opacity={0.88} depthTest={false} depthWrite={false}
             roughness={0.24}
           />
         </mesh>
@@ -340,7 +345,7 @@ function NumberLabel({ number }: { number: number }) {
       }}
     >
       <span
-        data-scene-label="number"
+        data-scene-label="material"
         style={{
           padding: "3px 5px",
           fontSize: 12,
@@ -378,7 +383,7 @@ function Part({
     inventoryNumber = [0, 3, 1, 4, 2][number],
     floor: SpielPosition = [
       -2.7 + (inventoryNumber - 1) * 1.8,
-      number === 4 ? 1.7 : number === 3 ? 0.8 : number === 1 ? 0.7 : 0.35,
+      number === 4 ? 1.1 : number === 3 ? 0.8 : number === 1 ? 0.7 : 0.35,
       2.45,
     ];
   const scaleX = number > 2 ? 0.9 : 0.28;
@@ -404,43 +409,72 @@ function Part({
   });
   return (
     <>
-      <group ref={ref} position={floor}>
+      <group ref={ref} position={floor}
+        onClick={e => {
+          if (!animate || order.includes(number) || e.delta > 5) return;
+          e.stopPropagation();
+          p.onAktion({ typ: "wert", feld: "montage", wert: [...order, number].join("") });
+        }}
+      >
         {children}
       </group>
       {animate && !valid && <NumberLabel number={inventoryNumber} />}
     </>
   );
 }
-export function RinnenWerkstatt(p: PraxisProps) {
-  const v = p.variante,
-    n = (key: string, fallback: number) =>
-      Number((p.antwort.werte[key] ?? String(fallback)).replace(",", "."));
-  const montage = v.station === 2 && v.felder.some((f) => f.id === "montage");
-  const order = montage
-      ? montageSchritte(p.antwort.werte.montage ?? "")
-      : [1, 2, 3, 4],
-    valid = montierbar(order);
-  const g = v.station === 0 ? n("gefaelle", 20) : 20,
-    st = v.station === 1 ? n("stutzen", 1.5) : 2.5,
-    len = v.station === 1 ? n("rohr", 3) : 2.35;
-  const h = (x: number) => 2.25 - ((x + 3) * g) / 200,
-    axis = h(st),
-    leaf = v.station === 2 && !montage ? n("laub", 0) : 0;
-  const flow = rinnenWasserweg({
-    gefaelle: g,
-    stutzen: st,
-    rohr: len,
-    laub: leaf,
-    halter: valid.includes(1),
-    rinne: valid.includes(2),
-    auslauf: valid.includes(3),
-    fallrohr: valid.includes(4),
+function Messband({ p, tiefe, band, flaeche }: {
+  p: PraxisProps; tiefe: number; band: number; flaeche: number;
+}) {
+  const plan = schulplan(p.variante)!;
+  const ref = useRef<T.Group>(null);
+  useFrame(() => {
+    if (!ref.current) return;
+    const t = p.testSignal ? Math.min(1, p.uhr.current * 1.7) : 1;
+    ref.current.scale.z = Math.max(0.001, p.reduziert ? Math.round(t * 4) / 4 : t);
   });
-  const marker = v.felder.find((f) => f.id === "stutzen")?.zielVon ?? 2.5;
-  const targetLen = v.felder.find((f) => f.id === "rohr")?.zielVon ?? 2.35;
+  const laenge = 2.18 * tiefe / plan.tiefe;
+  return (
+    <group position={[0, 3.48, -0.54]}>
+      {flaeche > 0 && <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, -1.09 * flaeche / (6 * plan.tiefe)]}>
+        <planeGeometry args={[6, 2.18 * flaeche / (6 * plan.tiefe)]} />
+        <meshStandardMaterial color="#14bbcc" transparent opacity={0.45} side={T.DoubleSide} />
+      </mesh>}
+      {[-3, 3].map(x => <Pipe key={x} points={[[x, -0.89, 0], [x, 0, 0], [x, 0, -2.18]]} r={0.017} color="#e0fbff" />)}
+      {band > 0 && <group position={[-3, band === 1 ? -0.76 : 0.04, 0]}
+        rotation={[band === 1 ? 0.35 : 0, band === 3 ? -Math.PI / 2 : 0, 0]}>
+        <Box at={[0, 0.08, 0]} size={[0.38, 0.28, 0.34]} color="#ea9137" />
+        <group ref={ref}>
+          <mesh position={[0,0,-laenge/2]}>
+            <boxGeometry args={[0.17, 0.028, Math.max(0.01, laenge)]} />
+            <meshStandardMaterial color="#ffd354" />
+          </mesh>
+          {Array.from({ length: Math.floor(tiefe) }, (_, i) =>
+            <Box key={i} at={[0, 0.02, -2.18 * (i+1) / plan.tiefe]} size={[0.12,0.012,0.02]} color="#082930" />)}
+        </group>
+      </group>}
+    </group>
+  );
+}
+
+export function RinnenWerkstatt(p: PraxisProps) {
+  const v = p.variante;
+  const plan = schulplan(v);
+  const messen = plan && v.station === 0;
+  const setzen = plan && v.station === 2;
+  const einlegen = plan && v.station === 4;
+  const montage = v.felder.some(f => f.id === "montage");
+  const order = montage ? montageSchritte(p.antwort.werte.montage ?? "") : [1, 2, 3, 4];
+  const situation = rinnenSituation(v, p.antwort);
+  const { stutzen: st, laub: leaf } = situation;
+  const { rand, wasser: h, rohrStart, laenge, neigung, marke, ende, drehung } = rinnenGeometrie(situation);
+  const flow = rinnenWasserweg(situation);
   return (
     <group>
-      <Box at={[0, -0.25, 0]} size={[9, 0.45, 7]} color="#769a81" />
+      <Box at={[0, -0.25, 0]} size={[9, 0.45, 7]} color="#356079" />
+      <Box at={[0, -0.07, 0]} size={[8.85, 0.14, 6.85]} color="#c2d5da" />
+      {Array.from({ length: 13 }, (_, i) =>
+        <Box key={i} at={[i * 0.5 - 3, 0.005, 1.35]} size={[0.022, 0.01, i % 2 ? 0.12 : 0.24]} color="#406373" />
+      )}
       <Box at={[0, 1.05, -1.3]} size={[6.3, 2.1, 1.2]} color="#eee2c6" />
       <Box
         at={[0, 2.75, -1.55]}
@@ -449,33 +483,49 @@ export function RinnenWerkstatt(p: PraxisProps) {
         rotation={[0.35, 0, 0]}
       />
       <RoofSurface />
+      {Array.from({length: 7}, (_, i) => <Box key={i}
+        at={[i - 3, 2.18, -1.54]} size={[0.16, 0.26, 2.05]}
+        color="#ab704c" rotation={[0.35, 0, 0]} />)}
       <Box at={[0, 2.5, -0.68]} size={[6.5, 0.3, 0.15]} color="#ad7545" />
+      {messen && <Messband p={p} tiefe={situation.tiefe!} band={situation.band!} flaeche={situation.flaeche!} />}
+      {!messen && <>
       <Part
         p={p}
         animate={montage}
         number={1}
         order={order}
-        target={[0, 2.55 - (g * 3) / 200, 0]}
+        target={[0, rand(0), 0]}
       >
-        <Brackets fall={g} />
+        {setzen ? <>
+          <Brackets slope={neigung} stellen={[-2.7,-1.6,-0.5,0.6,1.7,2.8].filter(x => x !== plan.halter)} />
+          <Box at={[plan.halter, 0.09, -0.6]} size={[0.15,0.18,0.03]} color="#ffcc47" />
+          {situation.material === 3 && <Brackets slope={neigung} stellen={[situation.halterachse!]} drehen={situation.lage === 1} farbe="#f19739" />}
+          {situation.material === 2 && <group position={[situation.halterachse!,0,0]}><Outlet /></group>}
+          {situation.material === 1 && <mesh position={[situation.halterachse!,0,0]}><torusGeometry args={[0.16,0.04,10,32]} /><meshStandardMaterial color={accent} /></mesh>}
+        </> : <Brackets slope={neigung} />}
       </Part>
+      {!setzen && <>
       <Part
         p={p}
         animate={montage}
         number={2}
         order={order}
-        target={[0, 2.55 - (g * 3) / 200, 0]}
+        target={[0, rand(0), 0]}
       >
-        <group rotation={[0, 0, -Math.atan(g / 200)]}>
-          <Gutter hole={st} />
+        <group rotation={[0, 0, -Math.atan(neigung)]} scale={[Math.hypot(1, neigung), 1, 1]}>
+          <group rotation={[(situation.winkel ?? 0) * Math.PI / 180, 0, 0]}
+            position={[0, einlegen && !situation.sitz ? 0.72 : 0, 0]}>
+            <Gutter hole={situation.oeffnung ?? st} />
+          </group>
         </group>
       </Part>
+      {!einlegen && <>
       <Part
         p={p}
         animate={montage}
         number={3}
         order={order}
-        target={[st, axis + 0.3, 0]}
+        target={[st, rand(st), 0]}
       >
         <Outlet />
       </Part>
@@ -484,18 +534,17 @@ export function RinnenWerkstatt(p: PraxisProps) {
         animate={montage}
         number={4}
         order={order}
-        target={[st, axis + 0.3, 0]}
+        target={rohrStart}
       >
-        <Downpipe length={len} />
+        <group rotation={[0,0,drehung]}>
+          <Downpipe length={laenge} />
+        </group>
       </Part>
-      {v.station === 1 && (
-        <group
-          position={[
-            marker,
-            h(marker) + 0.3 - 0.65 - targetLen * RINNEN_ROHRMASSSTAB,
-            0.65,
-          ]}
-        >
+      </>}
+      </>}
+      </>}
+      {((!plan && v.station === 1) || (plan && v.station >= 6)) && (
+        <group position={marke}>
           <mesh rotation={[Math.PI / 2, 0, 0]}>
             <torusGeometry args={[0.22, 0.025, 8, 32]} />
             <meshStandardMaterial
@@ -508,7 +557,7 @@ export function RinnenWerkstatt(p: PraxisProps) {
       )}
       {!montage &&
         leaf > 0 &&
-        [-2.3, -0.8, 0.7, 2.2].map(
+        LAUBSTELLEN.map(
           (x, i) =>
             (leaf & (1 << i)) !== 0 && (
               <Box
@@ -519,7 +568,13 @@ export function RinnenWerkstatt(p: PraxisProps) {
               />
             ),
         )}
-      <Water p={p} points={flow.punkte} start={montage ? 0.78 : 0} />
+      <RinnenGriff p={p} feld="gefaelle" achse={[0,-1,0]} ort={[2.8, rand(2.8), 0.42]} wert={situation.gefaelle} />
+      <RinnenGriff p={p} feld="stutzen" achse={[1,-neigung,0]} ort={[st, rand(st), 0.38]} wert={st} />
+      <RinnenGriff p={p} feld="rohr" achse={[Math.sin(drehung),-Math.cos(drehung),0]} ort={ende} wert={situation.rohr} />
+      {setzen && situation.material === 3 && <RinnenGriff p={p} feld="halterachse" achse={[1,-neigung,0]}
+        ort={[situation.halterachse!, rand(situation.halterachse!), 0]} wert={situation.halterachse!} />}
+      {!messen && !setzen && <Water p={p} points={flow.punkte} start={montage ? 0.78 : 0}
+        menge={plan && v.station === 1 ? Math.max(6, Math.round(situation.zufluss! * 11)) : 30} />}
     </group>
   );
 }

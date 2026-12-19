@@ -17,8 +17,8 @@ export const spielStandKey = (id: string): string => `lernspiel-stand-${id}-v1`;
 export const spielArchivKey = (s: LernspielStand): string => `${spielStandKey(s.definition.id)}-archiv-${s.id}-r${s.revision}`;
 
 /** The definition is copied once; later content changes cannot change this attempt. */
-export function neuerLernspielStand(definition: LernspielDefinition, variante: 0 | 1 = 0, now = Date.now()): LernspielStand {
-  if (!validSpielDefinition(definition) || ![0, 1].includes(variante) || !zeit(now)) throw new Error("Das Lernspiel oder sein Startzeitpunkt ist ungültig.");
+export function neuerLernspielStand(definition: LernspielDefinition, variante: 0 | 1 | 2 = 0, now = Date.now()): LernspielStand {
+  if (!validSpielDefinition(definition) || !ganz(variante, definition.auftraege[0].varianten.length - 1) || !zeit(now)) throw new Error("Das Lernspiel oder sein Startzeitpunkt ist ungültig.");
   return {
     version: 1, id: `lernspiel-${globalThis.crypto.randomUUID()}`, revision: 0, erstelltAm: now, aktualisiertAm: now,
     definition: clone(definition), variante, auftragIndex: 0,
@@ -43,7 +43,7 @@ export function parseLernspielStand(raw: string | null): LernspielStand | null {
     const wert: unknown = JSON.parse(raw);
     if (!objekt(wert) || Object.keys(wert).some(k => !STAND_FELDER.includes(k)) || wert.version !== 1 || !sichererKey(wert.id) || !ganz(wert.revision, Number.MAX_SAFE_INTEGER) ||
       !zeit(wert.erstelltAm) || !zeit(wert.aktualisiertAm) || wert.aktualisiertAm < wert.erstelltAm || !validSpielDefinition(wert.definition) ||
-      ![0, 1].includes(Number(wert.variante)) || typeof wert.variante !== "number" || !ganz(wert.auftragIndex, wert.definition.auftraege.length - 1) ||
+      !ganz(wert.variante, wert.definition.auftraege[0].varianten.length - 1) || typeof wert.variante !== "number" || !ganz(wert.auftragIndex, wert.definition.auftraege.length - 1) ||
       !objekt(wert.antworten) || !objekt(wert.abgaben) || !objekt(wert.hilfen) || typeof wert.nachErklaerung !== "boolean" ||
       !(wert.abgeschlossenAm === null || zeit(wert.abgeschlossenAm) && wert.abgeschlossenAm >= wert.erstelltAm && wert.abgeschlossenAm <= wert.aktualisiertAm)) return null;
     const s = wert as unknown as LernspielStand, auftraege = s.definition.auftraege;
@@ -146,7 +146,7 @@ export function naechsterSpielAuftrag(s: LernspielStand, now = Date.now()): Lern
   const neu = bearbeiten(s, now), auftrag = s.definition.auftraege[s.auftragIndex];
   if (!gleich(s.abgaben[auftrag.id]?.at(-1)?.antwort, s.antworten[auftrag.id])) throw new Error("Prüfe zuerst deine aktuelle Antwort.");
   if (s.auftragIndex < s.definition.auftraege.length - 1) { neu.auftragIndex++; return neu; }
-  if (s.definition.auftraege.some(a => !gleich(s.abgaben[a.id]?.at(-1)?.antwort, s.antworten[a.id]))) throw new Error("Prüfe zuerst alle drei Spielaufträge.");
+  if (s.definition.auftraege.some(a => !gleich(s.abgaben[a.id]?.at(-1)?.antwort, s.antworten[a.id]))) throw new Error(s.definition.auftraege.length === 3 ? "Prüfe zuerst alle drei Spielaufträge." : "Prüfe zuerst alle acht Missionen.");
   if (s.abgeschlossenAm !== null) return clone(s);
   neu.abgeschlossenAm = neu.aktualisiertAm; return neu;
 }
@@ -162,8 +162,10 @@ export async function wiederholeLernspiel(s: LernspielStand, definition = s.defi
   if (archiv === null) appStorage.setItem(archivKey, vorher);
   await flushStorage();
   if (appStorage.getItem(key) !== vorher) throw new Error("Ein neuerer Lernspielstand bleibt geöffnet. Bitte den Bereich neu öffnen.");
-  const neu = neuerLernspielStand(definition, s.variante === 0 ? 1 : 0, Math.max(Date.now(), s.aktualisiertAm));
-  neu.nachErklaerung = true;
+  const neu = neuerLernspielStand(definition, s.variante === 0 ? 1 : s.variante === 1 && definition.auftraege[0].varianten.length === 3 ? 2 : 0, Math.max(Date.now(), s.aktualisiertAm));
+  // Ein neuer Bauplan ist eine eigene Transferaufgabe. Die vorherige
+  // Erklärung gehört zum archivierten Plan und wird dort ausgewertet.
+  neu.nachErklaerung = definition.id !== "lf07-regen";
   try {
     speichereLernspielStand(neu);
     await flushStorage();

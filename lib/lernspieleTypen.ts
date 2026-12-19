@@ -47,11 +47,11 @@ export interface PraxisFeld {
   steuerung:"regler"|"maske"|"schalter"|"hub"|"auswahl"|"folge"; spalten:number; optionen?:string[];
 }
 export interface PraxisVariante extends SpielVarianteBasis {
-  art:"praxis"; modell:PraxisModell; station:0|1|2; dauer:number;
+  art:"praxis"; modell:PraxisModell; station:0|1|2|3|4|5|6|7; dauer:number;
   verstehen?:string; felder:PraxisFeld[]; schritte:{titel:string;erklaerung:string}[];
 }
 export type SpielVariante = BaustellenVariante | SicherheitsVariante | PlanVariante | WinkelVariante | KranVariante | WerkbankVariante | PraxisVariante;
-export interface SpielAuftrag { id: string; titel: string; lernziel: string; varianten: [SpielVariante, SpielVariante] }
+export interface SpielAuftrag { id: string; titel: string; lernziel: string; varianten: SpielVariante[] }
 export interface LernspielDefinition {
   id: string; version: number; lfId: string; art: SpielArt; titel: string; kurz: string;
   lernziel: string; minuten: number; einheitIds: string[]; auftraege: SpielAuftrag[];
@@ -70,7 +70,7 @@ export interface SpielAbgabe {
 }
 export interface LernspielStand {
   version: 1; id: string; revision: number; erstelltAm: number; aktualisiertAm: number;
-  definition: LernspielDefinition; variante: 0 | 1; auftragIndex: number;
+  definition: LernspielDefinition; variante: 0 | 1 | 2; auftragIndex: number;
   antworten: Record<string, SpielAntwort>; abgaben: Record<string, SpielAbgabe[]>;
   hilfen: Record<string, string[]>; abgeschlossenAm: number | null;
   nachErklaerung: boolean;
