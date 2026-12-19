@@ -48,3 +48,5 @@
 .catchUp { margin: .75rem 1rem; }
 .editionChoice button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 .editionChoice button:disabled { opacity: .55; cursor: default; }
+.uebung { padding:.65rem clamp(.35rem,1.2vw,1rem); min-width:0; }
+.uebung > button { border-color:var(--accent); font-weight:650; background:var(--accent-soft); }

@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { flushStorage } from "@/lib/lernSpeicher";
 import { praxisVideoClipPaket, praxisVideoDachPaket, praxisVideoMedien } from "@/lib/praxisVideoMedien";
@@ -14,6 +15,10 @@ import styles from "./PraxisVideoPlayer.module.css";
 const zeit = (sekunden: number) => `${Math.floor(sekunden / 60)}:${String(Math.floor(sekunden % 60)).padStart(2, "0")}`;
 const fehlermeldung = (error: unknown) => error instanceof Error ? error.message : "Deine Videoeinstellungen konnten nicht gespeichert werden.";
 type Einstellungen = { sprecher: boolean; untertitel: boolean };
+
+const FilmWerkstatt = dynamic(() => import("./FilmWerkstatt"), {
+  ssr: false, loading: () => <p role="status">Übung wird vorbereitet …</p>,
+});
 
 export type PraxisVideoPlayerProps = {
   video: PraxisVideo;
@@ -99,6 +104,7 @@ function PraxisVideoAufGeraet({ video, onPlay, disabled = false, studio = false,
   }, [aktiverPunkt?.id, onLernpunktAktiv]);
   const [einstellungen, setEinstellungen] = useState<Einstellungen>(anfang.einstellungen);
   const [fehler, setFehler] = useState(anfang.fehler || lernStart.fehler), [medienFehler, setMedienFehler] = useState(false);
+  const [modell, setModell] = useState(false);
   const [rate, setRate] = useState(1), [position, setPosition] = useState(anfang.position);
   const aktuell = useRef(einstellungen), element = useRef<HTMLVideoElement>(null), lebt = useRef(true);
   const wiederhergestellt = useRef(false), letztePosition = useRef(anfang.position), letzteSicherung = useRef(0);
@@ -232,7 +238,7 @@ function PraxisVideoAufGeraet({ video, onPlay, disabled = false, studio = false,
   return <section className={`${styles.player} ${studio ? styles.studio : ""}`} aria-label={`Lernvideo: ${video.titel}`}>
     <div className={styles.heading}><span>{video.typ === "handgriff" ? "3D-HANDGRIFF" : "3D-LERNVIDEO"}</span><strong>{video.titel}</strong><small>{zeit(video.dauer)} Minuten</small></div>
     {medien.video ? <video ref={element} className={styles.film} controls playsInline preload="none" poster={medien.poster?.url} aria-label={video.titel}
-      onPlay={event => { if (disabled || document.hidden || lernAktuell.current?.aktivLernpunktId && lernAktuell.current.modus === "mitmachen") { pausieren(event.currentTarget); return; } letzteZeit.current = event.currentTarget.currentTime; onPlay?.(video); }}
+      onPlay={event => { if (disabled || document.hidden || lernAktuell.current?.aktivLernpunktId && lernAktuell.current.modus === "mitmachen") { pausieren(event.currentTarget); return; } setModell(false); letzteZeit.current = event.currentTarget.currentTime; onPlay?.(video); }}
       onPause={event => sicherePosition(event.currentTarget)} onEnded={event => sicherePosition(event.currentTarget)}
       onSeeking={() => { sucht.current = true; }}
       onSeeked={event => { sucht.current = false; letzteZeit.current = event.currentTarget.currentTime; setPosition(event.currentTarget.currentTime); sicherePosition(event.currentTarget); }}
@@ -245,6 +251,16 @@ function PraxisVideoAufGeraet({ video, onPlay, disabled = false, studio = false,
       {medien.untertitel && <track kind="captions" label="Deutsch" srcLang="de" src={medien.untertitel.url} default={anfang.einstellungen.untertitel} onLoad={() => anwenden(aktuell.current)} />}
       Dein Browser kann diesen Film nicht abspielen. Die Kapitel und der vollständige Text stehen darunter.
     </video> : <p className={styles.unavailable}>Der Film ist auf diesem Gerät noch nicht verfügbar. Du kannst die Arbeitsschritte unten als Text lesen.</p>}
+    {!aeltereWiedergabe && !aktiverPunkt && <div className={styles.uebung}>
+      <button type="button" disabled={disabled} aria-expanded={modell} onClick={() => {
+        if (!modell) {
+          if (element.current && !element.current.paused) pausieren(element.current);
+          onPlay?.(video);
+        }
+        setModell(!modell);
+      }}>{modell ? "Übung schließen" : video.typ === "dachdetail" ? "Am 3D-Modell üben" : "Handgriff selbst üben"}</button>
+      {modell && !disabled && <FilmWerkstatt video={video}/>}
+    </div>}
     {kannMitmachen && lernStand && <fieldset className={styles.learningModes} disabled={disabled}><legend>Wie möchtest du das Lernvideo nutzen?</legend><button type="button" aria-pressed={lernStand.modus === "anschauen"} onClick={() => modusWaehlen("anschauen")}>Anschauen</button><button type="button" aria-pressed={lernStand.modus === "mitmachen"} onClick={() => modusWaehlen("mitmachen")}>Mitmachen</button><p>Im Mitmachmodus hält der Film an einer Aufgabe an. Deine Antworten gehören zu diesem Werkstattversuch.</p></fieldset>}
     {kannMitmachen && lernStand?.modus === "mitmachen" && !aktiverPunkt && video.lernpunkte?.filter(p => lernStand.lernpunkte[p.id] !== "bearbeitet" && position >= (video.kapitel.find(k => k.id === p.kapitelId)?.start ?? Infinity)).map(p => <button className={styles.catchUp} type="button" key={p.id} disabled={disabled} onClick={() => punktOeffnen(p, false)}>Aufgabe nachholen</button>)}
     {aktiverPunkt && <section className={styles.checkpoint} aria-label="Mitmachaufgabe im Lernvideo"><h3 tabIndex={-1} ref={lernTitel}>Jetzt selbst ausprobieren</h3>{renderLernpunkt?.(aktiverPunkt)}<div className={styles.checkpointActions}><button type="button" disabled={disabled || !istLernpunktBearbeitet?.(aktiverPunkt)} onClick={() => punktSchliessen(false)}>Film fortsetzen</button><button type="button" disabled={disabled} onClick={() => punktSchliessen(true)}>Später üben</button></div></section>}
