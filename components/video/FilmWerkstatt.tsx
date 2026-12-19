@@ -10,7 +10,7 @@ import css from "./FilmWerkstatt.module.css";
 const schichten = [...DACH_SCHICHTEN];
 type Auftrag = NonNullable<ReturnType<typeof filmAuftrag>>;
 
-function Ansicht({ auftrag, index, fehler }: { auftrag: Auftrag; index: number; fehler: boolean }) {
+function Ansicht({ auftrag, index, fehler, vorschau }: { auftrag: Auftrag; index: number; fehler: boolean; vorschau: boolean }) {
   const [ruhig, setRuhig] = useState(true);
   useEffect(() => {
     const media = window.matchMedia?.("(prefers-reduced-motion: reduce)");
@@ -27,7 +27,7 @@ function Ansicht({ auftrag, index, fehler }: { auftrag: Auftrag; index: number; 
   }
   return <DachBetrachter form={auftrag.form} deckung={auftrag.deckung}
     detailId={auftrag.detail.id} ansicht={auftrag.schritte[index].ansicht}
-    phase={fehler ? "kontrolle" : "montage"} schritt={index} schichten={schichten}
+    phase={fehler ? "kontrolle" : vorschau ? "erkennen" : "montage"} schritt={index} schichten={schichten}
     kamera="nah" wasser={0} reduzierteBewegung={ruhig} fehler={fehler} onDetail={() => {}} />;
 }
 
@@ -69,7 +69,7 @@ function Runde({ auftrag, filmId }: { auftrag: Auftrag; filmId: string }) {
     </div>
     <progress className={css.fortschritt} aria-label="Arbeitsschritte im Film" max={schritte.length} value={stand}/>
     <div className={css.modell}>
-      <Ansicht key={runde} auftrag={auftrag} index={index} fehler={fehlerbild}/>
+      <Ansicht key={runde} auftrag={auftrag} index={index} fehler={fehlerbild} vorschau={stand === 0}/>
     </div>
     <div className={css.innen}>
       {!fertig && <div className={css.aktionen} role="group" aria-label="Unterstützung">
@@ -80,7 +80,7 @@ function Runde({ auftrag, filmId }: { auftrag: Auftrag; filmId: string }) {
         {stand > 0 && !fehlerbild && <p><strong>{jetzt.titel}</strong> · {jetzt.kontrolle}</p>}
         {gewaehlt !== null && <p className={css.korrektur}>„{schritte[gewaehlt].titel}“ kommt im gezeigten Ablauf später. {schritte[stand].warum}</p>}
         {!fertig && begleitet && <p><strong>Hinweis</strong> · {schritte[stand].handlung}</p>}
-        {fertig && <p>Reihenfolge vollständig · {hilfe ? "mit Begleitung" : "ohne Begleitung"} · {versuche} Korrekturen</p>}
+        {fertig && <p>Reihenfolge vollständig · {hilfe ? "mit Begleitung" : "ohne Begleitung"} · {versuche} {versuche === 1 ? "Korrektur" : "Korrekturen"}</p>}
       </div>
       {!fertig ? <>
         <h3>{stand ? "Was kommt als Nächstes?" : "Womit beginnst du im gezeigten Ablauf?"}</h3>

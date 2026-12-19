@@ -44,3 +44,5 @@
 @media(max-width: 540px) { .viewport { height: 380px; }.header { gap: 8px; padding: 16px 14px; }.header strong { font-size: .75rem; max-width: 31ch; }.eyebrow { font-size: .5rem; }.badge { display: none; }.toolbar { bottom: 13px; width: min(304px, calc(100% - 20px)); max-width: calc(100% - 20px); gap: 0; padding: 4px; }.iconButton { flex: 1 1 0; min-width: 0; width: auto; height: 44px; padding: 8px 6px; }.separator { margin-inline: 1px; }.status { inset: auto 10px 80px; font-size: .68rem; }.viewModes { gap: 6px; }.button { padding-inline: 9px; }.enlarge { font-size: .66rem; }.dialog { width: calc(100% - 16px); max-width: calc(100% - 16px); } }
 @media(prefers-reduced-motion:reduce) { .figure * { animation: none!important; transition: none!important; } }
 @media print { .viewport { height: auto; }.canvasLayer,.toolbar,.status,.help,.viewModes { display: none; }.header { position: static; }.caption { padding: 8px; } }
+/* The drawing buffer already accounts for the text zoom measured by React Three Fiber. */
+.canvasLayer canvas { width:100% !important; height:100% !important; }

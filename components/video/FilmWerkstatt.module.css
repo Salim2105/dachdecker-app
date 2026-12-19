@@ -21,3 +21,4 @@
 .innen .korrektur { border-left:4px solid #d47925; padding:.5rem .75rem; }
 .innen small { color:var(--text-muted); line-height:1.5; }
 .fehler summary { cursor:pointer; padding:.65rem 0; font-weight:600; }
+.modell [data-dach-betrachter] [role=region] { height:clamp(310px,38vh,450px); }

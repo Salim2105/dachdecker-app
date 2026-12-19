@@ -1,11 +1,10 @@
 import Link from "next/link";
 import { getLernfeld, getAufgaben, getLernfelder } from "@/lib/content";
 import { LernwerkstattKurs } from "@/components/LernwerkstattKurs";
-import { LernLink } from "@/components/LernLink";
 import { LernvideoKurs } from "@/components/video/LernvideoKurs";
 import { getCurriculum } from "@/lib/curriculum";
 import { spielpfadZiel } from "@/lib/spielpfad";
-import { lernspieleFuer } from "@/lib/lernspieleInhalte";
+import { KursWerkstatt } from "@/components/lernspiele/KursWerkstatt";
 
 export default async function LernfeldDetailPage({
   params,
@@ -64,11 +63,7 @@ export default async function LernfeldDetailPage({
         ))}
       </div>
 
-      {lernspieleFuer(lf).length > 0 && <LernLink
-        href={"/lernen/" + lf + "/spiele"}
-        className="mt-5 inline-flex min-h-12 items-center gap-3 rounded-xl border px-5 py-3 font-semibold"
-        style={{ borderColor: "var(--border)", background: "var(--surface)" }}
-      ><span aria-hidden="true">◇</span> Lernspiele <span aria-hidden="true">→</span></LernLink>}
+      <KursWerkstatt lf={lf} />
 
       <LernvideoKurs lernfeldId={lf} einheiten={videoLerninhalte} />
 
