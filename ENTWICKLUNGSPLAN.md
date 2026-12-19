@@ -1,0 +1,28 @@
+# Entwicklungsplan
+
+## Leitentscheidung
+
+Verbesserungen gelten ab dem ersten Schritt für alle fachlich passenden Bereiche. LF7 ist ein ausführliches Beispiel. Vor jeder Änderung die betroffenen Lerneinheiten, Filmtypen, Zeichnungen, Rechner und Prüfungsaufgaben betrachten. [Die Übersicht je Lernfeld](docs/lernfelder-ausbau.md) enthält konkrete Werkstücke, Handlungen, Fehler und Filmwünsche. Eine Verbindung braucht eine sachliche Begründung. Wo kein entsprechender Film existiert, die Lücke benennen.
+
+## Ausbaustufen
+
+| Stand | Geplanter Nutzen und überprüfbares Ergebnis |
+|---|---|
+| 0.24 | Werkstatt mit freien Blickwinkeln, Montage und eigener Fehlerdiagnose. Konkrete Übungen aus Kurs und Film erreichen. Acht LF7-Missionen mit drei Bauplänen. Regen folgt dem tatsächlichen Aufbau. |
+| 0.25 | Pro Kapitel handwerkliche Mechaniken nach Lernziel. Für jedes Lernfeld eigene Modelle und Transferaufgaben, keine starre Obergrenze. |
+| 0.26 | Lokaler Lernassistent mit nachvollziehbarer Wiederholung nach konkreten Fehlern, Hilfe und früherem Erfolg. Keine dauerhaften Leistungslabels. |
+| 0.27 | Gesellenprüfung in Dachdeckungstechnik. Regelstand, Zeiten, Gewichtung, Hilfsmittel und Bestehen anhand aktueller Verordnung und HWK Dortmund belegen. Probelauf, Mathe, Zeichnen, WiSo, Praxisfall und Fachgespräch als Training kennzeichnen. |
+| 0.28 | Handgriffe von Aufmaß bis Kontrolle für Schiefer, Metall, Abdichtung, Fassade, Dämmung und Entwässerung. Bestehende Ziegelpfade erhalten. Aufnahmen erst nach Einwilligung und Rechteprüfung. |
+| 0.29 | Ruhiger blauer Gestaltungsrahmen, klare Hierarchie, eine sichtbare nächste Handlung, Suche und Begriffe. Auch bei Dunkelmodus, kleinen Displays und größerer Schrift. |
+| 0.30 | Aufgaben, Maße, Quellen, Zeichnungen und alle acht Rechner unabhängig prüfen. Sicherheitsfragen priorisieren. Sachkundige Personen müssen freigeben. |
+| 0.31 | Offlinebetrieb, Speichergrenzen, Leistung, Wiederanlauf, Konflikte und Wiederherstellung einschließlich unterbrochener Videos und alter Lernstände. |
+| 0.32 | Geschlossene Erprobung am Mac mit Einwilligung, tatsächlichen Rückmeldungen und praktischen Transferaufgaben. |
+| 1.0 | Nach Erprobung und Rechteklärung pädagogisches Konzept, Demo, Datenschutz und Gespräche mit Schule und Verlag vorbereiten. Kein Versand ohne Freigabe. |
+
+## Didaktik und Prüfung
+
+Am Übungsmodell zuerst den Auftrag und die Ausgangsdaten zeigen. Messen, entscheiden oder montieren lassen, dann Auswirkungen zeigen. Fehler lokalisieren, einen neuen Versuch, Transfer und spätere Wiederholung ermöglichen. Hilfen, eigene Leistung und Selbsturteil getrennt halten. Modi sollen ohne Eingabeverlust wechseln. Für Erfolg zählt die Handlung. Wettbewerbe und Zeitdruck bleiben freiwillig.
+
+Für Kamera und Werkzeuge sind [Alternativen zum Ziehen](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html), die [Game Accessibility Guidelines](https://gameaccessibilityguidelines.com/basic/) und die [nach Fertigkeiten geordneten Laborsimulationen](https://www.labster.com/simulations) nützliche Orientierung. Keine fremden Spiele oder Assets übernehmen. Materialien, Nahaufnahmen, Licht und ruhige Bewegung müssen den Arbeitsvorgang erklären. Keine ausgedachten Herstellerwerte.
+
+Vor größeren Freigaben Regressionstests, Typen, Lint, Build und statischen Export prüfen. Sichtprüfung bei 390, 760 und 1280 Pixeln, hell und dunkel, 130 Prozent Schrift, mit Tastatur und Touch. Wiederholungen, Fehler, fehlende Medien, Abbruch, Offlinebetrieb und Sicherungsimport einbeziehen. Für den Mac, die Schule und den Betrieb nur echte Beobachtungen dokumentieren.

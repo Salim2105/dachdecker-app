@@ -1,0 +1,82 @@
+# Medienbestand der Dachdecker Academy
+
+Stand der Inventur ist der wiederhergestellte Quellstand 0.23.0. Das [maschinenlesbare Register](docs/medienregister.json) beschreibt 3.399 Mediendateien mit 500.744.107 Bytes. Alle SHA-256-Werte stimmen mit der Erstaufnahme überein. Für Dachmodelle und Praxisfilme hat die Prüfung außerdem die vorhandenen Projektkataloge abgeglichen. Die privaten Videoarchive werden getrennt geführt.
+
+## Was zur App gehört
+
+| Bestand | Dateien | Inhalt |
+|---|---:|---|
+| public/praxisvideos | 345 | 115 MP4 mit je einem WebVTT-Untertitel und einem WebP-Vorschaubild |
+| public/dach-medien | 1.061 | Zwei Modellgenerationen mit insgesamt 218 GLB, 842 Renderbildern und einem HDR-Umgebungslicht |
+| public/dach-vorschau | 842 | Kleine Offline-Vorschauen für die Dachansichten |
+| public/buch | 1.069 | Buchausschnitte. Nutzungsrechte vor Weitergabe prüfen |
+| public/lernspiele | 57 | Spielgrafiken und Titelbilder |
+| Weitere Orte | 25 | Schriften, Symbole, Dokumentationsbilder und ein LF2-Demofilm |
+
+Die 116 MP4 im Projekt setzen sich aus 112 aktiven Filmen, drei älteren Fassungen für gespeicherte Versuche und einem Demofilm in docs/images zusammen. Von den aktiven Filmen behandeln 104 einzelne Dachdetails und acht Handgriffe der beiden Werkstattpfade Falzziegel und Biberschwanz. Je Modellgeneration gibt es 104 Detailmodelle zu 34 Themen und fünf Übersichten.
+
+Die Einträge unter `dateien` verwenden den relativen Pfad mit Dateiname als Schlüssel. Sie enthalten Dateigröße in Bytes, SHA-256 und bei versionierten Medien die Medienversion. `film` verbindet Bild, Untertitel und Video über den MP4-Pfad mit `praxisvideos`. Dort stehen ID, Fassung, Titel, Status, Kapitelschlüssel, Lernfelder, Dachdetail oder Handgriff sowie, soweit vorhanden, die zugehörigen Aufgaben. Die Kapitel bezeichnen Abschnitte im Film. Unterrichtskapitel müssen im jeweiligen externen Paket separat geprüft werden.
+
+## Verteilung über die Lernfelder
+
+Die Zuordnungen stammen aus den Fachbezügen der Dachdetails in lib/dach3dInhalte.ts und der beiden Werkstattpfade in lib/werkstattInhalte.ts. Ein Thema kann mehrere Lernfelder berühren. Die Zahlen sagen daher weder aus, wie viele unterschiedliche Lektionen abgedeckt sind, noch ob der jeweilige Film bereits direkt in jeder passenden Lektion erreichbar ist.
+
+| Bereich | Aktive Filmbezüge | Bereich | Aktive Filmbezüge |
+|---|---:|---|---:|
+| LF1 | 5 | LF10 | 35 |
+| LF2 | 23 | LF11 | 0 |
+| LF3 | 0 | LF12 | 0 |
+| LF4 | 0 | LF13a | 38 |
+| LF5 | 5 | LF13b | 0 |
+| LF6 | 0 | LF14 | 13 |
+| LF7 | 20 | LF15 | 16 |
+| LF8 | 63 | LF16 | 29 |
+| LF9 | 0 | LF17 | 5 |
+
+Anhang 2 erhält zehn Bezüge. Anhänge 1 und 3 sowie WiSo haben hier keinen eigenen Bezug. Insbesondere bei den Bereichen mit null Bezügen lohnt sich vor einer Neuproduktion der Abgleich mit den externen Videos. Eine Null beschreibt nur diesen Praxisfilm-Katalog.
+
+## Externe Archive
+
+| Archiv | Erwartete Filme | Bei der Inventur |
+|---|---:|---|
+| Dachdecker-LF1-4-Blau.zip | 34 | Original fehlt |
+| Academy-A.zip | 22 | Original fehlt |
+| Academy-B.zip | 22 | Original fehlt |
+| Academy478.zip | 478 | Original fehlt |
+| Academy308.zip | 308 | Original fehlt |
+| Spiele23.zip | 0 | Quellpaket mit 225.192 Bytes und bestätigtem SHA-256 |
+
+Die fünf fehlenden Originalarchive enthalten laut Übergabe insgesamt 864 Filme. Ihre Referenzwerte stehen unter `externeArchive`. Dateigrößen, Einzelprüfsummen und die vollständige Kapitelzuordnung der externen Filme erfordern die Originale. Die aktuelle Inventur kann keine externe Sicherung der Videodateien bestätigen.
+
+- [478 Vertiefungsfilme](docs/vertiefungsfilme.md) umfassen laut Produktionsdokumentation 402 Einheiten in den Lernfeldern, Anhängen und WiSo sowie 76 Filme zu Mathematik, Deutsch, Englisch, Zeichnen und Prüfung.
+- [308 Filme in Paaren](docs/filmpaare-0.22.md) behandeln laut Produktionsdokumentation 154 Aufgaben oder Arbeitsschritte aus Bildtraining, Zeichnen, Werkstatt, Projekten, Dacherkundung, Praxisfällen und Rechner. Die Medien liegen laut Übergabe unter `Academy308/medien/`. Die Zuordnung steht in `paket.json`.
+- Für die übrigen Serien nennt die Übergabe `lernvideo-kapitel.json` oder `paket.json`. Ohne Originalarchiv bleibt die genaue Zuordnung offen.
+
+## Prüfung und Wiederherstellung
+
+Im Projektordner mit Python 3.10 oder neuer ausführen. Die Prüfung verwendet nur die Standardbibliothek und braucht keine Internetverbindung.
+
+```sh
+python3 scripts/medieninventar.py
+```
+
+Dieser Lauf vergleicht die Projektdateien mit dem Register. Fehlende, neue und veränderte Medien führen zu einem Fehler. Ohne vorgelegte Archive meldet das Werkzeug die externen Dateien als offen. Beim Abgleich auf dem Mac mit allen sechs ZIPs direkt im Downloads-Ordner gilt folgende strengere Prüfung.
+
+```sh
+python3 scripts/medieninventar.py --archive "$HOME/Downloads" --vollstaendig
+```
+
+Bei mehreren Speicherorten jeweils `--archive "Ordner"` ergänzen. Das Werkzeug sucht direkt in den angegebenen Ordnern. Falsche SHA-256-Werte führen immer zum Fehler. Mit `--vollstaendig` gilt das auch für fehlende Archive. Alle ZIPs werden als Dateien gelesen. Der Test entpackt sie nicht und prüft keine Wiedergabe. Die Medienprüfung ersetzt weder eine Rechteklärung noch einen Wiedergabetest.
+
+Nach einer bewussten Medienänderung zuerst die zugehörigen Projektkataloge aktualisieren. Ein neues Register in eine separate Datei schreiben, Unterschiede fachlich und technisch prüfen und erst dann gemeinsam mit den Medien versionieren.
+
+```sh
+python3 scripts/medieninventar.py --erstellen --register docs/medienregister-kandidat.json
+```
+
+### Private Sicherung
+
+1. Original-ZIPs samt Katalogen unverändert aufbewahren. Einen privaten zweiten Datenträger und eine räumlich getrennte, verschlüsselte Kopie vorsehen. Speicherplatz, Zugriffsrechte, Größenlimits und mögliche Kosten vor Übertragung prüfen.
+2. Jeden Speicherort unabhängig mit allen sechs Archiven prüfen und Datum, Ort ohne Zugangsdaten sowie Ergebnis dokumentieren. Keine externe Sicherung allein aufgrund einer Dateiliste bestätigen.
+3. Für eine Wiederherstellungsprobe einen leeren privaten Ordner verwenden. Die geprüften Originale dort einlesen, Dateianzahl und Einzelprüfsummen mit den jeweiligen Paketkatalogen abgleichen und Bild, Ton, Untertitel, Vorschaubild und Kapitelzuordnung stichprobenartig je Serie prüfen. Vor einem Import den persönlichen Lernstand exportieren.
+4. Rechte je Quelle dokumentieren. Für die Schriften liegt die SIL OFL 1.1 in public/fonts vor, für das HDR-Licht nennt scripts/dach3d/STUDIO.md CC0. Diese Hinweise treffen keine Aussage über die Freigabe der übrigen Medien. Private Pakete gehören außerhalb von public und des Web-Exports.

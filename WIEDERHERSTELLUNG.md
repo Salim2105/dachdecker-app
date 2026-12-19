@@ -1,0 +1,43 @@
+# Wiederherstellung auf einem neuen Rechner
+
+Git, Node.js 24 mit npm und für die Inventur Python ab 3.10 verwenden. Ein neuer Ordner schützt ältere Arbeitskopien. Für die neueste Entwicklung den richtigen Zweig auswählen.
+
+```sh
+git clone --branch codex/lernverbesserungen https://github.com/Salim2105/dachdecker-app.git Academy-Neu && cd Academy-Neu && git status -sb && git log -1 --format=%H
+```
+
+Der ursprüngliche Stand 0.23.0 ist im Tag v0.23.0 enthalten. Zum unabhängigen Vergleich in einem anderen Ordner auschecken.
+
+```sh
+git worktree add --detach ../Academy-023 v0.23.0
+```
+
+Der Commit muss 6e4e4f4e21f7e06235e936da0e86eecbf49135c3 sein. Alternativ ein geprüftes Academy-0.23.0.bundle mit git clone und demselben Zweignamen verwenden. Die Projekt-ZIP lässt sich ohne Git in ein leeres Verzeichnis entpacken. Die Delta-ZIP setzt genau 2c87c0d133ed0ff6d161b59f3f4e5bf00491d052 in einer separaten Kopie voraus.
+
+Die Referenzwerte der sortierten Dateilisten sind für alle 4.074 Dateien `96209187af990cab2c1a36006a94fb9dd455c5166b7bd6a3d13de4b8a5e199e1` und für 83 Änderungen `1389d497a21b5d4b145c9b7a3c52ac6a9d82fcae1edeb33d3b928f891bb0a24a`. Pro Zeile stehen SHA-256, zwei Leerzeichen, relativer Pfad und LF. Sortierung nach Python sorted(), Kodierung UTF-8. Die ZIP-Dateien haben eigene Prüfsummen.
+
+## Start und Prüfung
+
+```sh
+npm ci
+npm test -- --maxWorkers=3
+npx tsc --noEmit
+npm run lint
+node --test scripts/spielproben/alle.mjs scripts/spielproben/pruefen.mjs scripts/praxisvideos/filmpaare/check-server.mjs
+npm run build
+npm run export
+```
+
+Für den lokalen Entwicklungsserver npm run dev verwenden. Ab dem Dokumentationsstand nach v0.23.0 zusätzlich python3 scripts/medieninventar.py ausführen. Für Archive siehe [Medienregister](MEDIENREGISTER.md). Projekteigene Praxisvideos und Modelle sind enthalten. Die privaten Videoarchive bleiben getrennt. Keine Aktualisierung über alte Installer auf eine neuere Arbeitskopie anwenden.
+
+## Mac und Lernstand
+
+Vor einem Wechsel in „Lernstand und Sicherungen“ die persönliche ZIP sichern und separat privat aufbewahren. Alte App und deren Daten nicht löschen. Die Desktop-App schließen. Auf dem Mac aus einem frischen, geprüften Projektordner ausführen.
+
+```sh
+bash scripts/install-mac-neu.sh
+```
+
+Das Skript baut Dachdecker Neu und kopiert sie nach ~/Applications. Eine dort bereits vorhandene gleichnamige App vorab separat sichern. Der Build ist unsigniert. Das Lernprofil ist geräte- und herkunftsgebunden. Eine Website, die ältere App und Dachdecker Neu können getrennte Daten haben. Bei fehlendem Stand erst die Sicherungsvorschau und die ausgewählten Bereiche kontrollieren, dann importieren. Angefangene Aufgaben, Notizen und Bilder stichprobenartig prüfen. Lernstandsexporte gehören nie ins Repository.
+
+Die Filmablage liegt unter ~/Library/Application Support/Dachdecker Neu/Lernvideos. Auch die ursprünglichen privaten Quellordner erhalten, weil der Katalog darauf verweist. Bei einem Rechnerwechsel geprüfte Originale und passende Kataloge wiederherstellen, Pfade bei Bedarf mit dem editionsgerechten Import erneuern und Video, Ton, Untertitel und Zuordnung prüfen. Fehlende Daten nicht durch leere Kataloge ersetzen.
