@@ -14,6 +14,7 @@ import { syncLernspielNachweise } from "@/lib/lernspieleNachweise";
 import { leseDezimalzahl } from "@/lib/zahlen";
 import type { LernspielDefinition, LernspielStand, SpielAktion, SpielAntwort, SpielVariante } from "@/lib/lernspieleTypen";
 import { PraxisBedienung } from "./PraxisBedienung";
+import { SpielBegleitung } from "./SpielBegleitung";
 import { SpielBuehne } from "./SpielBuehne";
 import styles from "./Lernspiele.module.css";
 
@@ -250,6 +251,9 @@ function AktivesSpiel({ definition, onKatalog, sperre }: { definition: Lernspiel
       </div>
       <aside className={styles.bedienung} aria-label="Deine Spielaktionen">
         <div className={styles.guide}><Image src="/lernspiele/v1/azubi.png" alt="" width={110} height={110} unoptimized/><div><strong>Du bist dran.</strong><p>{v.art === "praxis" ? "Du arbeitest direkt am Bauteil. Verändere es im Modell oder mit den Werkzeugen darunter und beobachte die Wirkung." : v.art === "werkbank" ? "Wähle ein Teil und danach seinen Funktionsplatz. Die Beschreibung sagt dir, was dort gebraucht wird." : v.art === "baustelle" ? "Wähle ein Objekt und dann einen Platz." : v.art === "winkel" ? "Versetze Punkt C und kontrolliere die Maße." : "Entscheide selbst. Mit „Lösung prüfen“ vergleichst du deinen Versuch."}</p></div></div>
+        <SpielBegleitung key={stand.id + ":" + v.id + ":" + neustart} variante={v}
+          gesperrt={deaktiviert} genutzt={!!stand.hilfen[auftrag.id]?.includes("begleitung")}
+          dokumentieren={() => !!ref.current && speichern(spielHilfe(ref.current, "begleitung"))}/>
         <details className={styles.angaben} open><summary>Auftrag und Planangaben</summary><ul>{v.gegeben.map((g, i) => <li key={i}>{g}</li>)}</ul></details>
         {v.art==="praxis"&&v.verstehen&&<details key={stand.id+":"+v.id} className={styles.angaben} onToggle={e=>{if(e.currentTarget.open&&ref.current&&ref.current.definition.auftraege[ref.current.auftragIndex].id===auftrag.id)speichern(spielHilfe(ref.current,"grundlagen"));}}><summary>Zusammenhang verstehen</summary><p>{v.verstehen}</p><LernLink href={"/lernen/"+d.lfId+"#"+d.einheitIds[Math.min(stand.auftragIndex,d.einheitIds.length-1)]}>Passende Erklärung im Lernfeld öffnen →</LernLink></details>}
         <fieldset className={styles.formular} disabled={deaktiviert}><legend>Meine Lösung</legend><SpielEingaben variante={v} antwort={antwort} aktion={aktion} selected={selected} onSelect={setAusgewaehlt}/></fieldset>
@@ -261,13 +265,15 @@ function AktivesSpiel({ definition, onKatalog, sperre }: { definition: Lernspiel
           if (hilfeOffen) { setHilfeOffen(false); return; }
           if (speichern(spielHilfe(ref.current, "hinweis"))) setHilfeOffen(true);
         }}>♡ Hinweis</button></div>
-        {d.id==="lf07-regen" && <button type="button" className={styles.sekundaer} disabled={deaktiviert}
+        <button type="button" className={styles.sekundaer} disabled={deaktiviert}
           onClick={() => {
             if (!ref.current) return;
-            if (speichern(rueckgaengigSpielAntwort(ref.current, neueSpielAntwort(v)))) {
-              setVerlauf([]); setTestSignal(0); setHilfeOffen(false); setNeustart(n => n + 1);
+            const start = neueSpielAntwort(v);
+            if (speichern(rueckgaengigSpielAntwort(ref.current, start))) {
+              if (!gleich(antwort, start)) setVerlauf(alt => [...alt.slice(-39), clone(antwort)]);
+              setAusgewaehlt(null); setTestSignal(0); setHilfeOffen(false); setNeustart(n => n + 1);
             }
-          }}>Mission neu beginnen</button>}
+          }}>{d.id === "lf07-regen" ? "Mission neu beginnen" : "Auftrag neu beginnen"}</button>
         {hilfeOffen && <p className={styles.hinweis} role="status">{v.hinweis}</p>}
         <button type="button" className={styles.primaer + " " + styles.pruefen} disabled={deaktiviert || !spielAntwortVollstaendig(v, antwort)} onClick={() => void pruefen()}>{busy ? "Deine Antwort sichern …" : geprueft ? "Ablauf noch einmal ansehen" : "Lösung prüfen"}</button>
         {!spielAntwortVollstaendig(v, antwort) && <p className={styles.klein}>Vervollständige deine Auswahl und Eingaben, damit du prüfen kannst.</p>}

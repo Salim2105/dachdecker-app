@@ -114,3 +114,27 @@ describe("LF1-Lernspiele ohne Umbau der App", () => {
     expect(appStorage.getItem(spielStandKey("lf01-winkel"))).toBe(raw);
   });
 });
+
+it("wechselt die Begleitung ohne Antwortverlust und erhält den Hilfevermerk bei Neustart und Neuladen", async () => {
+  window.history.replaceState(null, "", "/lernen/lf01/spiele#lf01-plan");
+  const ansicht = render(<Lernspiele lfId="lf01"/>);
+  const feld = await screen.findByLabelText<HTMLInputElement>("Errechnete wirkliche Länge");
+  fireEvent.change(feld, { target: { value: "6," } });
+  const button = (name: string) => screen.getByRole("button", { name });
+  expect(ladeLernspielStand("lf01-plan")?.hilfen["plan-1"] ?? []).toEqual([]);
+  fireEvent.click(button("Mit Begleitung"));
+  expect(screen.getByText("So gehst du vor")).toBeDefined();
+  fireEvent.click(button("Selbst probieren"));
+  expect(screen.queryByText("So gehst du vor")).toBeNull();
+  expect(feld.value).toBe("6,");
+  fireEvent.click(button("Mit Begleitung"));
+  fireEvent.click(button("Auftrag neu beginnen"));
+  expect(feld.value).not.toBe("6,");
+  fireEvent.click(button(/Rückgängig/));
+  expect(feld.value).toBe("6,");
+  ansicht.unmount();
+  render(<Lernspiele lfId="lf01"/>);
+  expect((await screen.findByLabelText<HTMLInputElement>("Errechnete wirkliche Länge")).value).toBe("6,");
+  expect(button("Selbst probieren").getAttribute("aria-pressed")).toBe("true");
+  expect(ladeLernspielStand("lf01-plan")?.hilfen["plan-1"]).toEqual(["begleitung"]);
+});

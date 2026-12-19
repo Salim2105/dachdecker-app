@@ -174,3 +174,22 @@
 .regenEinstieg strong { font-size: 1.4rem; letter-spacing: -.025em; line-height: 1.25; }
 .regenEinstieg b { padding: 12px 16px; border-radius: 14px; background: #e6fbff; color: #063653; }
 .regenEinstieg:hover b, .regenEinstieg:focus-visible b { background: white; text-decoration: underline; }
+
+.begleitung { margin-top:14px; overflow-wrap:anywhere; }
+.begleitung > div[role=group] { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,8.6rem),1fr)); gap:5px; }
+.begleitung button {
+  min-height:44px;
+  padding:8px;
+  font-size:.8rem;
+  font-weight:650;
+  color:var(--text);
+  border:1px solid var(--border);
+  border-radius:11px;
+}
+.begleitung button[aria-pressed=true] { color:#fff; background:#125780; border-color:#4c9bd2; }
+.begleitung small { display:block; margin-top:6px; color:var(--text-muted); font-size:.74rem; line-height:1.55; }
+.schritte { padding:14px; margin-top:10px; font-size:.84rem; line-height:1.5; background:var(--surface-2); border-radius:12px; }
+.schritte ol { margin:.6rem 0; padding-left:1.5rem; list-style:decimal; }
+.schritte li+li { margin-top:.4rem; }
+.schritte li::marker { font-weight:700; }
+.schritte p { border-top:1px solid var(--border); padding-top:.6rem; }
