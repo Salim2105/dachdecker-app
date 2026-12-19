@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Filmwerkstatt · Dachdecker Academy</title>
+  <link rel="icon" href="data:,">
+  <link href="/filme.css" rel="stylesheet">
+  <script defer src="/filme.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 52 38" width="38" height="32" aria-hidden="true" fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 27 26 5 48 27" stroke="#77e4cf"/><path d="m16 33 10-10 10 10" stroke="#ff9965"/></svg>
+      <strong>Dachdecker <span>Academy</span></strong>
+    </div>
+    <span class="private">Private Vorschau</span>
+  </header>
+  <main>
+    <div class="intro">
+      <div>
+        <h1>Schau zu. Dann probier’s selbst.</h1>
+        <p>Wähle ein Thema. Film A zeigt den Weg, Film B erklärt typische Fehler.</p>
+      </div>
+      <div id="fortschritt" aria-live="polite"></div>
+    </div>
+    <nav id="themen" aria-label="Thema wählen"></nav>
+    <p id="status" role="status">Die sechs Filme werden vorbereitet …</p>
+    <div id="arbeit" hidden>
+      <article aria-labelledby="titel">
+        <div class="zeile">
+          <span id="phase" class="label"></span>
+          <span id="dauer"></span>
+        </div>
+        <h2 id="titel" tabindex="-1"></h2>
+        <div id="buehne"></div>
+        <div id="textspur" hidden></div>
+        <div class="steuerung">
+          <select id="kapitel" aria-label="Kapitel im Film wählen"></select>
+          <select id="tempo" aria-label="Abspieltempo">
+            <option value="0.75">0,75×</option><option value="1" selected>1×</option>
+            <option value="1.25">1,25×</option><option value="1.5">1,5×</option>
+            <option value="2">2×</option>
+          </select>
+          <button type="button" id="ut" aria-label="Deutsche Untertitel" aria-pressed="false">UT</button>
+        </div>
+        <div class="zeile extras">
+          <button type="button" class="text" id="zurueck">Von vorn</button>
+          <a id="download" download>MP4 speichern ↓</a>
+        </div>
+        <p id="meldung" role="status"></p>
+        <button id="wechsel" type="button"></button>
+      </article>
+      <aside aria-labelledby="frage">
+        <div class="zeile">
+          <span class="label">Dein Versuch</span>
+          <button class="text" id="reset" type="button">Neu versuchen</button>
+        </div>
+        <h2 id="frage"></h2>
+        <div id="motiv"></div>
+        <form id="aufgabe" novalidate>
+          <fieldset id="felder" aria-labelledby="frage"></fieldset>
+          <button type="submit" class="haupt">Antwort prüfen</button>
+        </form>
+        <p id="feedback" aria-live="polite"></p>
+        <button id="analyse" type="button"></button>
+        <div id="hinweis"></div>
+      </aside>
+    </div>
+    <p class="meta">Nur zum Ausprobieren. Die Vorschau speichert deine Eingaben in diesem Browser. Dein Lernstand in der App bleibt unverändert.</p>
+  </main>
+  <footer>
+    <span>Deutsche KI-Stimme · Fachliche Freigabe offen</span>
+    <a id="alt" href="/update" hidden>Zum bisherigen Paket mit 478 Filmen</a>
+  </footer>
+</body>
+</html>

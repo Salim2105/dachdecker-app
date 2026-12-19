@@ -1,4 +1,5 @@
 "use client";
+import { FilmPaar } from "@/components/video/FilmPaar";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { bereichsAuswahl } from "@/lib/bereichsAuswahl";
@@ -62,6 +63,7 @@ function BildBearbeitung({aufgabe:a,initial,zurueck,weiter}:{aufgabe:BildAufgabe
   <button className={styles.back} onClick={zurueck}>← Alle Bildaufgaben</button>
   <header className={styles.unitHead}><span>BILDTRAINING · {a.minuten} MINUTEN</span><h1>{a.titel}</h1><p>{a.lernziel}</p></header>
   {fehler&&<p role="alert" className={styles.fehler}>{fehler}</p>}
+  <FilmPaar bereich="bildtraining" ziel={a.id} versucht={stand.geprueft} onHilfe={id => speichern({...ref.current,hilfen:[...new Set([...ref.current.hilfen,id])]})} />
   <BildAntwortKarte aufgabe={a} antwort={stand.antwort} geprueft={stand.geprueft} onChange={aendern} onPruefen={pruefen} onBegriff={begriff}/>
   <section className={styles.hilfe}><button aria-expanded={hilfeOffen} onClick={()=>{setHilfeOffen(!hilfeOffen);if(!hilfeOffen&&!ref.current.geprueft)speichern({...ref.current,hilfen:[...new Set([...ref.current.hilfen,"bildhinweis"]) ]});}}>Worauf sollte ich achten? {hilfeOffen?"−":"+"}</button>{hilfeOffen&&<p>{a.aktivitaet.erklaerung}</p>}</section>
   <BegriffsListe texte={[a.bildbeschreibung,...aktivitaetTexte(a.aktivitaet)]} onBegriff={begriff}/>

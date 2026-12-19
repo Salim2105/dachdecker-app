@@ -1,3 +1,4 @@
+import { gueltigerEinstieg, missionen, modelle } from "@/lib/spielpfad";
 import { appStorage } from "@/lib/lernSpeicher";
 import { getLernspiel } from "@/lib/lernspieleInhalte";
 import { ladeLernspielStand } from "@/lib/lernspieleStand";
@@ -53,6 +54,12 @@ export function letzterLernschritt(href: string, now = Date.now()): Lernschritt 
   const teile = url.pathname.split("/").filter(Boolean);
 
   if (teile.length === 3 && teile[0] === "lernen" && teile[2] === "spiele" && !url.search && hash) {
+    if (gueltigerEinstieg(teile[1], hash)) {
+      const e = missionen(teile[1]).find(x => "mission-" + x.id === hash);
+      return { href, titel: e?.titel ?? (hash === "werkplatz" ? modelle[teile[1]] : "Spielpfad"),
+        bereich: "Lernspiele · " + teile[1].replace(/^lf0?/, "LF").toUpperCase(),
+        schritt: e?.aktivitaet.titel ?? (hash === "werkplatz" ? "Modell ausprobieren" : "Kapitel wählen") };
+    }
     const spiel = getLernspiel(hash);
     if (!spiel || spiel.lfId !== teile[1]) return null;
     try {

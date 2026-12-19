@@ -10,6 +10,7 @@ const http = require("node:http");
 const path = require("node:path");
 const { convertHeicToPng } = require("./heic");
 const { createStaticHandler } = require("./static-server");
+const { serveLernvideo } = require("./lernvideo-server.cjs");
 const NEUE_APP = require("../package.json").desktopVariant === "neu";
 const APP_NAME = NEUE_APP ? "Dachdecker Neu" : "Dachdecker";
 
@@ -26,6 +27,7 @@ const OUT_DIR = app.isPackaged
 
 // Fester, unüblicher Port → stabile Adresse → Fortschritt bleibt erhalten.
 const FEST_PORT = NEUE_APP ? 39218 : 39217;
+const VIDEO_VORSCHAU = "/lernen/lf01?ansicht=uebersicht#lernvideos";
 let lokalerServer;
 let heicUmwandlungAktiv = false;
 
@@ -44,7 +46,15 @@ ipcMain.handle("drawing:convert-heic", async (event, payload) => {
 function starteServer() {
   if (lokalerServer) return Promise.resolve(FEST_PORT);
   return new Promise((resolve, reject) => {
-    const server = http.createServer(createStaticHandler(OUT_DIR));
+    const statisch = createStaticHandler(OUT_DIR);
+    const videoOrdner = path.join(app.getPath("appData"), APP_NAME, "Lernvideos");
+    const server = http.createServer((req, res) => {
+      if (process.platform === "darwin" && req.url?.startsWith("/__lernvideo/")) {
+        serveLernvideo(videoOrdner, `127.0.0.1:${FEST_PORT}`, req, res);
+      } else {
+        statisch(req, res);
+      }
+    });
     // FESTER Port: sonst ändert sich bei jedem Start die Adresse
     // (http://127.0.0.1:PORT), und weil der Fortschritt pro Adresse im
     // localStorage liegt, wäre er nach jedem Neustart weg.
@@ -97,7 +107,8 @@ async function erstelleFenster() {
     // Bei will-prevent-unload hebt preventDefault ausnahmsweise die Sperre auf.
     if (wahl === 1) event.preventDefault();
   });
-  fenster.loadURL(`http://127.0.0.1:${port}/`);
+  const route = process.argv.includes("--lernvideo-vorschau") ? VIDEO_VORSCHAU : "/";
+  fenster.loadURL(`http://127.0.0.1:${port}${route}`);
 }
 
 function startFehler(error) {

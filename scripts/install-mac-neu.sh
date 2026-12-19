@@ -30,4 +30,8 @@ fi
 mkdir -p "$HOME/Applications"
 ditto "$app_quelle" "$HOME/Applications/Dachdecker Neu.app"
 echo "Fertig! Im Finder Dachdecker Neu doppelklicken. Die alte App bleibt erhalten."
-open -R "$HOME/Applications/Dachdecker Neu.app"
+if [ "${1:-}" = "--lernvideo-vorschau" ]; then
+  open "$HOME/Applications/Dachdecker Neu.app" --args --lernvideo-vorschau
+else
+  open -R "$HOME/Applications/Dachdecker Neu.app"
+fi

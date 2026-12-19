@@ -28,6 +28,13 @@ function verarbeiteNachweis(v: PruefungsMatheVersuch) {
 export function PruefungsMathe({zurueck}:{zurueck?:()=>void}) {
  const sperre=useBearbeitungsSperre("dachdecker-pruefungsmathe-bearbeitung");
  const darfBearbeiten=sperre.status==="frei"||sperre.status==="nicht-verfuegbar";
+ useEffect(() => {
+  if (!darfBearbeiten) return;
+  const id = window.location.hash.slice(1);
+  if (FALL_THEMEN.some(f => "transfer:" + f.id === id)) {
+   document.getElementById(id)?.focus();
+  }
+ }, [darfBearbeiten]);
  const [geladen]=useState(()=>{
   const s=ladePruefungsMatheStand(),query=typeof window!=="undefined"?new URLSearchParams(window.location.search):new URLSearchParams();
   const katalog=query.get("ansicht")==="pruefungsaufgaben"&&query.get("fortsetzen")!=="1";
@@ -114,7 +121,7 @@ export function PruefungsMathe({zurueck}:{zurueck?:()=>void}) {
   {fehlerHinweis}
   {fortsetzung&&<section className="werkstatt-karte mb-6"><h2>Dein angefangener Rechenweg bleibt erhalten</h2><p>{fortsetzung.aufgabe.typ==="aufbau"?fortsetzung.aufgabe.aufgabe.titel:fortsetzung.aufgabe.titel}</p><button className="hauptaktion mt-3" onClick={()=>speichern({...stand,aktiv:fortsetzung.id})}>Angefangenen Rechenweg fortsetzen</button></section>}
   {AUFBAU_EINHEITEN.map(e=><section key={e.id} className="mb-7"><h2 className="mb-3 text-xl font-semibold">{e.titel}</h2><div className={styles.grid}>{PRUEFUNGS_MATHE_AUFGABEN.filter(a=>a.familie===e.id).map((a,i)=>{const unfertig=stand.versuche.find(v=>v.aufgabenId===a.id&&v.abgegebenAm===null);return <button key={a.id} className={styles.card} onClick={()=>starten(a.id)}><span className={styles.nummer}>{i+1}</span><span><strong>{a.titel}</strong><small>{unfertig?"Angefangene Aufgabe fortsetzen":"Selbsttest öffnen"}</small><span>Auftrag, eigene Formelnotiz und Rechenschritte</span></span></button>;})}</div></section>)}
-  <section className="mb-7"><h2 className="mb-3 text-xl font-semibold">Auf einen anderen Zusammenhang übertragen</h2><p className="mb-4">Hier verändert sich der Auftrag. Neue Zahlen allein wären noch kein anderer Zusammenhang.</p><div className={styles.grid}>{FALL_THEMEN.map(f=><button className={styles.card} key={f.id} onClick={()=>starten(`transfer:${f.id}`)}><span><strong>{f.titel}</strong><small>Kurze Transferaufgabe</small></span></button>)}</div></section>
+  <section className="mb-7"><h2 className="mb-3 text-xl font-semibold">Auf einen anderen Zusammenhang übertragen</h2><p className="mb-4">Hier verändert sich der Auftrag. Neue Zahlen allein wären noch kein anderer Zusammenhang.</p><div className={styles.grid}>{FALL_THEMEN.map(f=><button className={styles.card} key={f.id} id={"transfer:" + f.id} onClick={()=>starten(`transfer:${f.id}`)}><span><strong>{f.titel}</strong><small>Kurze Transferaufgabe</small></span></button>)}</div></section>
   {!!stand.versuche.length&&<details className="werkstatt-karte"><summary className="min-h-11 cursor-pointer font-semibold">Frühere Versuche und Entwürfe ({stand.versuche.length})</summary><ul className="mt-3 space-y-2">{[...stand.versuche].reverse().map(a=><li key={a.id}><button className={styles.back} onClick={()=>speichern({...stand,aktiv:a.id})}>{a.aufgabe.typ==="aufbau"?a.aufgabe.aufgabe.titel:a.aufgabe.titel} · {new Date(a.gestartetAm).toLocaleDateString("de-DE")} · {a.ergebnis?`${a.ergebnis.erreicht}/${a.ergebnis.moeglich} Punkte`:"Entwurf"}</button></li>)}</ul></details>}
  </div>;
  const aufgabe=v.aufgabe,schritte=pruefungsMatheSchritte(v),fertig=v.abgegebenAm!==null;

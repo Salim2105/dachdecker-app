@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>Spielwerkstatt · Dachdecker Academy</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/spielwerkstatt/stil.css" />
+    <script defer src="/spielwerkstatt/werkbank.js"></script>
+    <script defer src="/spielwerkstatt/spiel.js"></script>
+  </head>
+  <body>
+    <header><a href="/">‹ &nbsp;Zur Academy</a><span>Spielwerkstatt · 18 Lernfelder</span></header>
+    <main>
+      <label class="feldwahl">Lernfeld wählen<select id="felder"></select></label>
+      <nav aria-label="Spiel wählen">
+        <button data-lf="1"><small>LF 01</small>Anlieferung</button>
+        <button data-lf="7"><small>LF 07</small>Starkregen</button>
+        <button data-lf="8"><small>LF 08</small>Deckprobe</button>
+      </nav>
+      <div class="top">
+        <div>
+          <p id="kicker"></p>
+          <h1 id="titel"></h1>
+        </div>
+        <div class="aktionen">
+          <button id="langsam" aria-pressed="false">½ Tempo</button
+          ><button id="bewegung" aria-pressed="false">Standbilder</button>
+        </div>
+      </div>
+      <div class="grid">
+        <section class="buehne" aria-label="Spielmodell">
+          <div class="motiv">
+            <svg id="bild" role="img" aria-labelledby="beschreibung" viewBox="0 0 760 466"></svg>
+          </div>
+          <div class="lauf">
+            <progress id="fortschritt" value="0" max="1" aria-label="Ablauf"></progress>
+            <div><span id="phase" role="status"></span><button id="pause" hidden>Pause</button></div>
+          </div>
+          <div id="legende"></div>
+        </section>
+        <section class="konsole" aria-label="Dein Auftrag">
+          <div id="auftrag"></div>
+          <fieldset id="werkzeug"></fieldset>
+          <div class="buttons">
+            <button id="start"></button><button id="zurueck" aria-label="Eingaben zurücksetzen">↺</button>
+          </div>
+          <div id="bericht" role="status" tabindex="-1"></div>
+          <details id="tipp">
+            <summary>Denkanstoß</summary>
+            <p></p>
+          </details>
+        </section>
+      </div>
+      <footer>Schulmodell · Beispielwerte für die Übung · Üben ohne Lernpunkte</footer>
+    </main>
+  </body>
+</html>

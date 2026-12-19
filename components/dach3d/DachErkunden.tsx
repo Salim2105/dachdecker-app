@@ -1,4 +1,5 @@
 "use client";
+import { FilmPaar } from "@/components/video/FilmPaar";
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { LernLink } from "@/components/LernLink";
@@ -308,6 +309,9 @@ function DachAufGeraet({ form: routeForm, detailId: routeDetail, deckung: routeD
           </div>
           {detail ? <section className={styles.lesson} aria-label={`Detail lernen: ${detail.titel}`} data-aufgabe-id={`dach3d-${detail.id}`} data-aufgabe-text={detail.titel}>
       <header className={styles.lessonHead}><div className={styles.inspectorMeta}><span className={styles.eyebrow}>DETAIL {String(modell.detailIds.indexOf(detail.id) + 1).padStart(2, "0")} / {modell.detailIds.length}</span><span>{detail.aufgaben.filter(a => stand.antworten[a.id]?.geprueft).length} / 2 Fragen</span></div><h2>{detail.titel}</h2></header>
+      {editierbar && p.modus !== "probelauf" && <FilmPaar bereich="dach" ziel={detail.id}
+        versucht={detail.aufgaben.every(a => stand.antworten[a.id]?.geprueft)}
+        onHilfe={id => speichern(dachHilfe(aktuell.current!, detail.id, id))} />}
       <nav className={styles.phases} aria-label="Lernschritte im Dachdetail">{phasen.map(ph => <button type="button" key={ph.id} disabled={!editierbar} aria-current={p.phase === ph.id ? "step" : undefined} aria-label={ph.label} onClick={() => waehlePhase(ph.id)}><span className={styles.phaseNumber} aria-hidden="true">{ph.label.slice(0, 1)}</span><span aria-hidden="true">{ph.id === "kontrolle" ? "Kontrolle" : ph.id === "aufgaben" ? "Prüfen" : ph.label.slice(3)}</span></button>)}</nav>
       {p.phase === "erkennen" && <div className={styles.content}><span className={styles.eyebrow}>FUNKTION & ZUSAMMENHANG</span><p className={styles.lead}>{detail.funktion}</p><div className={styles.parts}>{detail.bauteile.map(teil => <article key={teil.id}><h3>{teil.name}</h3><p>{teil.funktion}</p></article>)}</div><button type="button" className="hauptaktion" disabled={!editierbar} onClick={() => waehlePhase("aufbau")}>Den Aufbau öffnen →</button></div>}
       {p.phase === "aufbau" && <div className={styles.content}><h3>So gehören die Teile zusammen</h3><ol className={styles.buildList}>{detail.aufbau.map((text, i) => <li key={i}><span>{String(i + 1).padStart(2, "0")}</span><p>{text}</p></li>)}</ol><p className={styles.muted}>Wechsle zwischen Nahansicht, Schnitt und auseinandergezogenen Bauteilen. Die Systemkarte beschreibt das gezeigte Beispiel.</p><button type="button" className="hauptaktion" disabled={!editierbar} onClick={() => waehlePhase("montage")}>Den Arbeitsablauf ansehen →</button></div>}

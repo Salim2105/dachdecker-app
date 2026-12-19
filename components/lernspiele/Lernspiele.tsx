@@ -1,5 +1,7 @@
 "use client";
 
+import { gueltigerEinstieg } from "@/lib/spielpfad";
+import { SpielEingang, Spielpfad } from "./Spielpfad";
 import Image from "next/image";
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { LernLink } from "@/components/LernLink";
@@ -31,7 +33,7 @@ export function Lernspiele({ lfId }: { lfId: string }) {
 
 function SpielAuswahl({ lfId }: { lfId: string }) {
   const spiele = lernspieleFuer(lfId);
-  const gueltig = (id: string) => getLernspiel(id)?.lfId === lfId ? id : "";
+  const gueltig = (id: string) => (gueltigerEinstieg(lfId,id)||getLernspiel(id)?.lfId === lfId) ? id : "";
   const [auswahl, setAuswahl] = useState(() => gueltig(window.location.hash.slice(1)));
   const [fehler, setFehler] = useState("");
   const kopf = useRef<HTMLHeadingElement>(null);
@@ -55,11 +57,12 @@ function SpielAuswahl({ lfId }: { lfId: string }) {
   return <div className={styles.welt}>
     <LernLink className={styles.zurueck} href={"/lernen/" + lfId}>← Zurück zum Lernfeld</LernLink>
     {fehler && <p role="alert" className={styles.fehler}>{fehler}</p>}
-    {spiel ? <SpielEditor definition={spiel} onKatalog={() => void waehlen("")}/> : <>
+    {gueltigerEinstieg(lfId,auswahl) ? <Spielpfad id={auswahl} lf={lfId} oeffne={waehlen}/> : spiel ? <SpielEditor definition={spiel} onKatalog={() => void waehlen("")}/> : <>
       <header className={styles.hero}>
-        <div><span className={styles.kicker}>DEINE LERNBAUSTELLE · {lfName(lfId)}</span><h1 ref={kopf} tabIndex={-1}>Selbst machen.<br/><span>Besser verstehen.</span></h1><p>{lfId === "lf01" ? "Richte die Baustelle ein, prüfe Gefahren und bring deinen Plan in die richtige Form." : "Baue das Übungsmodell selbst, prüfe seine Funktionen und repariere fehlerhafte Stellen."} Du entscheidest, was als Nächstes passiert.</p><div className={styles.heroTags}><span>{spiele.length} {spiele.length === 1 ? "Lernspiel" : "Lernspiele"}</span><span>Ohne Zeitdruck</span><span>Dein Stand bleibt gespeichert</span></div></div>
+        <div><span className={styles.kicker}>DEINE LERNBAUSTELLE · {lfName(lfId)}</span><h1 ref={kopf} tabIndex={-1}>Selbst machen.<br/><span>Besser verstehen.</span></h1><p>{lfId === "lf01" ? "Richte die Baustelle ein, prüfe Gefahren und bring deinen Plan in die richtige Form." : "Baue das Übungsmodell selbst, prüfe seine Funktionen und repariere fehlerhafte Stellen."} Du entscheidest, was als Nächstes passiert.</p><div className={styles.heroTags}><span>{spiele.length + 1} Lernspiele + Spielpfad</span><span>Ohne Zeitdruck</span><span>Dein Stand bleibt gespeichert</span></div></div>
         <Image src="/lernspiele/v1/azubi.png" alt="" width={420} height={420} unoptimized priority className={styles.heroFigur}/>
       </header>
+      <SpielEingang lf={lfId} oeffne={waehlen}/>
       <section aria-labelledby="spiele-auswahl"><div className={styles.abschnittKopf}><h2 id="spiele-auswahl">Womit möchtest du anfangen?</h2><p>Je Spiel drei kurze Aufträge. Jeder Auftrag lässt sich verbessern und wiederholen.</p></div>
         <div className={styles.spieleGrid}>{spiele.map((s, index) => {
           let stand: LernspielStand | null = null, kaputt = false;

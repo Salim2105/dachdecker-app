@@ -1,4 +1,6 @@
 "use client";
+import { FALL_THEMEN } from "@/lib/pruefungsFaelle";
+import { Fachvideos } from "@/components/video/Fachvideos";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { bereichsAuswahl } from "@/lib/bereichsAuswahl";
@@ -42,6 +44,8 @@ export function MatheWerkstatt() {
   const aufbauEinheiten = AUFBAU_EINHEITEN.filter(e => katalogPasst(suche, e.titel, e.ziel));
   return <div>
     <KatalogKopf bereich="FACHMATHE" titel="Was möchtest du rechnen?">Wähle Grundlagen, verbinde mehrere Rechenschritte oder löse eine Aufgabe selbstständig.</KatalogKopf>
+    <Fachvideos fach="mathe" ziele={[...MATHE_EINHEITEN, ...AUFBAU_EINHEITEN, ...FALL_THEMEN.map(f => ({id: "transfer:" + f.id, titel: f.titel}))]} />
+
     <div className={styles.gruppen} role="group" aria-label="Mathe-Bereich auswählen">{[["grundlagen", "Grundlagen"], ["aufbau", "Aufbau"], ["selbststaendig", "Selbstständig rechnen"]].map(([id, titel]) => <button key={id} aria-pressed={gruppe === id} onClick={() => setGruppe(id)}>{titel}</button>)}</div>
     {gruppe !== "selbststaendig" && <KatalogSuche label="Mathe-Einheiten suchen" wert={suche} onChange={setSuche}/>}
     {gruppe === "grundlagen" && <section aria-labelledby="mathe-grundlagen"><div className={styles.intro}><h2 id="mathe-grundlagen">Grundlagen</h2><p>Einheiten, Formeln und kurze Rechenwege Schritt für Schritt.</p></div>

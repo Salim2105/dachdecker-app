@@ -1,4 +1,5 @@
 "use client";
+import { FilmPaar } from "@/components/video/FilmPaar";
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { LernLink } from "@/components/LernLink";
@@ -195,6 +196,9 @@ function WerkstattEinheit({ vorlage }: { vorlage: Einheit }) {
     {sperre.status === "nicht-verfuegbar" && <details className={styles.compat}><summary>Bearbeitung in einem Fenster</summary><p>{sperre.fehler}</p></details>}
     <fieldset className={styles.mode} disabled={!editierbar}><legend>Wie möchtest du arbeiten?</legend><button type="button" aria-pressed={s.modus === "begleitet"} onClick={() => modusWaehlen("begleitet")}>Mit Begleitung</button><button type="button" aria-pressed={s.modus === "probelauf"} onClick={() => modusWaehlen("probelauf")}>Selbst probieren</button><p>Du kannst jederzeit wechseln. Deine Antworten und bereits genutzten Hilfen bleiben erhalten.</p></fieldset>
     <nav className={styles.phaseNav} aria-label="Ablauf deiner Werkstatteinheit">{phasen.map(p => <button key={p.id} type="button" disabled={!editierbar} aria-current={s.phase === p.id ? "step" : undefined} onClick={() => phaseWaehlen(p.id)}>{p.label}</button>)}</nav>
+    {editierbar && !videoPunkt && <FilmPaar key={s.id} bereich="werkstatt" ziel={e.id}
+      versucht={e.aufgaben.every(a => s.geprueft.includes(a.id))}
+      onHilfe={id => !!aktuell.current && speichern(hilfeWerkstatt(aktuell.current, id))} />}
     <details className={styles.system}><summary>Übungsmodell und vorgegebene Angaben ansehen</summary><h2>{e.systemkarte.titel}</h2><p>{e.systemkarte.hinweis}</p><ul>{e.systemkarte.angaben.map(a => <li key={a}>{a}</li>)}</ul><h3>Befestigung in diesem Modell</h3><ul>{e.systemkarte.befestigung.map(a => <li key={a}>{a}</li>)}</ul><p className={styles.muted}>{e.systemkarte.quellen.join(" · ")}</p></details>
     {lernvideo && <section ref={videoBereich} className={styles.videoGuide} aria-label={handgriffVideo ? "3D-Handgriff zur Werkstatteinheit" : "Lernvideo zum Dachaufbau"}><header><span className={styles.eyebrow}>{handgriffVideo ? "DEN HANDGRIFF RÄUMLICH VERSTEHEN" : "DEN ZUSAMMENHANG AM DACH VERSTEHEN"}</span><h2>{handgriffVideo ? `3D-Handgriff: ${handgriffTitel[e.slug]}` : "Passendes Lernvideo zum Dachaufbau"}</h2><p>{handgriffVideo ? "Sieh dir den Handgriff am 3D-Schulmodell an. Kapitel und Sprechertext helfen dir, jeden Schritt nachzuvollziehen." : "Dieses 3D-Lernvideo zeigt den passenden Dachaufbau. Die genauen Maße deiner Übung findest du in der Werkstattzeichnung."}</p></header><PraxisVideoPlayer video={lernvideo} versuchId={s.id} onLernpunktAktiv={videoPunktMerken} istLernpunktBearbeitet={punkt => s.geprueft.includes(punkt.aufgabeId)} renderLernpunkt={punkt => {
       const a = e.aufgaben.find(a => a.id === punkt.aufgabeId);

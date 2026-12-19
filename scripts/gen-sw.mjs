@@ -195,6 +195,7 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET' && event.request.method !== 'HEAD') return;
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin || url.pathname === '/sw.js') return;
+  if (url.pathname.startsWith('/__lernvideo/')) return;
   if (url.pathname.startsWith('/praxisvideos/')) {
     event.respondWith(praxisVideoMedium(event.request, url));
     return;
@@ -241,7 +242,7 @@ export function generateServiceWorker(exportMode = process.env.EXPORT === "1") {
     alles = dateienIn("out").map((p) => "/" + relative("out", p).split("\\").join("/"))
       .filter((p) => !["/sw.js", "/_worker.js"].includes(p) && !p.endsWith(".map"))
       .map((p) => {
-        if (!p.endsWith(".html")) return p;
+        if (!p.endsWith(".html") || p.startsWith("/spielwerkstatt/")) return p;
         const ohneHtml = p.slice(0, -5).replace(/\/index$/, "");
         return ohneHtml || "/";
       });

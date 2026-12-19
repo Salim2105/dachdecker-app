@@ -1,4 +1,5 @@
 "use client";
+import { Fachvideos } from "@/components/video/Fachvideos";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { bereichsAuswahl } from "@/lib/bereichsAuswahl";
@@ -36,6 +37,8 @@ export function SprachWerkstatt({ sprache }: { sprache: WerkstattSprache }) {
   const themen = einheiten.filter(e => katalogPasst(suche, e.titel, e.ziel));
   return <div>
     <KatalogKopf bereich="SPRACHE" titel={sprache==="deutsch"?"Deutsch fürs Handwerk":"Baustellenenglisch"}>{sprache==="deutsch"?"Wähle ein Thema: Aufträge verstehen, Arbeit erklären und klar nachfragen.":"Wähle ein Thema: Werkzeuge, Maße und einfache Rückfragen auf Englisch."}</KatalogKopf>
+    <Fachvideos fach={sprache} ziele={einheiten} />
+
     <KatalogSuche label="Sprachthemen suchen" wert={suche} onChange={setSuche}/>
     <div className={styles.grid}>{themen.map(e=><button className={styles.card} key={e.id} onClick={()=>waehle(e.id)}><span className={styles.nummer}>{String(einheiten.indexOf(e)+1).padStart(2,"0")}</span><span><strong>{e.titel}</strong><small>6–8 Minuten · 3 Sprachaufgaben</small><span>{e.ziel}</span></span><span aria-label={leseSprachStand(e).abgeschlossen?"Bearbeitet":"Öffnen"}>{leseSprachStand(e).abgeschlossen?"✓":"→"}</span></button>)}</div>
     {themen.length === 0 && <p role="status">Kein Sprachthema passt zu deiner Suche.</p>}

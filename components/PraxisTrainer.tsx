@@ -1,4 +1,5 @@
 "use client";
+import { FilmPaar } from "@/components/video/FilmPaar";
 import { useState, useSyncExternalStore } from "react";
 import { PRAXISFAELLE, pruefePraxisZahl, type PraxisFall } from "@/lib/praxis";
 import { QuellenHinweis } from "@/components/QuellenHinweis";
@@ -34,6 +35,7 @@ function Fall({ fall, stand }: { fall: PraxisFall; stand: PraxisStand }) {
     <h2 className="text-lg font-semibold">{fall.titel}</h2>
     <p className="mt-2 rounded-xl p-4 text-sm leading-relaxed" style={{ background: "var(--accent-soft)" }}>{fall.situation}</p>
     <p className="mt-2 text-xs" style={{ color: "var(--text-muted)" }}>Zahlen ohne Tausendertrennzeichen eingeben; ein Dezimalkomma ist möglich.</p>
+    <FilmPaar bereich="praxis" ziel={fall.id} versucht={geprueft} onHilfe={() => aktualisiere({mitHilfe:true})} />
     {fall.rechnungen.map((r, i) => {
       const feedback = geprueft ? praxisFeedback(fall.id, i, eingaben) : null;
       return <div key={r.frage} className="mt-4">

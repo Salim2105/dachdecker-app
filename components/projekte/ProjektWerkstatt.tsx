@@ -1,4 +1,5 @@
 "use client";
+import { FilmPaar } from "@/components/video/FilmPaar";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { Bewertung } from "@/content/schema";
@@ -137,7 +138,7 @@ function ProjektEinheit({ vorlage, zurueck }: { vorlage: BauProjekt; zurueck: ()
   function begriff(id:string){speichern(hilfe(aktuell.current,`begriff:${id}`));oeffneGlossarBegriff(id);}
   function mitSignalen(s:ProjektStand,key:string,h:LernHinweis[]):ProjektStand {
     const schritt=({auftrag:0,befund:1,massnahme:3,ablauf:4} as Record<string,number>)[key]??2;
-    const hilfen=s.hilfen.filter(id=>id===`begleitung:${schritt}`||id===`muster:${key}`||id===`rechentipp:${key}`||id===`rechenweg:${key}`||id.startsWith("begriff:")||id.startsWith("referenz:")&&schritt===2);
+    const hilfen=s.hilfen.filter(id=>id.startsWith("film:"+schritt+":")||id===`begleitung:${schritt}`||id===`muster:${key}`||id===`rechentipp:${key}`||id===`rechenweg:${key}`||id.startsWith("begriff:")||id.startsWith("referenz:")&&schritt===2);
     const signale=neueProjektSignale(s.versuchId,`projekt-${p.id}-${key}`,h,hilfen,(s.lernSignale??[]).length);
     return {...s,lernSignale:[...(s.lernSignale??[]),...signale].slice(-240)};
   }
@@ -179,6 +180,11 @@ function ProjektEinheit({ vorlage, zurueck }: { vorlage: BauProjekt; zurueck: ()
     {fehler && <p role="alert" className={styles.fehler}>{fehler}</p>}
     <nav className={styles.schritte} aria-label="Arbeitsschritte im Baustellenprojekt">{PROJEKT_SCHRITTE.map((titel, i) => <button key={titel} aria-current={stand.schritt === i ? "step" : undefined} onClick={() => schrittWaehlen(i)}><span>{schrittFertig[i] ? "✓" : i + 1}</span>{titel}</button>)}</nav>
     <div className={styles.auftrag}><h2>Dein Auftrag</h2><p><GlossarText text={p.auftrag} onBegriff={begriff}/></p><ul>{p.angaben.map(a => <li key={a}><GlossarText text={a} onBegriff={begriff}/></li>)}</ul></div>
+    <FilmPaar bereich="projekte" ziel={p.id + "-" + ["auftrag","befund","rechnen","massnahme","ablauf","erklaeren"][stand.schritt]}
+      versucht={stand.schritt === 2 ? p.rechnungen.every(r => stand.zahlenGeprueft.includes(r.id))
+        : stand.schritt === 5 ? !!stand.selbst
+        : stand.geprueft.includes(["auftrag","befund","","massnahme","ablauf"][stand.schritt])}
+      onHilfe={id => speichern(hilfe(aktuell.current, "film:" + stand.schritt + ":" + id))} />
     <section className={styles.arbeit} aria-label={PROJEKT_SCHRITTE[stand.schritt]} data-aufgabe-id={`projekt-${p.id}-${stand.schritt + 1}`} data-aufgabe-text={PROJEKT_SCHRITTE[stand.schritt]}><header className={styles.schrittTitel}><span>SCHRITT {stand.schritt + 1} VON 6</span><h2>{PROJEKT_SCHRITTE[stand.schritt]}</h2></header>
       {stand.begleitet ? <aside className={styles.begleitung}><strong>Dein nächster Gedanke</strong><p><GlossarText text={p.hilfen[stand.schritt]} onBegriff={begriff}/></p></aside> : <details className={styles.begleitung} onToggle={e => { if (e.currentTarget.open && !aktuell.current.hilfen.includes(`begleitung:${stand.schritt}`)) speichern(hilfe(aktuell.current, `begleitung:${stand.schritt}`)); }}><summary>Ich brauche einen Hinweis zu diesem Schritt</summary><p><GlossarText text={p.hilfen[stand.schritt]} onBegriff={begriff}/></p></details>}
       {stand.schritt === 0 && <ProjektAktivitaet name="auftrag" projekt={p} stand={stand} onAntwort={antwortAendern} onPruefen={aktivitaetPruefen} onBegriff={begriff}/>}

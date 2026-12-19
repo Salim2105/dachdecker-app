@@ -1,4 +1,5 @@
 "use client";
+import { FilmPaar } from "@/components/video/FilmPaar";
 
 import { useMemo, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
@@ -118,6 +119,7 @@ function RechenBlock({ id, titel, eingaben, berechne, skizze, hinweis, lf, werte
   const Ueberschrift = compact ? "h3" : "h2";
   return <Block>
     <Ueberschrift className="text-lg font-semibold">{titel}</Ueberschrift>
+    {!compact && <FilmPaar bereich="rechner" ziel={id} versucht={false} />}
     <RechenSkizze art={skizze} />
     {eingaben.map((f) => <Feld key={f.id} label={f.label} einheit={f.einheit} wert={werte[f.id] ?? ""} onWert={(v) => onWert(f.id, v)} fehler={fehler[f.id]} hilfe={f.hilfe} />)}
     {modellFehler && <p role="alert" className="mt-3 rounded-xl border p-3 text-sm" style={{ borderColor: "var(--bad, #b42318)", color: "var(--bad, #b42318)" }}>{modellFehler}</p>}
@@ -152,6 +154,7 @@ function UWertRechner({ entwurf, set, compact }: { entwurf: RechnerEntwurf; set:
   const Ueberschrift = compact ? "h3" : "h2";
   return <Block>
     <Ueberschrift className="text-lg font-semibold">U-Wert des Bauteils</Ueberschrift>
+    {!compact && <FilmPaar bereich="rechner" ziel="uwert" versucht={false} />}
     <RechenSkizze art="uwert" />
     <Auswahl label="Richtung des Wärmestroms" wert={entwurf.felder.rsiId} optionen={RSI_WERTE} onWert={(id) => set({ felder: { ...entwurf.felder, rsiId: id } })} />
     <div className="mt-4 flex flex-col gap-3">{schichten.map((s, i) => <fieldset key={s.id} className="min-w-0 rounded-xl border p-3" style={{ borderColor: "var(--border)" }}>

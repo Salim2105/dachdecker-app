@@ -1,0 +1,145 @@
+.start {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(235px, 100%), 1fr));
+  gap: 0.9rem;
+  margin: 1.2rem 0;
+}
+.start button,
+.info,
+.kap {
+  color: var(--text);
+  padding: 1.2rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 1.1rem;
+  overflow-wrap: anywhere;
+}
+.start button {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  text-align: left;
+  gap: 0.45rem;
+  background: linear-gradient(130deg, #163d59, #166460);
+  color: #fff;
+}
+.start button + button {
+  background: linear-gradient(130deg, #1d374d, #345072);
+}
+.start strong,
+.pfad h1 {
+  font-size: clamp(1.23rem, 2.4vw, 1.72rem);
+  line-height: 1.22;
+  font-weight: 780;
+  letter-spacing: -0.03em;
+}
+.start span {
+  font-weight: 680;
+  color: #ffce9d;
+  margin-top: 0.32rem;
+}
+.start progress {
+  width: 100%;
+  height: 0.65rem;
+  accent-color: #72e5c7;
+}
+.pfad {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+.row,
+.ober {
+  display: flex;
+  gap: 0.65rem;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.ober div {
+  flex: 1 1 270px;
+}
+.ober svg {
+  width: min(185px, 42vw);
+}
+.ober small {
+  display: block;
+  color: var(--text-muted);
+  margin-bottom: 0.35rem;
+}
+.link,
+.kap button {
+  color: var(--text);
+  background: var(--surface-2);
+  border-radius: 0.9rem;
+  border: 1px solid var(--border);
+  min-height: 44px;
+  padding: 0.68rem 0.9rem;
+}
+.link[aria-pressed="true"],
+.kap b {
+  color: var(--accent);
+  font-weight: 750;
+}
+.link[aria-pressed="true"] {
+  border-color: var(--accent);
+}
+.kap summary {
+  font-weight: 680;
+  cursor: pointer;
+}
+.kap button {
+  width: 100%;
+  text-align: left;
+  margin-top: 0.55rem;
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.kap button small {
+  margin-left: auto;
+  color: var(--text-muted);
+}
+.kap button:hover,
+.link:hover,
+.start button:hover {
+  border-color: var(--accent);
+}
+.info {
+  display: grid;
+  gap: 0.75rem;
+  line-height: 1.6;
+}
+.info textarea {
+  display: block;
+  padding: 0.6rem;
+  width: 100%;
+  background: var(--surface-2);
+  border-radius: 0.6rem;
+  border: 1px solid var(--border);
+}
+.modell {
+  border: none;
+  display: block;
+  width: 100%;
+  border-radius: 1.12rem;
+  background: #0b2132;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .belohnt {
+    animation: decken 0.56s ease-out;
+  }
+  @keyframes decken {
+    from {
+      opacity: 0;
+      translate: 0 -16px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+}

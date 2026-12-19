@@ -1,0 +1,97 @@
+:root {
+  color-scheme: dark;
+  --text: #f0f8fc;
+  --muted: #b6cfdc;
+  --jade: #85e6d0;
+  --kupfer: #ffb789;
+  --linie: #36546a;
+  --tinte: #0a2335;
+  font: 100%/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  background: #0a1f31;
+  color: var(--text);
+}
+* { box-sizing: border-box }
+body { margin: 0; min-height: 100vh; background: radial-gradient(ellipse at 75% -30%,#174b60,transparent 58%) }
+header, main, footer { max-width: 88rem; width: 93%; margin: auto }
+header, footer, .intro, .zeile, .brand, .steuerung { display:flex; align-items:center; gap: .6rem; flex-wrap: wrap }
+header, .intro, footer, .zeile { justify-content: space-between }
+header { padding: 1.15rem 0; border-bottom: 1px solid var(--linie) }
+.brand { font-size: 1.18rem; letter-spacing: -.025em }
+.brand span, .label, a { color:var(--jade) }
+.private { display:flex; font-size:.875rem; align-items:center; gap:.55rem; color: var(--muted) }
+.private::before { content:""; width:.5rem; height:.5rem; background:var(--kupfer); border-radius:50% }
+.intro { margin: 1.8rem 0 1.25rem }
+p { margin:.35rem 0; color:var(--muted) }
+h1,h2 { text-wrap:balance; margin:0; line-height:1.13; letter-spacing:-.03em }
+h1 { font-size:clamp(1.7rem,3vw,2.4rem) }
+h2 { font-size:clamp(1.28rem,2.1vw,1.8rem); margin:.6rem 0 1.1rem }
+aside h2 { font-size:1.42rem }
+#fortschritt { color: var(--jade); font-weight:600; font-size:.94rem }
+button, select, input { border:1px solid var(--linie); background:#18384f; font:inherit; border-radius:.72rem; color:inherit; min-height:2.8rem; padding:.53rem .8rem; min-width:0 }
+select, button, label:has(input[type=checkbox]) { cursor:pointer }
+button { font-weight:650; line-height:1.35 }
+:focus-visible { outline:.2rem solid #ffcf91; outline-offset:.18rem }
+a { text-underline-offset:.2rem }
+button:hover, select:hover, label:has(input[type=checkbox]):hover { border-color:var(--jade) }
+button[aria-pressed=true], label:has(input:checked) { background:#143f49; border-color:var(--jade); color:var(--jade) }
+nav { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.9rem; margin-bottom:1.35rem }
+nav button { display:flex; align-items:center; gap:.9rem; padding:.9rem 1rem; text-align:left; font-size:1.06rem; background:#112d43; border-radius:1rem }
+nav svg { width:2.1rem; flex-shrink:0; stroke:var(--jade); fill:none; stroke-width:1.7; stroke-linejoin:round; stroke-linecap:round }
+nav small { display:block; font-size:.88rem; color:var(--muted); font-weight:450; margin-top:.15rem }
+nav button[aria-pressed=true] { box-shadow:inset 0 0 0 1px var(--jade) }
+#arbeit:not([hidden]) { display:grid; grid-template-columns:minmax(0,1.84fr) minmax(20rem,1fr); align-items:start; gap:1.1rem }
+article, aside { background:#102b40; border:1px solid var(--linie); padding:clamp(1rem,1.65vw,1.55rem); border-radius:1.25rem; min-width:0 }
+.label { font-size:.82rem; font-weight:750; letter-spacing:.085em; text-transform: uppercase }
+#phase.b,#hinweis,.hilfe { color:var(--kupfer) }
+#dauer { font-size:.94rem; font-variant-numeric:tabular-nums; color:var(--muted) }
+video { display:block; width:100%; aspect-ratio:16/9; border-radius:.8rem; background:#071a29 }
+.steuerung { margin-top:.88rem; gap:.5rem; flex-wrap:nowrap }
+#kapitel { flex:1; text-overflow:ellipsis }
+#tempo { flex-shrink:0 }
+.extras, #reset, .meta, footer { font-size:.89rem; color:var(--muted) }
+.text { font-weight:500; margin:0; padding:0; border:0; background:none; color:var(--muted); text-decoration:underline; text-underline-offset:.2rem }
+.text:hover { color:var(--text) }
+#reset { min-height:1.75rem }
+#wechsel, #analyse, .haupt { display:block; width:100%; padding:.86rem }
+#wechsel[hidden],#analyse[hidden] {display:none}
+#wechsel {margin-top:.65rem}
+.haupt { background:var(--jade); color:#062b32; border-color:transparent; margin-top:1rem }
+.haupt:hover { background:#abf2e3 }
+#analyse { margin-top:.7rem; color:var(--kupfer); background:transparent; border-color:#916b58 }
+#analyse:hover { background:#3a3637 }
+fieldset { padding:0; margin:.8rem 0 0; border:none; display:grid; gap:.53rem; min-inline-size:0 }
+label { display:flex; align-items:center; gap:.75rem; border-radius:.72rem; border:1px solid var(--linie); background:#112f46; padding:.63rem .77rem; line-height:1.32 }
+input[type=checkbox] { margin:0; min-height:auto; width:1.2rem; height:1.2rem; flex-shrink:0; accent-color:var(--jade) }
+label:has(input[type=text]) { justify-content:space-between; flex-wrap:wrap }
+input[type=text] { width:6rem; background:#0a2335; padding:.4rem; text-align:center; font-variant-numeric:tabular-nums }
+#motiv img, #motiv svg { border-radius:.75rem; width:100%; max-height:11rem; object-fit:contain; background:#19394f }
+#motiv img {object-fit:cover}
+#motiv p { margin:.45rem 0 }
+#feedback:not(:empty), #meldung:not(:empty) { border-left:.2rem solid currentColor; padding-left:.75rem; color:var(--kupfer); margin:.85rem 0 }
+#feedback.gut:not(:empty) { color:var(--jade) }
+#hinweis { font-size:.88rem; margin-top:.6rem }
+.meta { margin:1.4rem 0 }
+footer { border-top:1px solid var(--linie); padding:1.1rem 0 2rem }
+@media(max-width:60rem) {
+  #arbeit:not([hidden]) { grid-template-columns:100% }
+  nav button { padding:.76rem; flex-direction:column; text-align:center; gap:.36rem }
+  nav svg { width:1.7rem }
+}
+@media(max-width:40rem) {
+  header { gap:.28rem; padding:.8rem 0 }
+  .brand { font-size:1rem }
+  .private { font-size:.8rem }
+  .intro { margin:1.15rem 0 }
+  nav { gap:.35rem; margin-bottom:.8rem }
+  nav button { padding:.69rem .18rem; font-size:.89rem; overflow-wrap:anywhere; border-radius:.7rem }
+  nav small { display:none }
+  #buehne { margin-inline:-.76rem }
+  .steuerung { flex-wrap: wrap }
+  #kapitel { flex-basis:100% }
+  #tempo { flex-grow:1 }
+  #ut { min-width:4rem }
+  .meta, footer { font-size:.84rem }
+}
+#titel,#frage { scroll-margin-top:1.75rem }
+#textspur { min-height:4.15em; padding:.48em .8em; margin-top:.4rem; border-radius:.6rem; text-align:center; font-size:1.04rem; color:#f8feff; background:#061b29 }
+@media(max-width:40rem) { #textspur { min-height:5.5em } }

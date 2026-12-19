@@ -1,0 +1,56 @@
+.paar {
+  margin: 0.85rem 0;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.paar summary {
+  padding: 0.85rem 1rem;
+  cursor: pointer;
+  font-weight: 650;
+}
+.paar summary span {
+  display: inline-block;
+  margin-left: 0.45rem;
+  color: var(--text-muted);
+  font-weight: 450;
+  font-size: 0.88em;
+}
+.inhalt {
+  display: grid;
+  gap: 0.68rem;
+  padding: 0 1rem 1rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+.inhalt p,
+.inhalt small {
+  color: var(--text-muted);
+  font-size: 0.88rem;
+}
+.auswahl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.auswahl button,
+.schliessen {
+  background: var(--accent-soft);
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 0.68rem 0.82rem;
+  border-radius: 0.8rem;
+  font-size: 0.94rem;
+  min-height: 2.75rem;
+  cursor: pointer;
+  font-weight: 600;
+}
+.auswahl button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+.auswahl button {
+  flex: 1 1 11rem;
+}

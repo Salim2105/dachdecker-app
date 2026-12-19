@@ -2,6 +2,8 @@ import Link from "next/link";
 import { getLernfeld, getAufgaben, getLernfelder } from "@/lib/content";
 import { LernwerkstattKurs } from "@/components/LernwerkstattKurs";
 import { LernLink } from "@/components/LernLink";
+import { LernvideoKurs } from "@/components/video/LernvideoKurs";
+import { getCurriculum } from "@/lib/curriculum";
 import { lernspieleFuer } from "@/lib/lernspieleInhalte";
 
 export default async function LernfeldDetailPage({
@@ -24,6 +26,9 @@ export default async function LernfeldDetailPage({
   }
 
   const aufgaben = getAufgaben(lf);
+  const videoLerninhalte = getCurriculum(lf)?.kapitel.flatMap(k => k.einheiten.map(e => ({
+    id: e.id, titel: e.titel, kapitelId: k.id, kapitel: k.titel,
+  }))) ?? [];
 
   return (
     <div>
@@ -63,6 +68,8 @@ export default async function LernfeldDetailPage({
         className="mt-5 inline-flex min-h-12 items-center gap-3 rounded-xl border px-5 py-3 font-semibold"
         style={{ borderColor: "var(--border)", background: "var(--surface)" }}
       ><span aria-hidden="true">◇</span> Lernspiele <span aria-hidden="true">→</span></LernLink>}
+
+      <LernvideoKurs lernfeldId={lf} einheiten={videoLerninhalte} />
 
       <LernwerkstattKurs lfId={lf} />
 

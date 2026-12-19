@@ -1,4 +1,6 @@
 "use client";
+import { FilmPaar } from "@/components/video/FilmPaar";
+import { Fachvideos } from "@/components/video/Fachvideos";
 import { useState } from "react";
 import type { DrawAufgabe, Bewertung } from "@/content/schema";
 import { DrawCard } from "@/components/aufgaben/DrawCard";
@@ -18,8 +20,8 @@ export function ZeichnenBereich() {
 
   function aktualisiereLauf(neu: ZeichenLauf | null) {
     setLauf(neu);
-    try { speichereZeichenLauf(neu); setSpeicherFehler(""); }
-    catch { setSpeicherFehler("Der Zeichenlauf konnte nicht gespeichert werden. Deine einzelnen Entwürfe bleiben bei ihren Aufgaben."); }
+    try { speichereZeichenLauf(neu); setSpeicherFehler(""); return true; }
+    catch { setSpeicherFehler("Der Zeichenlauf konnte nicht gespeichert werden. Deine einzelnen Entwürfe bleiben bei ihren Aufgaben."); return false; }
   }
 
   const starte = (aufgaben: DrawAufgabe[]) => {
@@ -46,6 +48,8 @@ export function ZeichnenBereich() {
           {lf ? `LF ${lf.nr} · ${lf.titel}` : aktuell.lernfeld}
         </p>
 
+        <FilmPaar bereich="zeichnen" ziel={aktuell.id} versucht={beantwortet}
+          onHilfe={() => aktualisiereLauf({...lauf, filmHilfen: [...new Set([...(lauf.filmHilfen ?? []), aktuell.id])]})} />
         <DrawCard
           key={aktuell.id}
           aufgabe={aktuell}
@@ -53,7 +57,7 @@ export function ZeichnenBereich() {
           onErgebnis={(b: Bewertung) => {
             if (beantwortet) return;
             aktualisiereLauf({ ...lauf, bewertungen: { ...lauf.bewertungen, [aktuell.id]: b } });
-            bewerte(aktuell.id, b, { selbstBewertet: true });
+            bewerte(aktuell.id, b, { selbstBewertet: true, mitHilfe: lauf.filmHilfen?.includes(aktuell.id) });
           }}
         />
 
@@ -83,9 +87,10 @@ export function ZeichnenBereich() {
         Mit Maus, Trackpad oder Tastatur zeichnen – oder ein Papierfoto mit der Musterlösung vergleichen. Deine Entwürfe bleiben erhalten; die Bewertung erfolgt durch dich.
       </p>
 
+      <Fachvideos fach="zeichnen" ziele={[{ id: "massstab", titel: "Zeichenaufgaben" }, ...alle.map(a => ({ id: a.id, titel: a.thema }))]} />
       {lauf && <button onClick={() => setAktiv(true)} className="mt-4 min-h-14 w-full rounded-xl border p-3 text-left font-medium" style={{ borderColor: "var(--accent)", background: "var(--surface-2)" }}>Zeichenlauf fortsetzen · {lauf.index + 1} von {lauf.ids.length}</button>}
       {speicherFehler && <p role="alert" className="mt-3 text-sm" style={{ color: "var(--bad)" }}>{speicherFehler}</p>}
-      <div className="mt-4 flex flex-col gap-2">
+      <div id="massstab" className="mt-4 flex flex-col gap-2">
         <button
           onClick={() => starte(zieheAufgaben(alle, alle.length))}
           className="rounded-xl py-3 font-medium"
@@ -126,6 +131,7 @@ export function ZeichnenBereich() {
             return (
               <button
                 key={a.id}
+                id={a.id}
                 onClick={() => starte([a])}
                 className="rounded-[var(--r-lg)] border p-4 text-left transition-transform active:scale-[0.99]"
                 style={{ borderColor: "var(--border)", background: "var(--surface)", boxShadow: "var(--shadow-sm)" }}
