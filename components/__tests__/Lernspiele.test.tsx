@@ -120,7 +120,7 @@ it("wechselt die Begleitung ohne Antwortverlust und erhält den Hilfevermerk bei
   const ansicht = render(<Lernspiele lfId="lf01"/>);
   const feld = await screen.findByLabelText<HTMLInputElement>("Errechnete wirkliche Länge");
   fireEvent.change(feld, { target: { value: "6," } });
-  const button = (name: string) => screen.getByRole("button", { name });
+  const button = (name: string | RegExp) => screen.getByRole("button", { name });
   expect(ladeLernspielStand("lf01-plan")?.hilfen["plan-1"] ?? []).toEqual([]);
   fireEvent.click(button("Mit Begleitung"));
   expect(screen.getByText("So gehst du vor")).toBeDefined();
