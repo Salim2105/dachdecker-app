@@ -4,6 +4,7 @@ import { LernwerkstattKurs } from "@/components/LernwerkstattKurs";
 import { LernLink } from "@/components/LernLink";
 import { LernvideoKurs } from "@/components/video/LernvideoKurs";
 import { getCurriculum } from "@/lib/curriculum";
+import { spielpfadZiel } from "@/lib/spielpfad";
 import { lernspieleFuer } from "@/lib/lernspieleInhalte";
 
 export default async function LernfeldDetailPage({
@@ -27,7 +28,7 @@ export default async function LernfeldDetailPage({
 
   const aufgaben = getAufgaben(lf);
   const videoLerninhalte = getCurriculum(lf)?.kapitel.flatMap(k => k.einheiten.map(e => ({
-    id: e.id, titel: e.titel, kapitelId: k.id, kapitel: k.titel,
+    id: e.id, titel: e.titel, kapitelId: k.id, kapitel: k.titel, mission: spielpfadZiel(e.id, lf),
   }))) ?? [];
 
   return (

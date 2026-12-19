@@ -10,7 +10,7 @@ import {
 } from "@/lib/lernvideo";
 import styles from "./LernvideoKurs.module.css";
 
-type Zuordnung = { id: string; titel: string; kapitelId: string; kapitel: string; href?: string };
+type Zuordnung = { id: string; titel: string; kapitelId: string; kapitel: string; href?: string; mission?: string | null };
 const standKey = (v: Lernvideo) => `lernvideo-stand-${v.lernfeldId}-${v.id}`;
 const zuordnungKey = (v: Lernvideo) => `lernvideo-zuordnung-${v.lernfeldId}-${v.id}`;
 const leseStand = (v: Lernvideo) => leseVideostand(appStorage.getItem(standKey(v)), v.dauer);
@@ -94,6 +94,7 @@ function Videothek({ videos, einheiten }: { videos: Lernvideo[]; einheiten: Zuor
   // Only the list is filtered. Chapter numbers, player and progress belong to the full course.
   const einheitVon = (v: Lernvideo) => einheiten.find(e => e.id === zuordnungen[v.id]);
   const ziel = aktiv && einheitVon(aktiv);
+  const mission = ziel?.mission;
   const formate = [...new Set(videos.map(format))];
   const treffer = videos.map((v, i) => ({ v, nummer: i + 1, stand: staende[v.id], einheit: einheitVon(v) }))
     .filter(({ v, stand, einheit }) => {
@@ -141,6 +142,7 @@ function Videothek({ videos, einheiten }: { videos: Lernvideo[]; einheiten: Zuor
             <LernLink className={styles.knopf} href={ziel.href ?? `/lernen/${aktiv.lernfeldId}#${ziel.id}`}>
               {ziel.href ? "Zur Übung · " + ziel.titel : "Passenden Lerninhalt öffnen"}
             </LernLink>}
+          {mission && <LernLink className={styles.knopf} href={mission}>Im Spielpfad anwenden</LernLink>}
           {naechstes && <button className={`${styles.knopf} ${styles.hauptaktion}`} type="button" onClick={() => waehlen(naechstes)}>Nächstes Kapitel</button>}
         </div>
         {!einheiten.some(e => e.href) && <details className={styles.zuordnung}>

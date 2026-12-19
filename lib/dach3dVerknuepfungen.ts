@@ -1,3 +1,4 @@
+import { EINHEITS_DETAILS } from "@/lib/lernDachZiele";
 import { getDachDetail } from "@/lib/dach3dInhalte";
 import { dachMedien } from "@/lib/dach3dMedien";
 import type { DachDeckung, DachForm, DachMedienRef } from "@/lib/dach3dTypen";
@@ -55,11 +56,18 @@ const LEKTIONS_DETAILS: Record<string, { form: DachForm; detailId: string }[]> =
   "lf07-l06": [{ form: "flachdach", detailId: "f03" }],
   "lf07-l12": [{ form: "flachdach", detailId: "f04" }],
 };
-export function lernDachVerweise(lektionIds: readonly string[]) {
+export function lernDachVerweise(lektionIds: readonly string[], einheitId?: string) {
   const gesehen = new Set<string>();
-  return lektionIds.flatMap(id => LEKTIONS_DETAILS[id] ?? []).filter(ref => {
-    const key = `${ref.form}-${ref.detailId}`;
-    if (gesehen.has(key)) return false;
-    gesehen.add(key); return true;
-  }).map(ref => ({ ...ref, titel: getDachDetail(ref.detailId)!.titel, href: `/projekte#dach-${ref.form}-${ref.detailId}` }));
+  const standard = lektionIds.flatMap(id => LEKTIONS_DETAILS[id] ?? []).map(ref => ({
+    ...ref, deckung: (ref.form === "flachdach" ? "warmdach" : "falzziegel") as DachDeckung, beobachtung: "",
+  }));
+  const ziele = [...(einheitId ? EINHEITS_DETAILS[einheitId] ?? [] : []), ...standard];
+  return ziele.flatMap(ref => {
+    const detail = getDachDetail(ref.detailId);
+    const key = [ref.form, ref.deckung, ref.detailId].join("-");
+    if (!detail?.formen.includes(ref.form) || gesehen.has(key)) return [];
+    gesehen.add(key);
+    const query = ref.deckung === "biber-doppel" ? "?deckung=biber-doppel" : "";
+    return [{ ...ref, titel: detail.titel, href: `/projekte${query}#dach-${ref.form}-${ref.detailId}` }];
+  });
 }

@@ -40,6 +40,12 @@ export function gueltigerEinstieg(lf: string, id: string) {
       (id.startsWith("mission-") && missionen(lf).some((e) => "mission-" + e.id === id)))
   );
 }
+/** Only a real unit with an activity may open a mission. Private video identifiers are not routes. */
+export function spielpfadZiel(einheit: string, bereich = einheit.split("-")[0]) {
+  const ziel = "mission-" + einheit;
+  return einheit.startsWith(bereich + "-") && ziel.startsWith("mission-lf") &&
+    gueltigerEinstieg(bereich, ziel) ? `/lernen/${bereich}/spiele#${ziel}` : null;
+}
 export type MissionStand = {
   antwort: AktivitaetAntwort;
   geprueft: boolean;

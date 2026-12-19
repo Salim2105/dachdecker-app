@@ -45,9 +45,9 @@ export function themenAngeboteFuer(einheit: Pick<LernEinheit, "id" | "lektionIds
       id: film.id, art: "Film", titel: film.titel, beschreibung: "Den passenden Handgriff als steuerbaren 3D-Lernfilm ansehen.", href: `/projekte?medium=film#${e.id}`,
     });
   }
-  for (const ref of lernDachVerweise(einheit.lektionIds)) {
-    angebote.push({ id: `modell-${ref.form}-${ref.detailId}`, art: "3D-Modell", titel: ref.titel, beschreibung: "Bauteil und Aufbau am Lehrdach untersuchen.", href: ref.href });
-    const deckung = ref.form === "flachdach" ? "warmdach" : "falzziegel";
+  for (const ref of lernDachVerweise(einheit.lektionIds, einheit.id)) {
+    angebote.push({ id: `modell-${ref.form}-${ref.deckung}-${ref.detailId}`, art: "3D-Modell", titel: ref.titel, beschreibung: ref.beobachtung || "Bauteil und Aufbau am Lehrdach untersuchen.", href: ref.href });
+    const deckung = ref.deckung;
     const film = getDachPraxisVideo(ref.form, deckung, ref.detailId);
     if (film && praxisVideoMedien(film).video) angebote.push({
       id: film.id, art: "Film", titel: film.titel, beschreibung: "Den zugehörigen Aufbau als 3D-Lernfilm nachvollziehen.", href: `/projekte?medium=film&deckung=${deckung}#dach-${ref.form}-${ref.detailId}`,
