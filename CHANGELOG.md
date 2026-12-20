@@ -1,5 +1,15 @@
 # Änderungen
 
+## 0.24.0-dev.1 · Werkstatt und Kurszugänge
+
+- Kurse mit 347 passenden Spielpfadmissionen sowie 148 Film- und 147 Modellzugängen. Alle 18 beruflichen Lernfelder öffnen ihr eigenes Spiel. Aus dem Kurs wird die zum Film passende Deckung aufgerufen.
+- Neue Übungsrunden zu 104 Dachdetailfilmen und acht Handgriffen. Eigene Versuche und Begleitung sind umschaltbar, Korrekturen und Wiederholungen möglich. Die Kamera liegt außerhalb der eingebetteten Modellfläche. Neue Materialoberflächen und Werkzeugdetails in den Praxisszenen.
+- 23 Lernspiele mit Begleitung pro Auftrag. Ein Moduswechsel erhält die Eingaben, die Nutzung der Hilfe wird gespeichert. Erneut beginnen und den letzten Neustart rückgängig machen. Acht neue LF7-Missionen mit drei Bauplänen. Gemeinsame Geometrie für Rohr, Anschluss und Wasserweg.
+- Projektgedächtnis, Medieninventur mit SHA-256, lokales Sicherungswerkzeug und automatische Prüfungen im Entwicklungszweig. Der GitHub-Workflow enthält keine Bereitstellung.
+- 1.915 App-Tests erfolgreich, zehn weitere Node-Tests bestanden. Eine Vorschau mit sechs fehlenden privaten Mustern wurde übersprungen. Vier Tests des Kopierwerkzeugs bestanden. TypeScript, Produktionsbuild und statischer Export erfolgreich. ESLint meldet zwei bestehende Warnungen und keine Fehler.
+- Browserprüfung in Chromium mit WebGL. Alle 18 Kurswege und 24 neuen LF7-Lösungen, Bedienung per Tastatur, Maus und simuliertem Touch, Abbruch, Neustart, Pause und wiederholte Regenprüfung. 390, 760 und 1280 Pixel, Hell- und Dunkelmodus, 130 Prozent Schriftgröße. Die 160 Einstellungen der bisherigen LF7-Aufgaben sind geprüft. Identische Eingaben ergeben bei 17 Gefällestufen denselben Aufbau in beiden Plänen. Die Zielwerte 20 und 30 mm werden getrennt bewertet.
+- Offlineprobe nach vollständigem Laden von 3.071 Cache-Einträgen. LF4, LF7 und LF17 ließen sich ohne Netzwerk bis zum 3D-Spiel öffnen. Große Medienpakete und echte Mac-Geräte sind separat zu prüfen.
+
 ## 0.23.0
 
 - Spielpfade mit 347 Aktivitäten und 18 animierten Werkplätzen. Wiederherstellung auf 0.21.0 mit 21 geänderten und 62 neuen Dateien. Verifizierter Tag v0.23.0.

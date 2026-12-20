@@ -4,6 +4,10 @@
 
 Verbesserungen gelten ab dem ersten Schritt für alle fachlich passenden Bereiche. LF7 ist ein ausführliches Beispiel. Vor jeder Änderung die betroffenen Lerneinheiten, Filmtypen, Zeichnungen, Rechner und Prüfungsaufgaben betrachten. [Die Übersicht je Lernfeld](docs/lernfelder-ausbau.md) enthält konkrete Werkstücke, Handlungen, Fehler und Filmwünsche. Eine Verbindung braucht eine sachliche Begründung. Wo kein entsprechender Film existiert, die Lücke benennen.
 
+## Zwischenstand 0.24.0-dev.1
+
+Die [Abdeckung](docs/abdeckung-0.24.md) zeigt die vorhandenen Kurswege und Lücken. Die acht LF7-Aufträge, Filmübungen und der Einstieg in die Werkstatt aller 18 beruflichen Lernfelder sind umgesetzt. Die vollständige Montage mit Übernahme eigener Bauteile über mehrere Aufträge, der Ausbau der Lernhilfen und die fachliche Freigabe stehen aus. Die [nächste konkrete Aufgabe](PROJEKTSTATUS.md) und die folgenden Ziele bei jedem Schritt abgleichen.
+
 ## Ausbaustufen
 
 | Stand | Geplanter Nutzen und überprüfbares Ergebnis |

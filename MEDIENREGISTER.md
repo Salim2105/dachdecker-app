@@ -1,6 +1,6 @@
 # Medienbestand der Dachdecker Academy
 
-Stand der Inventur ist der wiederhergestellte Quellstand 0.23.0. Das [maschinenlesbare Register](docs/medienregister.json) beschreibt 3.399 Mediendateien mit 500.744.107 Bytes. Alle SHA-256-Werte stimmen mit der Erstaufnahme überein. Für Dachmodelle und Praxisfilme hat die Prüfung außerdem die vorhandenen Projektkataloge abgeglichen. Die privaten Videoarchive werden getrennt geführt.
+Die Medien aus 0.23.0 wurden mit 0.24.0-dev.1 erneut abgeglichen. Die neuen Übungen verwenden bestehende Medien. Die [direkten Zugänge pro Lernfeld](docs/abdeckung-0.24.md) sind getrennt von den Fachbezügen der Dateien erfasst. Das [maschinenlesbare Register](docs/medienregister.json) beschreibt 3.399 Mediendateien mit 500.744.107 Bytes. Alle SHA-256-Werte stimmen mit der Erstaufnahme überein. Für Dachmodelle und Praxisfilme hat die Prüfung außerdem die vorhandenen Projektkataloge abgeglichen. Die privaten Videoarchive werden getrennt geführt.
 
 ## Was zur App gehört
 
@@ -75,6 +75,12 @@ python3 scripts/medieninventar.py --erstellen --register docs/medienregister-kan
 ```
 
 ### Private Sicherung
+
+Für eine neue Kopie auf dem Mac im Projektordner `python3 -B scripts/medien_sichern.py` ausführen. Erst den Ordner mit den Original-ZIPs auswählen, dann einen privaten Ordner auf einem zweiten Datenträger. Alternativ mehrere Quellen mit `--quelle "Ordner"` und den Zielordner mit `--ziel "Ordner"` angeben. Es werden nur die sechs genannten Namen direkt in diesen Ordnern geprüft. Das Werkzeug arbeitet lokal, benötigt keine Zugangsdaten und lädt nichts hoch. Ein gewählter synchronisierter Ordner kann von anderen Programmen hochgeladen werden. Daher einen geschützten Speicherort auswählen.
+
+Das Programm prüft Quelle, freien Platz und Kopie und verwendet je Lauf einen neuen Unterordner. Es überspringt abweichende Dateien. Rückgabewert 0 bedeutet vollständige Archivkopie, 2 einen geprüften Teilbestand und 1 einen Abbruch. Nur ein abgeschlossener Durchlauf schreibt den Prüfbericht. Bei Abbruch können unvollständige Dateien zurückbleiben. Die Originale und frühere Kopien bleiben erhalten. Ein gemeinsames Volume ist kein Schutz vor Ausfall des Laufwerks. Nach erneutem Anschließen die Kopie nochmals mit dem oben beschriebenen strengen Befehl für den neu angelegten Unterordner prüfen.
+
+
 
 1. Original-ZIPs samt Katalogen unverändert aufbewahren. Einen privaten zweiten Datenträger und eine räumlich getrennte, verschlüsselte Kopie vorsehen. Speicherplatz, Zugriffsrechte, Größenlimits und mögliche Kosten vor Übertragung prüfen.
 2. Jeden Speicherort unabhängig mit allen sechs Archiven prüfen und Datum, Ort ohne Zugangsdaten sowie Ergebnis dokumentieren. Keine externe Sicherung allein aufgrund einer Dateiliste bestätigen.

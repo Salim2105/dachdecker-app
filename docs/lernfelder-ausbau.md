@@ -1,5 +1,7 @@
 # Dachdecker Academy · Was jedes Lernfeld für die Werkstatt braucht
 
+Den aktuellen Stand zeigt die [Abdeckung von 0.24.0-dev.1](abdeckung-0.24.md).
+
 **Ausgangsstand 0.23.0.** Die Bestandsaufnahme umfasst 402 Lerneinheiten in 99 Kapiteln. Die folgenden Aufgaben und Kameraeinstellungen sind Vorschläge für den Ausbau. Jede Zeile benennt einen geeigneten Einstieg. Die übrigen Einheiten bleiben Teil des Lernwegs.
 
 ## Bestand und Lücken

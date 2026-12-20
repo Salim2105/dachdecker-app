@@ -6,6 +6,12 @@ Git, Node.js 24 mit npm und für die Inventur Python ab 3.10 verwenden. Ein neue
 git clone --branch codex/lernverbesserungen https://github.com/Salim2105/dachdecker-app.git Academy-Neu && cd Academy-Neu && git status -sb && git log -1 --format=%H
 ```
 
+Die Vorabversion 0.24.0-dev.1 lässt sich getrennt vom weiterlaufenden Entwicklungszweig wiederherstellen. Im Klon zuerst die Tags lesen, dann einen eigenen Arbeitsordner anlegen.
+
+```sh
+git fetch origin --tags && git worktree add --detach ../Academy-024 v0.24.0-dev.1
+```
+
 Der ursprüngliche Stand 0.23.0 ist im Tag v0.23.0 enthalten. Zum unabhängigen Vergleich in einem anderen Ordner auschecken.
 
 ```sh
@@ -19,6 +25,7 @@ Die Referenzwerte der sortierten Dateilisten sind für alle 4.074 Dateien `96209
 ## Start und Prüfung
 
 ```sh
+python3 -B scripts/test_medien_sichern.py
 npm ci
 npm test -- --maxWorkers=3
 npx tsc --noEmit
