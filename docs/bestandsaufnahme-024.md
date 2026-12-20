@@ -41,3 +41,7 @@ Für jede Zeile gelten die folgenden Befunde, solange keine spezifische Abnahme 
 ## Fehlerursache
 
 Die bisherigen Reiter haben beim Wechsel die gesamte Fallwerkstatt neu erzeugt. Die erneute Anfrage der exklusiven Bearbeitungssperre kam vor der Freigabe an. Das Fenster blockierte sich selbst. Jetzt wechselt ausschließlich der Aufgabenbereich. Der Test PruefungReiter hält den laufenden Versuch fest und prüft zusätzlich die Sperrwirkung für ein zweites Fenster.
+
+## Nach der Korrektur in 0.24.0-dev.2
+
+Alle 48 Einstiege durchliefen die gleiche Probe ohne Fehler. In der Prüfung bleibt die Fenstersperre beim Reiterwechsel im übergeordneten Bereich erhalten. Nur der Inhalt des Falls wechselt. Der Komponententest prüft zusätzlich die Sperrwirkung eines zweiten Fensters. Damit sind die hier geprüften Einstiege bedienbar. Die fachlichen und gerätespezifischen Prüfungen bleiben offen.

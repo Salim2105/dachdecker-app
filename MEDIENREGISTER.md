@@ -86,3 +86,17 @@ Das Programm prüft Quelle, freien Platz und Kopie und verwendet je Lauf einen n
 2. Jeden Speicherort unabhängig mit allen sechs Archiven prüfen und Datum, Ort ohne Zugangsdaten sowie Ergebnis dokumentieren. Keine externe Sicherung allein aufgrund einer Dateiliste bestätigen.
 3. Für eine Wiederherstellungsprobe einen leeren privaten Ordner verwenden. Die geprüften Originale dort einlesen, Dateianzahl und Einzelprüfsummen mit den jeweiligen Paketkatalogen abgleichen und Bild, Ton, Untertitel, Vorschaubild und Kapitelzuordnung stichprobenartig je Serie prüfen. Vor einem Import den persönlichen Lernstand exportieren.
 4. Rechte je Quelle dokumentieren. Für die Schriften liegt die SIL OFL 1.1 in public/fonts vor, für das HDR-Licht nennt scripts/dach3d/STUDIO.md CC0. Diese Hinweise treffen keine Aussage über die Freigabe der übrigen Medien. Private Pakete gehören außerhalb von public und des Web-Exports.
+
+## Abgleich in 0.24.0-dev.2
+
+Erneut 3.399 Mediendateien ohne Abweichung und das Original von Spiele23.zip bestätigt. Keines der fünf externen Videoarchive lag vor. Die 112 aktiven internen Filme bleiben die einzige hier geprüfte Quelle für den Vergleich der Filmdateien. Die Anzahl unterschiedlicher Filme über alle Quellen bleibt offen.
+
+Nach der getrennten Sicherung die unveränderten ZIPs in einem privaten Ordner prüfen. Das Werkzeug benötigt Python ab 3.10, Node.js 24 mit den installierten Projektabhängigkeiten, ffmpeg und ffprobe. Das Ziel muss neu sein und außerhalb von Git liegen. Für mehrere Quellordner die Option --quelle wiederholen.
+
+```sh
+python3 -B scripts/academy_medien.py --quelle "$HOME/Downloads" --ziel "$HOME/Academy-Pruefung-0242" --komplett
+```
+
+Der Lauf prüft die Archivprüfsummen, Kataloge, Zuordnungen, Filmrollen der 308er-Paare, MP4, Bilder, Untertitel, Auflösung und Ton. Ohne --komplett wird nur die erste Sekunde des Films dekodiert. Abgleich.json listet Abweichungen im Bestand und identische MP4-Dateien nach SHA-256. Ähnlicher Inhalt in zwei unterschiedlichen Kodierungen erfordert Sichtprüfung. Ein Teilbestand ergibt Rückgabewert 2. Unbekannte Zuordnungen oder beschädigte Dateien stoppen den Lauf. Die Archivskripte werden nie ausgeführt.
+
+Den privaten Arbeitsordner mit den Filmen **und** den Zielordner mit den Katalogen behalten. Die Pfade in den Katalogen verweisen auf die Arbeitskopien. Die Option --mac-erstimport ist ausschließlich für eine neue Ablage ohne vorhandenen Lernvideoordner vorgesehen. Sie verlangt alle fünf Originale und vollständige Dekodierung. Vor Einsatz mit persönlichen Daten zuerst an einer separaten Mac-Installation testen. Die Probe mit einem synthetischen Film und dem lokalen Server belegt die technische Verarbeitung dieses Testpakets. Der echte Archivaufbau, der Mac-Import und die fachliche Zuordnung sind weiterhin zu prüfen.

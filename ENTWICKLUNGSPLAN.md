@@ -8,9 +8,9 @@ Der [vollständige Auftrag ab 0.24.0-dev.1](docs/entwicklungsauftrag.md) enthäl
 
 Verbesserungen gelten ab dem ersten Schritt für alle fachlich passenden Bereiche. LF7 ist ein ausführliches Beispiel. Vor jeder Änderung die betroffenen Lerneinheiten, Filmtypen, Zeichnungen, Rechner und Prüfungsaufgaben betrachten. [Die Übersicht je Lernfeld](docs/lernfelder-ausbau.md) enthält konkrete Werkstücke, Handlungen, Fehler und Filmwünsche. Eine Verbindung braucht eine sachliche Begründung. Wo kein entsprechender Film existiert, die Lücke benennen.
 
-## Zwischenstand 0.24.0-dev.1
+## Zwischenstand 0.24.0-dev.2
 
-Die [Abdeckung](docs/abdeckung-0.24.md) zeigt die vorhandenen Kurswege und Lücken. Die acht LF7-Aufträge, Filmübungen und der Einstieg in die Werkstatt aller 18 beruflichen Lernfelder sind umgesetzt. Die vollständige Montage mit Übernahme eigener Bauteile über mehrere Aufträge, der Ausbau der Lernhilfen und die fachliche Freigabe stehen aus. Die [nächste konkrete Aufgabe](PROJEKTSTATUS.md) und die folgenden Ziele bei jedem Schritt abgleichen.
+Die [Matrix](docs/werkstatt-024-2.md) dokumentiert alle 402 Einheiten und ergänzt die [Übersicht je Bereich](docs/abdeckung-0.24.md). Die LF7-Werkstatt übernimmt Eingaben zwischen Missionen. Das Rinnenprofil lässt sich auf einer geführten Bahn einsetzen. Freies Montieren aller Bauteile, die fachliche Freigabe und der praktische Gerätetest stehen aus. Die [nächste konkrete Aufgabe](PROJEKTSTATUS.md) betrifft den Stutzen.
 
 ## Ausbaustufen
 

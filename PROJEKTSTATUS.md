@@ -4,7 +4,7 @@
 
 Erneut bestätigt ist die Basis `7ee30264cda5fd304761a43abe1de87139817617` mit 4.101 geprüften Dateien und der vollständigen Sicherung von `v0.24.0-dev.1`. Der [neue Auftrag](docs/entwicklungsauftrag.md) gilt ab diesem Punkt.
 
-Die App auf `codex/lernverbesserungen` in `Salim2105/dachdecker-app` hat die Version **0.24.0-dev.1**. Das ist eine Vorabversion. Der App-Code unter `319140757abde9e4a4134634bef4c1ef4d520bc4` ist durch [GitHub Actions](https://github.com/Salim2105/dachdecker-app/actions/runs/50540295505) geprüft. Das nachfolgende Sicherungswerkzeug und die Dokumentation ändern die App nicht. Den gesamten Zwischenstand über `git rev-parse 'v0.24.0-dev.1^{commit}'` und die aktuelle Remote-Referenz prüfen. Der Standardzweig main ist älter.
+Auf `codex/lernverbesserungen` in `Salim2105/dachdecker-app` steht **0.24.0-dev.2**. Die Vorabversion enthält die [Übernahme des Werkstücks in LF7 und die Prüfung aller 402 Lernwege](docs/werkstatt-024-2.md). Die Prüfungsvorbereitung bleibt beim Reiterwechsel bedienbar. Die [Bestandsaufnahme](docs/bestandsaufnahme-024.md) zeigt den Ausgangsfehler und den Nachtest. Geändert wurden bestehende Aufträge. Es kamen 21 Glossareinträge und keine weiteren eigenständigen Lernspiele oder Prüfungsaufgaben hinzu. Versionspunkt mit `git rev-parse 'v0.24.0-dev.2^{commit}'` und der aufgelösten Remote-Referenz vergleichen. Der Standardzweig main ist älter.
 
 Das Repository ist öffentlich. Die Freigabe zur Sicherung betrifft GitHub. Eine Website wurde nicht bereitgestellt. Buchausschnitte unter public/buch und personenbezogene Hinweise in alten Dokumenten waren schon vor der Wiederherstellung im öffentlichen Verlauf. Rechte, Zugriff und Datenschutz zeitnah prüfen. Keine externen Videoarchive in Git aufnehmen.
 
@@ -22,6 +22,6 @@ Version 0.23.0 ist bei GitHub mit Tag `v0.23.0` und Commit `6e4e4f4e21f7e06235e9
 
 ## Nächster konkreter Schritt
 
-Für 0.24 die reale Montage am Materialplatz vervollständigen. Als Nächstes Halter, Rinne, Stutzen und Rohr über die Missionsgrenzen hinweg mit den eigenen Maßen übernehmen. Derzeit beginnt jede Mission an einem vorbereiteten Schulmodell. Für jedes Bauteil Greifen, Drehen, Ausrichten und Einrasten am Modell sowie Tastaturalternativen und erneut abspielbare Fehlerfolgen prüfen. Maßstab und produktspezifische Vorgaben fachlich abnehmen lassen. In anderen Lernfeldern die [passenden Arbeitsvorgänge](docs/lernfelder-ausbau.md) übernehmen.
+In LF7 als Nächstes den Stutzen am Materialplatz aufnehmen, zur eigenen Rinne führen, an der Öffnung ausrichten und die Verbindung zum Rohr prüfen. Fehlt die Rinne, muss der Stutzen eine sichtbare Ablage behalten. Das gilt auch beim Rückgängigmachen früherer Schritte. Montage, freie Bewegung und Kollisionen mit Maus, Touch und Tastatur testen. Maßstab und produktspezifische Vorgaben fachlich abnehmen lassen. In anderen Lernfeldern die [passenden Arbeitsvorgänge](docs/lernfelder-ausbau.md) übernehmen.
 
 254 Einheiten haben keinen direkten Praxisfilm. Zuerst die privaten Kataloge abgleichen. Geeignete Demonstrationen für die verbleibenden Lücken planen. Offene Schritte sind auch die Langzeitauswertung der Filmübungen, Kompetenzen und freiwillige Zusatzaufgaben, die Erprobung auf einem echten Mac mit Trackpad und Lernstandsimport sowie Unterrichtstests. Der [Entwicklungsplan](ENTWICKLUNGSPLAN.md) bleibt gültig.

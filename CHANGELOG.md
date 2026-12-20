@@ -1,6 +1,11 @@
 # Änderungen
 
-## Nach 0.24.0-dev.1
+## 0.24.0-dev.2 · Werkstück und Montage
+
+- LF7 übernimmt die eigenen Maße für acht Aufträge in drei Bauplänen. Referenzhilfe getrennt, Rinne vom Bock zur Traufe bewegen, Verschlüsse prüfen, Auslauf ausrichten und eigene Regenprobe vom Übungsfehler trennen.
+- Ansichten und Arbeitsschritte je Auftrag speichern. Schnelle Tastendrehung und Griffposition bei 130 Prozent korrigiert.
+- Fenstersperre der Prüfung beim Reiterwechsel erhalten. 48 von 48 Einstiegsproben erfolgreich.
+- 21 LF7-Fachbegriffe mit Beispielen ergänzt. Export und Verweisprüfung für 402 Einheiten, technischer Abgleich privater Videoarchive mit synthetischem Testpaket. Keine zusätzlichen Filmdateien.
 
 - Vollständigen Entwicklungsauftrag für die weiteren Arbeitsschritte nach Abschnitten gegliedert und um personenbezogene Angaben bereinigt. Ausgangsdateien und Sicherungen erneut geprüft. Die ursprüngliche Version bleibt im Tag erhalten.
 
