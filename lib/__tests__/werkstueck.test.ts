@@ -62,6 +62,13 @@ describe("Werkstück im aktuellen Bauplan",()=>{
     expect(s.antworten["lf07-regen-5"].werte.winkel).toBe("0");
     expect(letzterSchrittZurueck(s).antworten["lf07-regen-5"].werte.winkel).toBe("45");
   });
+  it("setzt ein gelöstes Profil nach dem Zurückdrehen nicht von selbst wieder ein",()=>{
+    let s=setzeSpielAuftrag(fall(0),4);
+    s=aendereSpielAntwort(s,{typ:"rinneDrehen",schritt:45});
+    s=aendereSpielAntwort(s,{typ:"wert",feld:"winkel",wert:"0"});
+    expect(werkstueckFuer(s)?.aufbau.rinne).toBe(false);
+    expect(werkstueckFuer(s)?.aufbau.sitz).toBe(false);
+  });
   it("führt den Blick im Bogen um das Modell",()=>{
     const punkt=kamerafahrt({auge:[0,1,6],ziel:[0,1,0]},{auge:[0,1,-6],ziel:[0,1,0]},.5);
     expect(Math.abs(punkt.auge[0])).toBeCloseTo(6);

@@ -187,7 +187,7 @@ function RoofSurface() {
   );
 }
 function Brackets({ slope, stellen = [-2.7, -1.6, -0.5, 0.6, 1.7, 2.8], drehen = false,
-  farbe = "#376e81" }: { slope: number; stellen?: number[]; drehen?: boolean; farbe?: string }) {
+  gesichert = false, farbe = "#376e81" }: { gesichert?: boolean; slope: number; stellen?: number[]; drehen?: boolean; farbe?: string }) {
   const top = 0.05 + slope * 3;
   return (
     <>
@@ -205,6 +205,7 @@ function Brackets({ slope, stellen = [-2.7, -1.6, -0.5, 0.6, 1.7, 2.8], drehen =
               [x, 0.04 - x * slope, 0.38],
             ]}
           />
+          {gesichert && <Box at={[x, .06 - x * slope, .325]} size={[.105, .042, .16]} color="#dfa542"/>}
           {[top - 0.04, top - 0.1].map((y) => (
             <mesh
               key={y}
@@ -459,8 +460,14 @@ function ProfilMontage({ p, hoehe, neigung, loch, winkel, montiert }: {
     </group>)}
     <group ref={gruppe} position={[0,montiert?hoehe:.66,montiert?0:2.65]}>
       <Gutter hole={loch}/>
-      {aktiv && <Html center position={[0,-.08,.4]} zIndexRange={[7,6]}>
-        <button type="button" aria-label="Rinne greifen und zur Traufe ziehen" title="Zum Einlegen ziehen oder antippen"
+      {aktiv && <Html center position={[0,-.08,.4]} zIndexRange={[7,6]}
+        calculatePosition={(objekt,kamera)=>{
+          // Wie bei den übrigen Griffen CSS-Zoom nur einmal anwenden.
+          const punkt = new T.Vector3().setFromMatrixPosition(objekt.matrixWorld).project(kamera);
+          return [(1+punkt.x)*canvas.clientWidth/2, (1-punkt.y)*canvas.clientHeight/2];
+        }}>
+        <button type="button" aria-label={montiert?"Rinne vom Halter zurück auf den Bock legen":"Rinne greifen und zur Traufe ziehen"}
+          title={montiert?"Zurück auf den Bock":"Ziehen oder antippen · Mit den Pfeiltasten drehen"}
           style={{touchAction:"none", border:"2px solid white", background:"#0a5374", color:"white",
             height:44,width:44,borderRadius:24,cursor:"grab",fontSize:24}}
           onPointerDown={e=>{
@@ -565,6 +572,7 @@ export function RinnenWerkstatt(p: PraxisProps) {
   const situation = p.werkstueck ?? rinnenSituation(v, p.antwort);
   const { stutzen: st, laub: leaf } = situation;
   const { rand, wasser: h, rohrStart, laenge, neigung, marke, ende, drehung } = rinnenGeometrie(situation);
+  const gesichert = !!plan && v.station >= 4 && !!situation.sitz && !situation.winkel;
   const flow = rinnenWasserweg(situation);
   return (
     <group>
@@ -595,9 +603,9 @@ export function RinnenWerkstatt(p: PraxisProps) {
         target={[0, rand(0), 0]}
       >
         {plan && v.station>=2 ? <>
-          <Brackets slope={neigung} stellen={[-2.7,-1.6,-0.5,0.6,1.7,2.8].filter(x => x !== plan.halter)} />
+          <Brackets slope={neigung} gesichert={gesichert} stellen={[-2.7,-1.6,-0.5,0.6,1.7,2.8].filter(x => x !== plan.halter)} />
           <Box at={[plan.halter, 0.09, -0.6]} size={[0.15,0.18,0.03]} color="#ffcc47" />
-          {situation.material === 3 && <Brackets slope={neigung} stellen={[situation.halterachse!]} drehen={situation.lage === 1} farbe="#f19739" />}
+          {situation.material === 3 && <Brackets slope={neigung} gesichert={gesichert} stellen={[situation.halterachse!]} drehen={situation.lage === 1} farbe="#f19739" />}
           {setzen && situation.material === 2 && <group position={[situation.halterachse!,0,0]}><Outlet /></group>}
           {setzen && situation.material === 1 && <mesh position={[situation.halterachse!,0,0]}><torusGeometry args={[0.16,0.04,10,32]} /><meshStandardMaterial color={accent} /></mesh>}
         </> : <Brackets slope={neigung} />}

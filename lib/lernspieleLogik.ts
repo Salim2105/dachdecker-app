@@ -93,6 +93,11 @@ export function spielAktion(v: SpielVariante, antwort: SpielAntwort, aktion: Spi
   } else if (aktion.typ === "punkt" && v.art === "winkel" && endlich(aktion.x) && endlich(aktion.y)) {
     r.werte.x = String(aktion.x); r.werte.y = String(aktion.y);
   }
+  if (v.art === "praxis" && v.modell === "lf07" && v.station === 4 &&
+      r.werte.einlegen && dezimal(antwort.werte.winkel) !== dezimal(r.werte.winkel)) {
+    // Beim Neuausrichten liegt das Profil wieder auf dem Bock.
+    r.werte.einlegen = "0";
+  }
   return r;
 }
 

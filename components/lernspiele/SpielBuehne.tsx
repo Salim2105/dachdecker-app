@@ -108,9 +108,16 @@ export function SpielBuehne(props: SpielBuehneProps) {
   const rinne = props.variante.art === "praxis" && props.variante.modell === "lf07" ? props.variante : null;
   const plan = rinne && schulplan(rinne);
   const prueflauf = plan && rinne?.station === 7;
+  const profil = props.antwort.werte;
+  const montageHinweis = Number(profil.winkel?.replace(",", ".")) !== 0 || !profil.winkel?.trim()
+    ? "Profil mit ← und → am Griff oder mit dem Regler drehen. Beim Drehen löst du die Montage."
+    : profil.einlegen === "12" ? "Rinne gesichert · Sitz der Verschlüsse prüfen"
+    : profil.einlegen === "1" ? "Rinne eingelegt · Verschluss noch offen"
+    : profil.einlegen === "2" || profil.einlegen === "21" ? "Verschluss greift nicht · Reihenfolge prüfen"
+    : "Griff vom Bock zur Traufe ziehen oder antippen";
   const anleitung = plan && rinne ? [
     "Maßband wählen · Tiefe einstellen", "Zufluss und Leistung vergleichen",
-    "Halter wählen und verschieben", "↕ Rinnenende ausrichten", "Öffnung nach oben drehen · Griff vom Bock zur Traufe ziehen oder antippen",
+    "Halter wählen und verschieben", "↕ Rinnenende ausrichten", montageHinweis,
     "↔ Stutzen unter die Öffnung schieben", "↕ Rohr auf den blauen Ring ausrichten", "Wasserweg verfolgen",
   ][rinne.station] : null;
   const diagnose = rinne && geometrie.darstellbar && laufSignal > 0 && fortschritt >= 0.99
