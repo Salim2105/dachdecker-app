@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { SpielBuehneProps } from "@/lib/lernspieleTypen";
+import { verkehrsstand, type Vorrang } from "@/lib/lf01Einweisen";
 import { schulplan } from "@/lib/lf07Missionen";
 import { rinnenSituation, rinnenWasserweg } from "@/lib/lernspieleRinne";
 import { spielGeometrie, spielVerkehr } from "@/lib/lernspieleGeometrie";
@@ -91,14 +92,43 @@ export function SpielBuehne(props: SpielBuehneProps) {
     zeitstand.current=p;setFortschritt(p);
   },[fertig]);
   useEffect(()=>{if(!props.testSignal)return;let aktiv=true;queueMicrotask(()=>{if(aktiv){meldeAblauf(0);setPosition(null);setPausiert(false);zeigeModell();}});return()=>{aktiv=false;};},[props.testSignal,meldeAblauf,zeigeModell]);
-  const laufSignal=props.testSignal+wiederholung;
-  const laufProps = {...props, testSignal:laufSignal, pausiert, tempo, position, onAblauf:meldeAblauf};
+  const nummer=props.testSignal+wiederholung;
+  const planId=props.variante.art==="baustelle" ? JSON.stringify(props.antwort.platzierung) : "";
+  const [basis,setBasis]=useState({planId,veraltet:-1});
+  if(basis.planId!==planId) {
+    // Beim Umsetzen darf eine neue Position keinen fahrenden Wagen versetzen.
+    setBasis({planId,veraltet:nummer});
+    setFortschritt(0);
+    setPausiert(false);
+  }
+  const laufSignal=basis.veraltet===nummer?0:nummer;
+  const [auftrag,setAuftrag]=useState<{lauf:number;zuerst:Vorrang;freigegeben:boolean}|null>(null);
+  const anweisung=auftrag?.lauf===laufSignal ? auftrag : null;
+  const einweisen=!!anweisung && !anweisung.freigegeben;
+  const wartet=einweisen && fortschritt>=.5;
+  const laufProps = {...props, testSignal:laufSignal, pausiert:pausiert||wartet, tempo, position, onAblauf:meldeAblauf,
+    vorrang:anweisung?.zuerst, einweisen};
   useEffect(()=>{
-    if(status!=="ersatz"||!laufSignal||pausiert)return;
+    if(status!=="ersatz"||!laufSignal||pausiert||wartet)return;
     let frame=0,last=0,aktiv=true;
-    const tick=(now:number)=>{if(!aktiv)return;if(!document.hidden){if(last)meldeAblauf(spielAblaufZeit(zeitstand.current,(now-last)/1000,false,tempo,props.variante.art==="praxis"?props.variante.dauer:7));last=now;}else last=0;if(zeitstand.current<1)frame=requestAnimationFrame(tick);};
+    const tick=(now:number)=>{
+      if(!aktiv)return;
+      if(!document.hidden){
+        if(last){
+          const t=spielAblaufZeit(zeitstand.current,(now-last)/1000,false,tempo,props.variante.art==="praxis"?props.variante.dauer:7);
+          meldeAblauf(einweisen?Math.min(.5,t):t);
+        }
+        last=now;
+      }else last=0;
+      if(zeitstand.current<1)frame=requestAnimationFrame(tick);
+    };
     frame=requestAnimationFrame(tick);return()=>{aktiv=false;cancelAnimationFrame(frame);};
-  },[status,laufSignal,pausiert,tempo,props.variante,meldeAblauf]);
+  },[status,laufSignal,pausiert,tempo,props.variante,meldeAblauf,einweisen,wartet]);
+  function starten(zuerst?:Vorrang) {
+    if(!props.bewertung&&props.onVorschau?.()===false)return;
+    setAuftrag(zuerst?{lauf:nummer+1,zuerst,freigegeben:false}:null);
+    setPosition(null);meldeAblauf(0);setPausiert(false);setWiederholung(n=>n+1);zeigeModell();
+  }
   function einzelSchritt(delta:number){
     if(!props.bewertung&&props.onVorschau?.()===false)return;
     if(laufSignal===0)setWiederholung(n=>n+1);
@@ -126,6 +156,7 @@ export function SpielBuehne(props: SpielBuehneProps) {
     ? rinnenWasserweg(props.werkstueck ?? rinnenSituation(rinne, props.antwort)).fehler
     : null;
   const verkehr=props.variante.art==="baustelle" ? spielVerkehr(props.variante,props.antwort) : null;
+  const fahrt=verkehr && verkehrsstand(verkehr,fortschritt,anweisung?.zuerst);
   const zahlText=(value:number)=>new Intl.NumberFormat("de-DE",{maximumFractionDigits:2}).format(value);
   useEffect(() => {
     const task = requestAnimationFrame(() => {
@@ -158,12 +189,30 @@ export function SpielBuehne(props: SpielBuehneProps) {
       {status === "3d" && <div className={styles.bedienhinweis}><span>{anleitung ? anleitung : rinne?.station === 1 ? "↔ Stutzen verschieben · ↕ Rohrlänge ändern" : rinne?.station === 0 ? "↕ Rinnenende ausrichten" : rinne?.felder.some(f => f.id === "montage") ? "Teile am Materialplatz antippen" : props.variante.art === "praxis" ? "Am Bauteil arbeiten · Werkzeuge darunter nutzen" : props.variante.art === "werkbank" ? "Teil wählen → Funktionsplatz antippen" : props.variante.art === "baustelle" ? "Bauteil wählen → nummerierten Platz antippen" : props.variante.art === "sicherheit" ? "Baustelle erkunden · Bereiche antippen" : props.variante.art === "winkel" ? "Punkt C auf der Messfläche setzen" : props.variante.art === "kran" ? "Radius einstellen · Traglast prüfen" : "Deine Maße werden zum 3D-Modell"}</span><small>Ziehen: drehen · 2 Finger: zoomen</small></div>}
     {status==="3d"&&<label className={styles.labelToggle}><input type="checkbox" checked={beschriftungen} onChange={e=>setBeschriftungen(e.target.checked)}/> Erklärschilder im Modell anzeigen <small>Beim Drehen und Zoomen ausgeblendet. Feldnummern stehen zusätzlich an den Werkzeugen.</small></label>}
     <div className={styles.playback} aria-label="Funktionstest steuern">
-      <p role="status">{pausiert ? "Pause · dein Ablauf bleibt an dieser Stelle" : props.variante.art==="praxis" ? props.variante.schritte[Math.min(3,Math.floor(fortschritt*4))].titel : spielAblaufPhase(fortschritt)}</p>
+      <p role="status">{wartet ? "Einweisen · zweite Freigabe steht aus" : pausiert ? "Pause · dein Ablauf bleibt an dieser Stelle" : props.variante.art==="praxis" ? props.variante.schritte[Math.min(3,Math.floor(fortschritt*4))].titel : spielAblaufPhase(fortschritt)}</p>
       {diagnose && (!prueflauf || props.bewertung || status==="ersatz") && <p role="status">Regenprobe · {diagnose}</p>}
       {prueflauf && <small>Die Regenprobe gehört zum Auftrag und zählt hier nicht als Hilfe.</small>}
-      {verkehr&&laufSignal>0&&<p className={styles.verkehr}>{verkehr.fahrspurFrei ? "✓ Fahrzeug: Fahrspur frei" : "⛔ Fahrzeug hält vor dem Hindernis"}<br/>{verkehr.personenwegFrei ? "✓ Person: Fußweg frei" : "⛔ Person hält vor dem Hindernis"}</p>}
+      {verkehr && fahrt && <section className={styles.einweisen} aria-label="Baustellenverkehr einweisen">
+        <strong>Wer darf zuerst los?</strong>
+        <p>Der Lieferwagen soll vor dem Fußweg an der gelben Linie halten. Prüfe an der Kreuzung, wann du den zweiten Weg freigeben kannst.</p>
+        <div>
+          <button type="button" disabled={!!laufSignal && fortschritt<1} onClick={()=>starten("lieferung")}>Lieferwagen zuerst</button>
+          <button type="button" disabled={!!laufSignal && fortschritt<1} onClick={()=>starten("person")}>Person zuerst</button>
+        </div>
+        {!!laufSignal && <p className={styles.verkehr} role="status">
+          {fahrt.wagen===0 ? "Lieferwagen wartet" : fahrt.wagen<1 ? "Lieferwagen fährt" :
+            verkehr.fahrspurFrei ? "Lieferwagen steht an der Haltelinie" : "Lieferwagen stoppt vor dem Hindernis"}
+          <br/>
+          {fahrt.person===0 ? "Person wartet" : fahrt.person<1 ? "Person geht" :
+            verkehr.personenwegFrei ? "Person hat den Weg zurückgelegt" : "Person stoppt vor dem Hindernis"}
+        </p>}
+        {wartet && anweisung && <button className={styles.freigabe} type="button"
+          onClick={()=>{setAuftrag({...anweisung,freigegeben:true});setPausiert(false);zeigeModell();}}>
+          {anweisung.zuerst==="person"?"Lieferwagen freigeben":"Person freigeben"}
+        </button>}
+      </section>}
       <progress max={1} value={fortschritt} aria-label="Fortschritt des sichtbaren Funktionstests"/>
-      <div><button type="button" onClick={()=>{if(!props.bewertung&&props.onVorschau?.()===false)return;setPosition(null);meldeAblauf(0);setPausiert(false);setWiederholung(n=>n+1);zeigeModell();}}>▶ {status==="ersatz"?"Erklärungsschritte ansehen":fortschritt>0 ? "Test wiederholen" : prueflauf ? "Regenprobe starten" : "Ausprobieren"}</button><button type="button" disabled={!laufSignal||fortschritt>=1} onClick={()=>{setPosition(null);setPausiert(p=>!p);}}>{pausiert ? "▶ Weiter" : "Ⅱ Pause"}</button><label>Tempo<select aria-label="Ablauftempo" value={tempo} onChange={e=>setTempo(Number(e.target.value))}><option value={.5}>Langsam</option><option value={1}>Normal</option><option value={1.5}>Schneller</option></select></label></div>
+      <div><button type="button" onClick={()=>starten()}>▶ {verkehr?"Automatischer Durchlauf":status==="ersatz"?"Erklärungsschritte ansehen":fortschritt>0 ? "Test wiederholen" : prueflauf ? "Regenprobe starten" : "Ausprobieren"}</button><button type="button" disabled={!laufSignal||fortschritt>=1||wartet} onClick={()=>{setPosition(null);setPausiert(p=>!p);}}>{pausiert ? "▶ Weiter" : "Ⅱ Pause"}</button><label>Tempo<select aria-label="Ablauftempo" value={tempo} onChange={e=>setTempo(Number(e.target.value))}><option value={.5}>Langsam</option><option value={1}>Normal</option><option value={1.5}>Schneller</option></select></label></div>
       {props.variante.art==="praxis"&&<><div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:10}}><button type="button" onClick={()=>einzelSchritt(-1)}>← Schritt zurück</button><button type="button" onClick={()=>einzelSchritt(1)}>Einzelschritt →</button></div><p style={{marginTop:8,fontWeight:400}}>{props.variante.schritte[Math.min(3,Math.floor(fortschritt*4))].erklaerung}</p>{props.reduziert&&<small>Bewegung reduziert: ruhige Einzelbilder im zeitlichen Ablauf. Der Ablauf wird vollständig gezeigt.</small>}</>}
       {!props.bewertung && !prueflauf && <small>Teste deine Anordnung schon vor der Abgabe. Das gilt als genutzte Hilfe und vergibt keine Punkte.</small>}
       {status==="ersatz"&&props.bewertung&&<button type="button" onClick={()=>einzelSchritt(1)}>Nächsten Kontrollschritt anzeigen</button>}

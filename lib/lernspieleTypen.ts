@@ -89,6 +89,8 @@ export interface SpielBuehneProps {
   onKameraStand?: (k: KameraStand) => void;
   werkstueck?: import("./lernspieleRinne").RinnenSituation;
   onProbe?: () => void;
+  vorrang?: import("./lf01Einweisen").Vorrang;
+  einweisen?: boolean;
   variante: SpielVariante; antwort: SpielAntwort; ausgewaehlt: string | null;
   onAuswahl: (id: string) => void; onAktion: (aktion: SpielAktion) => void;
   bewertung: SpielBewertung | null; testSignal: number; reduziert: boolean;

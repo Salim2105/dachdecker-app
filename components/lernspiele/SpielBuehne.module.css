@@ -52,3 +52,10 @@
 .blicke button:hover {background:#21648d}
 .bedienhinweis {justify-content:space-between;font-size:.79rem;line-height:1.55}
 .bedienhinweis small {color:#ade4f6}
+.einweisen{background:#e8f4f2;color:#163e49;border:1px solid #94bfbc;border-radius:14px;padding:12px;margin:10px 0 14px}
+.einweisen strong{display:block;font-size:1rem;margin-bottom:.3rem}
+.einweisen div{display:flex;gap:8px;flex-wrap:wrap}
+.einweisen div button{flex:1 1 124px;background:#fff;color:#194858;border-color:#629a99}
+.einweisen div button:enabled:hover{background:#d2ede6}
+.einweisen .verkehr{margin:8px 0 0;padding:8px 0 0;border-top:1px solid #a2ccc3;border-radius:0}
+.einweisen .freigabe{margin-top:8px;width:100%;background:#11604e;color:#fff}

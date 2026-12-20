@@ -9,6 +9,7 @@ import type { BaustellenVariante, KranVariante, SicherheitsVariante, SpielBuehne
 import { kameraRahmen, kameraPruefen, kamerafahrt, grundansicht, neueKamera, POL_MIN, POL_MAX, type Kamerastand } from "./SpielKamera";
 import type { SpielCanvasProps } from "./SpielBuehne";
 import { spielGeometrie, spielZahl, spielVerkehr } from "@/lib/lernspieleGeometrie";
+import { HALTELINIE, PERSON_START, verkehrsstand, WAGEN_START } from "@/lib/lf01Einweisen";
 import { spielAblaufZeit } from "@/lib/lernspieleAblauf";
 import { PraxisSzene } from "./PraxisSzenen";
 import styles from "./SpielBuehne.module.css";
@@ -137,12 +138,29 @@ function Van({color=teal}: {color?:string}) {return <group>
   <Box at={[0,1.46,1.44]} size={[1.35,.48,.025]} rotation={[.06,0,0]} color="#b3d1c4"/>
   <Box at={[.831,1.46,.88]} size={[.025,.48,.7]} color="#b3d1c4"/><Box at={[-.831,1.46,.88]} size={[.025,.48,.7]} color="#b3d1c4"/>
   <Box at={[0,.75,1.48]} size={[1.7,.16,.13]} color="#d9c68b"/><Box at={[0,.35,1.49]} size={[1.75,.16,.14]} color="#445c54"/>
-  {[-.86,.86].flatMap(x=>[-.75,.9].map(z=><Cylinder key={`${x}-${z}`} at={[x,.36,z]} radius={.33} height={.18} color="#3c4540" rotation={[0,0,Math.PI/2]} segments={12}/>))}
+  {[-.86,.86].flatMap(x=>[-.75,.9].map(z=><group key={`${x}-${z}`} position={[x,.33,z]} name="rad">
+    <Cylinder radius={.33} height={.18} color="#29383e" rotation={[0,0,Math.PI/2]} segments={16}/>
+    <Cylinder radius={.195} height={.20} color="#b4c3bf" rotation={[0,0,Math.PI/2]} segments={12}/>
+    <Box at={[Math.sign(x)*.105,0,0]} size={[.016,.31,.05]} color="#506269"/>
+  </group>))}
   <Box at={[0,1.81,.72]} size={[.7,.08,.8]} color="#d8c28b"/>
   {[-.59,.59].map(x=><Box key={x} at={[x,.8,1.5]} size={[.3,.19,.04]} color="#fff2be"/>)}
   </group>;}
 function SiteTrailer() {return <group><Box at={[0,.94,0]} size={[2.2,1.52,2.8]} color="#d2ae6a" outline/><Box at={[0,1.78,0]} size={[2.4,.17,3]} color="#789285" outline/><Box at={[0,1.14,1.42]} size={[.72,1.2,.06]} color="#6e8772" outline/><Box at={[1.12,1.15,0]} size={[.04,.7,1]} color="#a7c9bf" outline/>{[-1.14,1.14].map(x=><Cylinder key={x} at={[x,.32,-.3]} radius={.31} height={.15} color="#455048" rotation={[0,0,Math.PI/2]}/>)}<Beam a={[0,.22,1.4]} b={[0,.22,2.1]} width={.07} color="#6b7663"/></group>;}
-function Worker({color="#d58b46"}: {color?:string}) {return <group><Contact size={[.33,.3]}/><Cylinder at={[0,1.02,0]} radius={.21} height={.62} color={color}/><Box at={[0,.99,.18]} size={[.34,.45,.08]} color="#e6bd67"/><Ball at={[0,1.51,0]} size={.18} color="#e0b58e"/><mesh position={[0,1.65,0]} castShadow><sphereGeometry args={[.215,12,6,0,Math.PI*2,0,Math.PI/2]}/><Toon color="#efba49"/></mesh><Cylinder at={[0,1.65,.02]} radius={.25} height={.04} color="#efba49"/>{[-1,1].map(s=><group key={s} name={s===-1?"schritt-links":"schritt-rechts"}><Beam a={[s*.14,.78,0]} b={[s*.15,.17,0]} width={.095} color="#365d66"/><Box at={[s*.15,.1,.07]} size={[.21,.16,.33]} color="#354644"/><Beam a={[s*.24,1.22,0]} b={[s*.31,.85,.06]} width={.08} color={color}/></group>)}</group>;}
+function Worker({color="#d58b46"}: {color?:string}) {return <group><Contact size={[.33,.3]}/><Cylinder at={[0,1.02,0]} radius={.21} height={.62} color={color}/><Box at={[0,.99,.18]} size={[.34,.45,.08]} color="#e6bd67"/><Ball at={[0,1.51,0]} size={.18} color="#e0b58e"/><mesh position={[0,1.65,0]} castShadow><sphereGeometry args={[.215,12,6,0,Math.PI*2,0,Math.PI/2]}/><Toon color="#efba49"/></mesh><Cylinder at={[0,1.65,.02]} radius={.25} height={.04} color="#efba49"/>{[-1,1].map(s=><group key={s}>
+    <group name={"bein"+s} position={[s*.135,.78,0]}>
+      <Beam a={[0,0,0]} b={[0,-.31,0]} width={.13} color="#365d66"/>
+      <group name={"knie"+s} position={[0,-.31,0]}>
+        <Beam a={[0,0,0]} b={[0,-.31,0]} width={.115} color="#345560"/>
+        <Box at={[0,-.39,.06]} size={[.205,.16,.32]} color="#354644"/>
+      </group>
+    </group>
+    <group name={"arm"+s} position={[s*.23,1.22,0]}>
+      <Beam a={[0,0,0]} b={[s*.07,-.24,0]} width={.11} color={color}/>
+      <Beam a={[s*.07,-.24,0]} b={[s*.07,-.43,.09]} width={.095} color={color}/>
+      <Ball at={[s*.07,-.45,.1]} size={.068} color="#e0b58e"/>
+    </group>
+  </group>)}</group>;}
 
 function Movable({object,index,position,selected,correct,reduced,onSelect}: {object:SpielObjekt;index:number;position:SpielPosition;selected:boolean;correct:boolean|null;reduced:boolean;onSelect:()=>void}) {
   const ref=useRef<THREE.Group>(null),invalidate=useThree(s=>s.invalidate);
@@ -165,6 +183,7 @@ function useAblauf(props:SpielBuehneProps) {
   useEffect(()=>{invalidate();},[props.pausiert,props.reduziert,props.tempo,invalidate]);
   useFrame((_,dt)=>{if(!running.current||props.pausiert||document.hidden)return;
     progress.current=spielAblaufZeit(progress.current,dt,false,props.tempo??1,props.variante.art==="praxis"?props.variante.dauer:7);
+    if(props.einweisen)progress.current=Math.min(progress.current,.5);
     const percent=Math.floor(progress.current*20);if(percent!==lastPercent.current){lastPercent.current=percent;props.onAblauf?.(progress.current);}
     if(progress.current<1)invalidate();else {running.current=false;invalidate();}
   });
@@ -172,9 +191,34 @@ function useAblauf(props:SpielBuehneProps) {
 }
 function TrafficTest({props,variant}: {props:SpielBuehneProps;variant:BaustellenVariante}) {
   const vehicle=useRef<THREE.Group>(null),worker=useRef<THREE.Group>(null),progress=useAblauf(props);
-  const {roadEnd,walkEnd}=spielVerkehr(variant,props.antwort);
-  useFrame(()=>{const t=props.reduziert?Math.floor(progress.current*4)/4:progress.current;if(vehicle.current)vehicle.current.position.z=Math.min(-6.8+13.6*Math.min(1,t*1.8),roadEnd);if(worker.current){worker.current.position.x=Math.min(-9+18*Math.max(0,(t-.3)/.7),walkEnd);const walking=t>.3&&t<1&&worker.current.position.x<walkEnd-.01&&!props.reduziert;worker.current.position.y=.07+(walking?Math.abs(Math.sin(t*100))*.07:0);for(const [name,sign] of [["schritt-links",1],["schritt-rechts",-1]] as const){const limb=worker.current.getObjectByName(name);if(limb)limb.rotation.x=walking?Math.sin(t*100)*.3*sign:0;}}});
-  return <><group ref={vehicle} name="lieferwagen-test" position={[-8,.03,-6.8]} scale={.7}><Van color="#ef7535"/></group><group ref={worker} name="personenweg-test" position={[-9,.07,6.5]} rotation={[0,Math.PI/2,0]}><Worker/></group></>;
+  const wege=spielVerkehr(variant,props.antwort);
+  useFrame(()=>{
+    const t=props.reduziert?Math.floor(progress.current*8)/8:progress.current;
+    const {x,z,wagen,person}=verkehrsstand(wege,t,props.vorrang);
+    if(vehicle.current){
+      vehicle.current.position.z=z;
+      vehicle.current.traverse(teil=>{
+        if(teil.name==="rad")teil.rotation.x=(z-WAGEN_START)/(.33*.7);
+      });
+    }
+    const figur=worker.current;
+    if(!figur)return;
+    const hub=props.reduziert?0:Math.min(1,person*10,(1-person)*10);
+    const phase=(x-PERSON_START)*Math.PI/.62;
+    figur.position.set(x,.07+.025*hub*Math.abs(Math.sin(phase)),6.5);
+    for(const seite of [-1,1]){
+      const schritt=seite*Math.sin(phase)*hub;
+      figur.getObjectByName("bein"+seite)!.rotation.x=-.37*schritt;
+      figur.getObjectByName("knie"+seite)!.rotation.x=.42*Math.max(0,seite*Math.cos(phase))*hub;
+      figur.getObjectByName("arm"+seite)!.rotation.x=.36*schritt;
+    }
+    figur.rotation.y=Math.PI/2 + (person===0 && wagen<1 ? .65 : 0);
+  });
+  return <>
+    <Box at={[-8,.052,HALTELINIE]} size={[2.9,.015,.16]} color="#ffca44"/>
+    <group ref={vehicle} name="lieferwagen-test" position={[-8,.03,WAGEN_START]} scale={.7}><Van color="#ef7535"/></group>
+    <group ref={worker} name="personenweg-test" position={[PERSON_START,.07,6.5]} rotation={[0,Math.PI/2,0]}><Worker/></group>
+  </>;
 }
 function LayoutGame(props:SpielBuehneProps&{variante:BaustellenVariante}) {
   const v=props.variante;

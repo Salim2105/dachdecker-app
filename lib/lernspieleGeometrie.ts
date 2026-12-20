@@ -65,7 +65,7 @@ export function spielGeometrie(variante: SpielVariante, antwort: SpielAntwort) {
 /** Actual clearance in the authored traffic model, independent of whether an answer was graded. */
 export function spielVerkehr(v: Extract<SpielVariante,{art:"baustelle"}>, antwort: SpielAntwort) {
   const positions=v.objekte.map(o=>v.ziele.find(z=>z.id===antwort.platzierung[o.id])?.position??o.start);
-  const roadEnd=Math.min(6.8,...positions.filter(p=>Math.abs(p[0]+8)<1.8).map(p=>Math.max(-6.7,p[2]-2.4)));
+  const roadEnd=Math.min(6.8,...positions.filter(p=>Math.abs(p[0]+8)<1.8).map(p=>Math.max(-6.7,p[2]-2.85)));
   const walkEnd=Math.min(8.8,...positions.filter(p=>Math.abs(p[2]-6.5)<1.15).map(p=>Math.max(-9,p[0]-1.8)));
   return {roadEnd,walkEnd,fahrspurFrei:roadEnd===6.8,personenwegFrei:walkEnd===8.8};
 }
