@@ -2,6 +2,8 @@
 
 ## Aktueller Stand
 
+**0.24.0-dev.4** ergänzt [Einweisen in LF1 und die Abdeckungsmatrix](docs/baustelle-024-4.md), präzisiert die LF7-Nachweise und findet umbenannte Originalarchive. Letzte separat von GitHub zurückgelesene Basis ist `v0.24.0-dev.3` mit `7ea1c6296dec2124a2d8302c10ecd8139ec68943`. 4.129 Dateien stimmen mit ZIP und Wiederherstellung aus dem Delta überein.
+
 **0.24.0-dev.3** erweitert die [LF7-Werkstatt](docs/werkstatt-024-3.md) um das Maßband, die geführte Montage von Stutzen, Bögen, Rohr und Schellen sowie einen veränderbaren Laubversuch. Der [Gesamtauftrag](docs/entwicklungsauftrag.md) bleibt aktiv. Vor dem Weiterarbeiten den Stand von Zweig und Tag nach [Anleitung](WIEDERHERSTELLUNG.md) abgleichen.
 
 Bestätigte Basis auf `codex/lernverbesserungen` in `Salim2105/dachdecker-app` ist **0.24.0-dev.2** mit `e2448a61670272106d0ff8d557ccde54d960b5a3`. Die Vorabversion enthält die [Übernahme des Werkstücks in LF7 und die Prüfung aller 402 Lernwege](docs/werkstatt-024-2.md). Die Prüfungsvorbereitung bleibt beim Reiterwechsel bedienbar. Die [Bestandsaufnahme](docs/bestandsaufnahme-024.md) zeigt den Ausgangsfehler und den Nachtest. Geändert wurden bestehende Aufträge. Es kamen 21 Glossareinträge und keine weiteren eigenständigen Lernspiele oder Prüfungsaufgaben hinzu. Versionspunkt mit `git rev-parse 'v0.24.0-dev.2^{commit}'` und der aufgelösten Remote-Referenz vergleichen. Der Standardzweig main ist älter.
@@ -22,6 +24,6 @@ Version 0.23.0 ist bei GitHub mit Tag `v0.23.0` und Commit `6e4e4f4e21f7e06235e9
 
 ## Nächster konkreter Schritt
 
-LF1 erhält als Nächstes eine Übung zum Einweisen und Koordinieren von Fahrzeug und Person. Hindernisse müssen den Ablauf an der tatsächlichen Position beeinflussen. Siehe [Zuordnung der Lernfelder](docs/lernfelder-ausbau.md). Für LF7 bleiben freie räumliche Montage, weitergehende Kollisionsprüfung, Fachabnahme und Tests auf echten Geräten offen.
+Als Nächstes in LF2 die Überdeckung, das Setzen einzelner Ziegel und den Wasserweg über alle vier Spalten untersuchen. Bisher prüft die 3D-Darstellung nur ein einzelnes Feld auf Wassereintritt. LF1 behält offene Aufgaben zur Einweisung während der Fahrt und zur direkten Handhabung von Material. Siehe [Zuordnung der Lernfelder](docs/lernfelder-ausbau.md). Für LF7 bleiben freie räumliche Montage, weitergehende Kollisionsprüfung, Fachabnahme und Tests auf echten Geräten offen.
 
 254 Einheiten haben keinen direkten Praxisfilm. Zuerst die privaten Kataloge abgleichen. Geeignete Demonstrationen für die verbleibenden Lücken planen. Offene Schritte sind auch die Langzeitauswertung der Filmübungen, Kompetenzen und freiwillige Zusatzaufgaben, die Erprobung auf einem echten Mac mit Trackpad und Lernstandsimport sowie Unterrichtstests. Der [Entwicklungsplan](ENTWICKLUNGSPLAN.md) bleibt gültig.

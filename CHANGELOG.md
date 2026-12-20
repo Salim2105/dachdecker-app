@@ -1,5 +1,12 @@
 # Änderungen
 
+## 0.24.0-dev.4 · Baustellenverkehr und Lernnachweise
+
+- In LF1 lässt sich der Verkehrsablauf für sechs bestehende Varianten in zwei Schritten steuern. Der Lieferwagen stoppt vor der Kreuzung. Materialien behindern beide Wege sichtbar. Die Draufsicht funktioniert auch ohne WebGL.
+- Bei doppelter Belegung wartet die zweite Einrichtung am Start. Die beiden Eingaben bleiben zur Auswertung erhalten.
+- [402 Einheiten](docs/baustelle-024-4.md) mit zusätzlicher Anzeige der Lernspielnachweise. Präzisere Zuordnung in LF7, ältere Abgaben behalten ihre ursprünglichen Lernziele.
+- Lokale Suche nach den fünf fehlenden Originalarchiven auch bei umbenannten Dateien. Der Bestand an Filmen ist unverändert.
+
 ## 0.24.0-dev.3 · Rohrweg und Regenprobe
 
 - LF7 erhält ein ausziehbares Maßband, zusätzliche Planrechnungen, einen Materialplatz und die Auswahl des Rinnenprofils.

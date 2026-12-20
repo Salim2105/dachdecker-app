@@ -87,6 +87,18 @@ Das Programm prüft Quelle, freien Platz und Kopie und verwendet je Lauf einen n
 3. Für eine Wiederherstellungsprobe einen leeren privaten Ordner verwenden. Die geprüften Originale dort einlesen, Dateianzahl und Einzelprüfsummen mit den jeweiligen Paketkatalogen abgleichen und Bild, Ton, Untertitel, Vorschaubild und Kapitelzuordnung stichprobenartig je Serie prüfen. Vor einem Import den persönlichen Lernstand exportieren.
 4. Rechte je Quelle dokumentieren. Für die Schriften liegt die SIL OFL 1.1 in public/fonts vor, für das HDR-Licht nennt scripts/dach3d/STUDIO.md CC0. Diese Hinweise treffen keine Aussage über die Freigabe der übrigen Medien. Private Pakete gehören außerhalb von public und des Web-Exports.
 
+## Lokale Suche ab 0.24.0-dev.4
+
+Alle 3.399 Projektmedien stimmen weiterhin mit dem Register überein. Keines der fünf externen Originalpakete liegt im aktuellen Arbeitsbereich vor. Im Projektordner mit Python ab 3.10 auch die Unterordner der eigenen Downloads prüfen. Mit `--alle-zips` werden sogar vollständig umbenannte ZIP-Dateien blockweise gelesen.
+
+```sh
+python3 -B scripts/academy_suche.py "$HOME/Downloads" --alle-zips
+```
+
+Der Befehl liest lokal und schreibt keine Dateien. Weitere Quellordner können als zusätzliche Argumente folgen. Symlinks im Suchordner werden ausgelassen. Nur passende SHA-256-Werte zählen als bestätigte Archive. Katalogdateien werden als mögliche Fundstellen aufgeführt. Die Prüfung umfasst keine Wiedergabe. Die Ausgabe kann private Pfade enthalten.
+
+Für eine Kopie bestätigter Originale optional `--sichern-in` mit einem bestehenden privaten Zielordner außerhalb von Git ergänzen. Das Werkzeug vergibt die ursprünglichen Paketnamen in einem neuen Ordner und prüft die Kopien erneut. Für die anschließende Medienprüfung diesen neuen Ordner als Quelle verwenden.
+
 ## Abgleich in 0.24.0-dev.3
 
 Die LF7-Bauteile und die neue Regenprobe werden direkt als 3D-Szene berechnet. Der Bestand an Filmdateien bleibt unverändert.

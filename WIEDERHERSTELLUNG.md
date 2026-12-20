@@ -6,13 +6,15 @@ Git, Node.js 24 mit npm und für die Inventur Python ab 3.10 verwenden. Ein neue
 git clone --branch codex/lernverbesserungen https://github.com/Salim2105/dachdecker-app.git Academy-Neu && cd Academy-Neu && git status -sb && git log -1 --format=%H
 ```
 
-Für den Entwicklungsstand 0.24.0-dev.3 eine separate Arbeitskopie anlegen und den ausgegebenen Commit mit der aufgelösten GitHub-Referenz vergleichen.
+Für den Entwicklungsstand 0.24.0-dev.4 eine separate Arbeitskopie anlegen und den ausgegebenen Commit mit der aufgelösten GitHub-Referenz vergleichen.
 
 ```sh
-git fetch origin --tags && git worktree add --detach ../Academy-0243 v0.24.0-dev.3
-git -C ../Academy-0243 rev-parse HEAD
-git ls-remote origin 'refs/tags/v0.24.0-dev.3^{}'
+git fetch origin --tags && git worktree add --detach ../Academy-0244 v0.24.0-dev.4
+git -C ../Academy-0244 rev-parse HEAD
+git ls-remote origin 'refs/tags/v0.24.0-dev.4^{}'
 ```
+
+Die vorherige LF7-Werkstatt bleibt unter `v0.24.0-dev.3` mit Commit `7ea1c6296dec2124a2d8302c10ecd8139ec68943` abrufbar.
 
 Die Vorabversion 0.24.0-dev.1 lässt sich getrennt vom weiterlaufenden Entwicklungszweig wiederherstellen. Im Klon zuerst die Tags lesen, dann einen eigenen Arbeitsordner anlegen.
 
