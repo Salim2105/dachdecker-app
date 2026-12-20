@@ -104,6 +104,18 @@ export function rinnenWasserweg(s: RinnenSituation): {
 } {
   const { wasser: h, rand, ende, marke } = rinnenGeometrie(s);
   const dach: SpielPosition[] = [[-2.8, 3.27, -2.45], [-2.8, 2.67, -0.54], [-2.8, 2.65, -0.12]];
+  if (s.rinne === false)
+    return {
+      punkte: [...dach, [-2.8, 2.6, 0], [-2.8, 0.05, 0.5]],
+      fehler: "Die Rinne fehlt: Wasser fällt an der Traufe vorbei.",
+    };
+  if (s.halter === false) {
+    const x = s.halterachse ?? -2.8;
+    return {
+      punkte: [...dach, [-2.8, h(-2.8), 0], [x, h(x), 0]],
+      fehler: "Auflager ungesichert. Prüfe Rinnenhalter, Achse und Öffnung. Die Probe endet vor der Belastung.",
+    };
+  }
   if (s.ueberlast || s.winkel || s.sitz === false) {
     return {
       punkte: [...dach, [-2.8, h(-2.8), 0], [-2.8, rand(-2.8) + 0.06, 0.38], [-2.8, 0.05, 0.8]],
@@ -112,22 +124,6 @@ export function rinnenWasserweg(s: RinnenSituation): {
         : "Der Verschluss greift erst nach dem Einlegen.",
     };
   }
-  if (s.oeffnung !== undefined && s.stutzen !== s.oeffnung)
-    return {
-      punkte: [...dach, [-2.8, h(-2.8), 0], [s.oeffnung, h(s.oeffnung), 0], [s.oeffnung, 0.05, 0]],
-      fehler: "Der Stutzen sitzt neben der Rinnenöffnung. Prüfe die Bezugskante.",
-    };
-  if (s.rinne === false)
-    return {
-      punkte: [...dach, [-2.8, 2.6, 0], [-2.8, 0.05, 0.5]],
-      fehler: "Die Rinne fehlt: Wasser fällt an der Traufe vorbei.",
-    };
-  if (s.halter === false)
-    return {
-      punkte: [...dach, [-2.8, h(-2.8), 0], [-2.8, 0.05, 1]],
-      fehler:
-        "Ohne Halter ist die Rinne nicht in der geplanten Lage gesichert.",
-    };
   if (s.gefaelle < 0)
     return {
       punkte: [
@@ -145,7 +141,7 @@ export function rinnenWasserweg(s: RinnenSituation): {
     };
   const xs = LAUBSTELLEN;
   const index = xs.findIndex(
-    (x, i) => (s.laub & (1 << i)) !== 0 && x <= s.stutzen,
+    (x, i) => (s.laub & (1 << i)) !== 0 && x <= (s.oeffnung ?? s.stutzen),
   );
   if (index >= 0) {
     const x = xs[index];
@@ -160,6 +156,11 @@ export function rinnenWasserweg(s: RinnenSituation): {
       fehler: `Der Wasserweg ist an Stelle ${index + 1} behindert.`,
     };
   }
+  if (s.oeffnung !== undefined && Math.abs(s.stutzen - s.oeffnung) > 1e-8)
+    return {
+      punkte: [...dach, [-2.8, h(-2.8), 0], [s.oeffnung, h(s.oeffnung), 0], [s.oeffnung, 0.05, 0]],
+      fehler: "Der Stutzen sitzt neben der Rinnenöffnung. Prüfe die Bezugskante.",
+    };
   const upper: SpielPosition[] = [
     ...dach,
     [-2.8, h(-2.8), 0],
@@ -179,7 +180,7 @@ export function rinnenWasserweg(s: RinnenSituation): {
       fehler: "Vom Stutzen fehlt der angeschlossene Rohrweg.",
     };
   const punkte = [...upper, ...bogen, ende];
-  if (s.planRohr !== undefined && (ende[0] !== marke[0] || s.rohr !== s.planRohr)) {
+  if (s.planRohr !== undefined && (Math.abs(ende[0]-marke[0]) > 1e-8 || Math.abs(s.rohr-s.planRohr) > 1e-8)) {
     const fehler = s.lot ? "Das Rohr steht schräg und verfehlt die Anschlussachse." : ende[0] !== marke[0]
       ? "Das Wasser tritt neben dem Anschluss aus. Prüfe den Abstand von der linken Bezugskante."
       : s.rohr < s.planRohr

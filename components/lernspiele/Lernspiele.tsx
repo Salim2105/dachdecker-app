@@ -3,13 +3,15 @@
 import { gueltigerEinstieg } from "@/lib/spielpfad";
 import { SpielEingang, Spielpfad } from "./Spielpfad";
 import Image from "next/image";
-import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { LernLink } from "@/components/LernLink";
 import { useBearbeitungsSperre, type BearbeitungsSperre } from "@/components/useBearbeitungsSperre";
 import { lernspieleFuer, getLernspiel, ARCHIV_SPIELE } from "@/lib/lernspieleInhalte";
 import { neueSpielAntwort, spielAntwortVollstaendig } from "@/lib/lernspieleLogik";
 import { appStorage, flushStorage, refreshStorage, retryStorageWrites } from "@/lib/lernSpeicher";
-import { aendereSpielAntwort, ladeLernspielStand, naechsterSpielAuftrag, neuerLernspielStand, pruefeSpielAuftrag, rueckgaengigSpielAntwort, setzeSpielAuftrag, speichereLernspielStand, spielHilfe, wiederholeLernspiel } from "@/lib/lernspieleStand";
+import { Werkstueck } from "./Werkstueck";
+import { werkstueckFuer } from "@/lib/lf07Werkstueck";
+import { letzterSchrittZurueck, merkeKamera, wechsleAufbau, aendereSpielAntwort, ladeLernspielStand, naechsterSpielAuftrag, neuerLernspielStand, pruefeSpielAuftrag, rueckgaengigSpielAntwort, setzeSpielAuftrag, speichereLernspielStand, spielHilfe, wiederholeLernspiel } from "@/lib/lernspieleStand";
 import { syncLernspielNachweise } from "@/lib/lernspieleNachweise";
 import { leseDezimalzahl } from "@/lib/zahlen";
 import type { LernspielDefinition, LernspielStand, SpielAktion, SpielAntwort, SpielVariante } from "@/lib/lernspieleTypen";
@@ -128,7 +130,12 @@ function AktivesSpiel({ definition, onKatalog, sperre }: { definition: Lernspiel
   useEffect(() => { aktiv.current = true; return () => { aktiv.current = false; }; }, []);
   const [fehler, setFehler] = useState(initial.fehler), [busy, setBusy] = useState(false);
   const [ausgewaehlt, setAusgewaehlt] = useState<string | null>(null);
-  const [verlauf, setVerlauf] = useState<SpielAntwort[]>([]);
+  const [stoerung, setStoerung] = useState(false);
+  const [getestet, setGetestet] = useState(false);
+  const probeFertig = useCallback(()=>setGetestet(true),[]);
+  function neueSzene() {
+    setGetestet(false); setStoerung(false);
+  }
   const [neustart, setNeustart] = useState(0);
   const [hilfeOffen, setHilfeOffen] = useState(false), [testSignal, setTestSignal] = useState(0);
   const [abschlussZeigen, setAbschlussZeigen] = useState(() => initial.stand?.abgeschlossenAm !== null && initial.stand?.abgeschlossenAm !== undefined);
@@ -167,7 +174,7 @@ function AktivesSpiel({ definition, onKatalog, sperre }: { definition: Lernspiel
     try {
       const neu = aendereSpielAntwort(s, a);
       if (gleich(neu.antworten[auftrag.id], vorher)) return;
-      if (speichern(neu)) setVerlauf(v => [...v.slice(-39), vorher]);
+      speichern(neu);
     } catch (e) { setFehler(e instanceof Error ? e.message : "Diese Aktion ist nicht verfügbar."); }
   }
   async function pruefen() {
@@ -203,7 +210,7 @@ function AktivesSpiel({ definition, onKatalog, sperre }: { definition: Lernspiel
     try {
       const neu = await wiederholeLernspiel(ref.current, definition);
       if (!aktiv.current) return;
-      ref.current = neu; setStand(neu); setVerlauf([]); setHilfeOffen(false); setAusgewaehlt(null); setTestSignal(0); setFehler(""); setAbschlussZeigen(false);
+      ref.current = neu; setStand(neu); neueSzene(); setHilfeOffen(false); setAusgewaehlt(null); setTestSignal(0); setFehler(""); setAbschlussZeigen(false);
       appStorage.setItem("lernwerkstatt-zuletzt-route", route(neu.definition));
       window.scrollTo({ top: 0 });
     } catch (e) { if (aktiv.current) setFehler(e instanceof Error ? e.message : "Dein bisheriger Versuch bleibt erhalten. Bitte den Lernspeicher prüfen."); }
@@ -213,11 +220,11 @@ function AktivesSpiel({ definition, onKatalog, sperre }: { definition: Lernspiel
   function wechseln(index: number) {
     if (!ref.current || beschaeftigt.current) return;
     if (index === ref.current.auftragIndex && !abschlussZeigen) return;
-    if (speichern(setzeSpielAuftrag(ref.current, index))) { setVerlauf([]); setHilfeOffen(false); setAusgewaehlt(null); setTestSignal(0); setAbschlussZeigen(false); }
+    if (speichern(setzeSpielAuftrag(ref.current, index))) { neueSzene(); setHilfeOffen(false); setAusgewaehlt(null); setTestSignal(0); setAbschlussZeigen(false); }
   }
   function weiter() {
     if (!ref.current || beschaeftigt.current) return;
-    try { const neu = naechsterSpielAuftrag(ref.current); if (speichern(neu)) { setVerlauf([]); setHilfeOffen(false); setAusgewaehlt(null); setTestSignal(0); setAbschlussZeigen(neu.abgeschlossenAm !== null); window.scrollTo({ top: 0 }); } }
+    try { const neu = naechsterSpielAuftrag(ref.current); if (speichern(neu)) { neueSzene(); setHilfeOffen(false); setAusgewaehlt(null); setTestSignal(0); setAbschlussZeigen(neu.abgeschlossenAm !== null); window.scrollTo({ top: 0 }); } }
     catch (e) { setFehler(e instanceof Error ? e.message : "Prüfe zuerst deinen Auftrag."); }
   }
   if (!stand) return <section className={styles.problem}><h1>Dein Spielstand bleibt erhalten.</h1><p role="alert">{fehler}</p><LernLink href="/fortschritt">Lernstand und vollständige Sicherung öffnen</LernLink><button type="button" onClick={onKatalog}>Zur Spielauswahl</button></section>;
@@ -228,6 +235,12 @@ function AktivesSpiel({ definition, onKatalog, sperre }: { definition: Lernspiel
   const fertig = stand.abgeschlossenAm !== null && abschlussZeigen;
   const selected = ausgewaehlt ?? (v.art === "baustelle" ? v.objekte[0]?.id ?? null : null);
   const deaktiviert = busy || !editierbar;
+  const daten = werkstueckFuer(stand, stoerung);
+  const eigenprobe = daten && stand.auftragIndex === 7 && !stoerung;
+  const verlauf = stand.arbeitsplatz?.zurueck[auftrag.id] ?? [];
+  function neuZeigen() {
+    setTestSignal(0); setGetestet(false); setNeustart(n=>n+1);
+  }
   return <>
     <button type="button" className={styles.zurueck} onClick={onKatalog} disabled={busy}>← Alle Lernspiele in {lfName(d.lfId)}</button>
     <header className={styles.spielKopf}><div><span className={styles.kicker}>{lfName(d.lfId)} · DEIN LERNSPIEL</span><h1 ref={titelRef} tabIndex={-1}>{d.titel}</h1><p>{d.lernziel}</p></div><span className={styles.versuchBadge}>{d.id==="lf07-regen" ? "Bauplan " + (stand.variante+1) + " von 3" : stand.nachErklaerung ? "Wiederholungsvariante" : "Dein erster Durchgang"}</span></header>
@@ -240,17 +253,28 @@ function AktivesSpiel({ definition, onKatalog, sperre }: { definition: Lernspiel
       <button type="button" className={styles.primaer} disabled={deaktiviert} onClick={() => void wiederholen()}>{busy ? "Bisherigen Versuch sichern …" : "Diese Übung wiederholen"}</button><p className={styles.klein}>Die nächste Variante beginnt mit neuen Eingaben. Dein bisheriger Versuch bleibt in der vollständigen Sicherung erhalten.</p></div>
     </section> : <>
       <nav className={styles.auftraege} aria-label="Aufträge im Lernspiel">{d.auftraege.map((a, i) => <button key={a.id} type="button" aria-current={stand.auftragIndex === i ? "step" : undefined} disabled={deaktiviert} onClick={() => wechseln(i)}><span>{stand.abgaben[a.id]?.at(-1)?.ergebnis.richtig ? "✓" : stand.abgaben[a.id]?.length ? "↻" : i + 1}</span><span>{a.titel}</span></button>)}</nav>
+      {daten && <Werkstueck key={auftrag.id+":"+neustart} daten={daten} index={stand.auftragIndex}
+        gesperrt={deaktiviert} wechsel={wechseln} stoerung={stoerung} getestet={getestet}
+        waehle={vorlage=>{if(ref.current && daten.referenz!==vorlage && speichern(wechsleAufbau(ref.current,vorlage))) neuZeigen();}}
+        umschalten={an=>{if(an!==stoerung){setStoerung(an);neuZeigen();}}}/>}
       <div className={styles.spielLayout}><div className={styles.buehnenSpalte}>
-        <div className={styles.auftragBanner}><span>AUFTRAG {stand.auftragIndex + 1} VON {d.auftraege.length}</span><h2>{v.titel}</h2><p>{v.auftrag}</p></div>
+        <div className={styles.auftragBanner}><span>AUFTRAG {stand.auftragIndex + 1} VON {d.auftraege.length}</span><h2>{v.titel}</h2><p>{eigenprobe ? "Beobachte den Wasserweg und prüfe deinen bisherigen Aufbau. Danach übst du einen zusätzlichen Störfall." : v.auftrag}</p></div>
         <div className={styles.buehnenRahmen} aria-busy={busy}>
-          <SpielBuehne key={stand.id + ":" + auftrag.id + ":" + neustart} variante={v} antwort={antwort} ausgewaehlt={selected} onAuswahl={id => { if (!deaktiviert) setAusgewaehlt(id); }} onAktion={aktion} bewertung={bewertung} testSignal={testSignal} reduziert={reduziert} onVorschau={() => !!ref.current && !deaktiviert && (d.id==="lf07-regen" && stand.auftragIndex===7 || speichern(spielHilfe(ref.current, "funktionstest")))}/>
+          <SpielBuehne werkstueck={daten?.aufbau} kameraStand={stand.arbeitsplatz?.kameras[auftrag.id]}
+            onProbe={probeFertig}
+            onKameraStand={k=>{
+              const aktuell=ref.current;
+              if(aktiv.current && aktuell && aktuell.id===stand.id && aktuell.auftragIndex===stand.auftragIndex && !beschaeftigt.current && !deaktiviert) speichern(merkeKamera(aktuell,k));
+            }}
+            key={stand.id + ":" + auftrag.id + ":" + neustart} variante={v} antwort={antwort} ausgewaehlt={selected} onAuswahl={id => { if (!deaktiviert) setAusgewaehlt(id); }} onAktion={aktion} bewertung={eigenprobe ? null : bewertung} testSignal={testSignal} reduziert={reduziert} onVorschau={() => !!ref.current && !deaktiviert && (d.id==="lf07-regen" && stand.auftragIndex===7 || speichern(spielHilfe(ref.current, "funktionstest")))}/>
         </div>
-        {d.id==="lf07-regen" && <p className={styles.klein}>Plan {stand.variante + 1} von 3 · Jede Mission beginnt am vorbereiteten Schulmodell. Für Berechnungen gelten die Planmaße. Die Darstellung ist verkürzt.</p>}
+        {d.id==="lf07-regen" && <p className={styles.klein}>Plan {stand.variante + 1} von 3 · Dein Werkstück bleibt beim Wechsel erhalten. Für Berechnungen gelten die Planmaße. Die Darstellung ist verkürzt.</p>}
         {v.art==="praxis" && v.modell==="lf07" && d.id!=="lf07-regen" && <p className={styles.klein}>{v.station===1 ? "Der blaue Ring markiert den geplanten Rohranschluss. Die senkrechte Rohrstrecke ist verkürzt dargestellt. Rechne mit den Planangaben." : v.station===2 && v.felder.some(f=>f.id==="montage") ? "Materialplatz: 1 vorbereitete Rinne · 2 Fallrohr mit Schellen · 3 Rinnenhalter · 4 Ablaufstutzen. Die Nummern benennen die Teile, nicht die Montagereihenfolge. Der Funktionstest zeigt erst deine Montage, dann den Wasserweg." : "Der Wasserweg zeigt die Wirkung deiner Einstellungen. Rinnengefälle und Schichtabstände sind für die Betrachtung überhöht dargestellt."} Farben kennzeichnen Bauteile, keine Werkstoffe.</p>}
         <div className={styles.buehnenOptionen}><label><input type="checkbox" checked={reduziert} onChange={e => setReduziert(e.target.checked)}/> Bewegung reduzieren</label><label><input type="checkbox" checked={ton} onChange={e => setTon(e.target.checked)}/> Kurze Rückmeldetöne</label><span>Übungsmodell · frei erkunden zählt nicht als Antwort</span></div>
       </div>
       <aside className={styles.bedienung} aria-label="Deine Spielaktionen">
         <div className={styles.guide}><Image src="/lernspiele/v1/azubi.png" alt="" width={110} height={110} unoptimized/><div><strong>Du bist dran.</strong><p>{v.art === "praxis" ? "Du arbeitest direkt am Bauteil. Verändere es im Modell oder mit den Werkzeugen darunter und beobachte die Wirkung." : v.art === "werkbank" ? "Wähle ein Teil und danach seinen Funktionsplatz. Die Beschreibung sagt dir, was dort gebraucht wird." : v.art === "baustelle" ? "Wähle ein Objekt und dann einen Platz." : v.art === "winkel" ? "Versetze Punkt C und kontrolliere die Maße." : "Entscheide selbst. Mit „Lösung prüfen“ vergleichst du deinen Versuch."}</p></div></div>
+        {eigenprobe ? <p className={styles.hinweis}>Teste deine Anlage mit dem Startknopf am Modell. Für die Abschlussfragen wähle anschließend „Störfall üben“.</p> : <>
         <SpielBegleitung key={stand.id + ":" + v.id + ":" + neustart} variante={v}
           gesperrt={deaktiviert} genutzt={!!stand.hilfen[auftrag.id]?.includes("begleitung")}
           dokumentieren={() => !!ref.current && speichern(spielHilfe(ref.current, "begleitung"))}/>
@@ -258,8 +282,7 @@ function AktivesSpiel({ definition, onKatalog, sperre }: { definition: Lernspiel
         {v.art==="praxis"&&v.verstehen&&<details key={stand.id+":"+v.id} className={styles.angaben} onToggle={e=>{if(e.currentTarget.open&&ref.current&&ref.current.definition.auftraege[ref.current.auftragIndex].id===auftrag.id)speichern(spielHilfe(ref.current,"grundlagen"));}}><summary>Zusammenhang verstehen</summary><p>{v.verstehen}</p><LernLink href={"/lernen/"+d.lfId+"#"+d.einheitIds[Math.min(stand.auftragIndex,d.einheitIds.length-1)]}>Passende Erklärung im Lernfeld öffnen →</LernLink></details>}
         <fieldset className={styles.formular} disabled={deaktiviert}><legend>Meine Lösung</legend><SpielEingaben variante={v} antwort={antwort} aktion={aktion} selected={selected} onSelect={setAusgewaehlt}/></fieldset>
         <div className={styles.werkzeuge}><button type="button" className={styles.sekundaer} disabled={deaktiviert || !verlauf.length} onClick={() => {
-          const alt = verlauf.at(-1); if (!ref.current || !alt) return;
-          if (speichern(rueckgaengigSpielAntwort(ref.current, alt))) setVerlauf(verlauf.slice(0, -1));
+          if (ref.current) speichern(letzterSchrittZurueck(ref.current));
         }}>↶ Rückgängig</button><button type="button" className={styles.sekundaer} disabled={deaktiviert} aria-expanded={hilfeOffen} onClick={() => {
           if (!ref.current) return;
           if (hilfeOffen) { setHilfeOffen(false); return; }
@@ -270,15 +293,14 @@ function AktivesSpiel({ definition, onKatalog, sperre }: { definition: Lernspiel
             if (!ref.current) return;
             const start = neueSpielAntwort(v);
             if (speichern(rueckgaengigSpielAntwort(ref.current, start))) {
-              if (!gleich(antwort, start)) setVerlauf(alt => [...alt.slice(-39), clone(antwort)]);
               setAusgewaehlt(null); setTestSignal(0); setHilfeOffen(false); setNeustart(n => n + 1);
             }
           }}>{d.id === "lf07-regen" ? "Mission neu beginnen" : "Auftrag neu beginnen"}</button>
         {hilfeOffen && <p className={styles.hinweis} role="status">{v.hinweis}</p>}
         <button type="button" className={styles.primaer + " " + styles.pruefen} disabled={deaktiviert || !spielAntwortVollstaendig(v, antwort)} onClick={() => void pruefen()}>{busy ? "Deine Antwort sichern …" : geprueft ? "Ablauf noch einmal ansehen" : "Lösung prüfen"}</button>
         {!spielAntwortVollstaendig(v, antwort) && <p className={styles.klein}>Vervollständige deine Auswahl und Eingaben, damit du prüfen kannst.</p>}
-      </aside></div>
-      {bewertung && letzte && <section className={styles.rueckmeldung + (bewertung.richtig ? " " + styles.richtig : "")} aria-label="Rückmeldung zu deinem Auftrag" role="status">
+      </>}</aside></div>
+      {!eigenprobe && bewertung && letzte && <section className={styles.rueckmeldung + (bewertung.richtig ? " " + styles.richtig : "")} aria-label="Rückmeldung zu deinem Auftrag" role="status">
         <span className={styles.rueckmeldungSymbol} aria-hidden="true">{bewertung.richtig ? "✓" : "↻"}</span><div><h2>{bewertung.richtig ? "Das passt zusammen." : "Hier kannst du nachbessern."}</h2><p>{bewertung.erreicht} von {bewertung.moeglich} Kriterien erfüllt.</p><ul>{bewertung.kriterien.map(k => <li key={k.id}><strong>{k.richtig ? "✓ " : "↻ "}{k.titel}</strong><span>{k.erklaerung}</span></li>)}</ul><p>{v.erklaerung}</p><small>{letzte.hilfen.length || letzte.nachErklaerung ? "Mit Hinweis oder nach einer Erklärung bearbeitet." : "Vor dem Prüfen ohne geöffnete Hilfe bearbeitet."} Deine erste Abgabe bleibt erhalten.</small><div className={styles.ergebnisAktionen}><button type="button" className={styles.primaer} disabled={deaktiviert} onClick={weiter}>{stand.auftragIndex < d.auftraege.length - 1 ? "Nächster Auftrag →" : "Spiel abschließen"}</button><button type="button" className={styles.sekundaer} onClick={() => { document.querySelector<HTMLElement>("." + styles.bedienung)?.scrollIntoView({ block: "start", behavior: reduziert ? "instant" : "smooth" }); }}>Meine Lösung verbessern</button></div></div>
       </section>}
       <details className={styles.modellhinweis}><summary>Was dieses Übungsmodell zeigt</summary><p>{v.modellgrenze}</p></details>

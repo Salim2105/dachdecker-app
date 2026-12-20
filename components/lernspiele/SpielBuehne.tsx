@@ -10,7 +10,8 @@ import { spielGeometrie, spielVerkehr } from "@/lib/lernspieleGeometrie";
 import { spielAblaufPhase, spielAblaufZeit } from "@/lib/lernspieleAblauf";
 import styles from "./SpielBuehne.module.css";
 
-export type SpielKamera = "perspektive" | "plan" | "traufseite";
+import type { SpielKamera } from "./SpielKamera";
+export type { SpielKamera };
 export interface SpielCanvasProps extends SpielBuehneProps {
   kamera: SpielKamera;
   kameraSignal: number;
@@ -84,7 +85,11 @@ export function SpielBuehne(props: SpielBuehneProps) {
     window.scrollBy({top:modell.getBoundingClientRect().top-Math.max(0,kopf)-12,behavior:"instant"});
   },[]);
   const zeitstand=useRef(0);
-  const meldeAblauf = useCallback((p:number)=>{zeitstand.current=p;setFortschritt(p);},[]);
+  const fertig = props.onProbe;
+  const meldeAblauf = useCallback((p:number)=>{
+    if (p>=1 && zeitstand.current<1) fertig?.();
+    zeitstand.current=p;setFortschritt(p);
+  },[fertig]);
   useEffect(()=>{if(!props.testSignal)return;let aktiv=true;queueMicrotask(()=>{if(aktiv){meldeAblauf(0);setPosition(null);setPausiert(false);zeigeModell();}});return()=>{aktiv=false;};},[props.testSignal,meldeAblauf,zeigeModell]);
   const laufSignal=props.testSignal+wiederholung;
   const laufProps = {...props, testSignal:laufSignal, pausiert, tempo, position, onAblauf:meldeAblauf};
@@ -105,11 +110,11 @@ export function SpielBuehne(props: SpielBuehneProps) {
   const prueflauf = plan && rinne?.station === 7;
   const anleitung = plan && rinne ? [
     "Maßband wählen · Tiefe einstellen", "Zufluss und Leistung vergleichen",
-    "Halter wählen und verschieben", "↕ Rinnenende ausrichten", "Profil drehen und einlegen",
+    "Halter wählen und verschieben", "↕ Rinnenende ausrichten", "Öffnung nach oben drehen · Griff vom Bock zur Traufe ziehen oder antippen",
     "↔ Stutzen unter die Öffnung schieben", "↕ Rohr auf den blauen Ring ausrichten", "Wasserweg verfolgen",
   ][rinne.station] : null;
   const diagnose = rinne && geometrie.darstellbar && laufSignal > 0 && fortschritt >= 0.99
-    ? rinnenWasserweg(rinnenSituation(rinne, props.antwort)).fehler
+    ? rinnenWasserweg(props.werkstueck ?? rinnenSituation(rinne, props.antwort)).fehler
     : null;
   const verkehr=props.variante.art==="baustelle" ? spielVerkehr(props.variante,props.antwort) : null;
   const zahlText=(value:number)=>new Intl.NumberFormat("de-DE",{maximumFractionDigits:2}).format(value);
@@ -128,15 +133,20 @@ export function SpielBuehne(props: SpielBuehneProps) {
   const aendern = (ansicht: SpielKamera) => { setKamera(ansicht);setKameraSignal(s=>s+1); };
   return <figure data-labels={beschriftungen} data-interacting={interaktion} data-werkbank={props.variante.art==="werkbank"} data-praxis={props.variante.art==="praxis"} className={styles.stage} aria-label={`${namen[props.variante.art]} · interaktive Lernspielbühne`}>
     <div className={styles.stageHead}><div><span className={styles.liveDot} /><strong>{namen[props.variante.art]}</strong><span className={styles.sceneTag}>{status === "ersatz" ? "Draufsicht" : "3D · interaktiv"}</span></div>
-      {status === "3d" && <div className={styles.cameraButtons} aria-label="Kamera"><button type="button" onClick={()=>aendern("perspektive")} aria-pressed={kamera==="perspektive"} title="Baustelle aus der Perspektive">◈ <span>Perspektive</span></button><button type="button" onClick={()=>aendern("plan")} aria-pressed={kamera==="plan"} title="Baustelle von oben">▦ <span>Von oben</span></button>{rinne && <button type="button" onClick={()=>aendern("traufseite")} aria-pressed={kamera==="traufseite"} title="Von der Traufe" aria-label="Von der Traufe">▤ <span>Traufe</span></button>}<button type="button" onClick={()=>setKameraSignal(s=>s+1)} title="Kamera zurücksetzen" aria-label="Kamera zurücksetzen">↺</button></div>}
+      {status === "3d" && <div className={styles.cameraButtons} aria-label="Kamera"><button type="button" onClick={()=>aendern("perspektive")} aria-pressed={kamera==="perspektive"} title="Baustelle aus der Perspektive">◈ <span>Perspektive</span></button><button type="button" onClick={()=>aendern("plan")} aria-pressed={kamera==="plan"} title="Baustelle von oben">▦ <span>Von oben</span></button>{rinne && <button type="button" onClick={()=>aendern("traufseite")} aria-pressed={kamera==="traufseite"} title="Von der Traufe" aria-label="Von der Traufe">▤ <span>Traufe</span></button>}<button type="button" onClick={()=>aendern("perspektive")} title="Kamera zurücksetzen" aria-label="Kamera zurücksetzen">↺</button></div>}
     </div>
+    {status==="3d" && <div className={styles.blicke} role="group" aria-label="Ansicht anpassen">
+      {([["seite","Seite"],["nah","Detail"],["zurueck","Zurück zur Ansicht"],["links","↶"],["rechts","↷"],["naeher","+"],["weiter","−"]] as const).map(([b,text])=>
+        <button type="button" key={b} aria-label={({links:"Nach links drehen",rechts:"Nach rechts drehen",naeher:"Näher heran",weiter:"Herauszoomen"} as Record<string,string>)[b] ?? text} onClick={()=>aendern(b)}>{text}</button>)}
+    </div>}
     <div data-lauf={laufSignal > 0 && fortschritt < 1} data-plan={kamera === "plan"} ref={modellRef} className={styles.viewport}>
       {status === "pruefen" ? <div className={styles.loading}>Die Baustelle wird vorbereitet …</div> : status === "ersatz" ? ersatz : <BuehnenGrenze key={props.variante.id} ersatz={ersatz} onFehler={()=>setStatus("ersatz")}><Canvas {...laufProps} kamera={kamera} kameraSignal={kameraSignal} onInteraktion={meldeInteraktion} onFehler={()=>setStatus("ersatz")} /></BuehnenGrenze>}
       {props.bewertung && <div className={styles.verdict} data-richtig={props.bewertung.richtig}><strong>{props.bewertung.richtig ? "✓ Funktion geprüft" : "↻ Finde die Ursache"}</strong><span>{props.bewertung.erreicht}/{props.bewertung.moeglich} Kriterien · {props.bewertung.richtig ? "Auftrag gelöst" : "Du kannst direkt verbessern"}</span></div>}
       {geometrie.hinweis && <p className={styles.modelNotice} role="status">{geometrie.hinweis}</p>}
       {status === "3d" && props.variante.art === "winkel" && geometrie.darstellbar && <div className={styles.sceneReadout} aria-live="polite"><strong>C ({zahlText(geometrie.x)} | {zahlText(geometrie.y)}) m</strong><span>AC {zahlText(Math.hypot(geometrie.x,geometrie.y))} m</span><span>BC {zahlText(Math.hypot(geometrie.x-props.variante.basisM,geometrie.y))} m</span></div>}
-      {status === "3d" && <div className={styles.sceneInstructions}><span>{anleitung ? anleitung : rinne?.station === 1 ? "↔ Stutzen verschieben · ↕ Rohrlänge ändern" : rinne?.station === 0 ? "↕ Rinnenende ausrichten" : rinne?.felder.some(f => f.id === "montage") ? "Teile am Materialplatz antippen" : props.variante.art === "praxis" ? "Am Bauteil arbeiten · Werkzeuge darunter nutzen" : props.variante.art === "werkbank" ? "Teil wählen → Funktionsplatz antippen" : props.variante.art === "baustelle" ? "Bauteil wählen → nummerierten Platz antippen" : props.variante.art === "sicherheit" ? "Baustelle erkunden · Bereiche antippen" : props.variante.art === "winkel" ? "Punkt C auf der Messfläche setzen" : props.variante.art === "kran" ? "Radius einstellen · Traglast prüfen" : "Deine Maße werden zum 3D-Modell"}</span><small>Ziehen: drehen · 2 Finger: zoomen</small></div>}
+
     </div>
+      {status === "3d" && <div className={styles.bedienhinweis}><span>{anleitung ? anleitung : rinne?.station === 1 ? "↔ Stutzen verschieben · ↕ Rohrlänge ändern" : rinne?.station === 0 ? "↕ Rinnenende ausrichten" : rinne?.felder.some(f => f.id === "montage") ? "Teile am Materialplatz antippen" : props.variante.art === "praxis" ? "Am Bauteil arbeiten · Werkzeuge darunter nutzen" : props.variante.art === "werkbank" ? "Teil wählen → Funktionsplatz antippen" : props.variante.art === "baustelle" ? "Bauteil wählen → nummerierten Platz antippen" : props.variante.art === "sicherheit" ? "Baustelle erkunden · Bereiche antippen" : props.variante.art === "winkel" ? "Punkt C auf der Messfläche setzen" : props.variante.art === "kran" ? "Radius einstellen · Traglast prüfen" : "Deine Maße werden zum 3D-Modell"}</span><small>Ziehen: drehen · 2 Finger: zoomen</small></div>}
     {status==="3d"&&<label className={styles.labelToggle}><input type="checkbox" checked={beschriftungen} onChange={e=>setBeschriftungen(e.target.checked)}/> Erklärschilder im Modell anzeigen <small>Beim Drehen und Zoomen ausgeblendet. Feldnummern stehen zusätzlich an den Werkzeugen.</small></label>}
     <div className={styles.playback} aria-label="Funktionstest steuern">
       <p role="status">{pausiert ? "Pause · dein Ablauf bleibt an dieser Stelle" : props.variante.art==="praxis" ? props.variante.schritte[Math.min(3,Math.floor(fortschritt*4))].titel : spielAblaufPhase(fortschritt)}</p>

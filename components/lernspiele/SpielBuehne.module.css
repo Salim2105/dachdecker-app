@@ -47,3 +47,8 @@
 .viewport[data-lauf=true] .rinnenGriff,
 .viewport[data-plan=true] .rinnenGriff { visibility: hidden }
 .stageHead, .cameraButtons { flex-wrap: wrap }
+.blicke,.bedienhinweis {display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 12px;background:#102e47;color:#f1fbff}
+.blicke button {min-width:42px;min-height:44px;background:#19435f;color:#f6fafc;border:1px solid #6790a8;border-radius:10px;font-size:.81rem;padding:5px 10px}
+.blicke button:hover {background:#21648d}
+.bedienhinweis {justify-content:space-between;font-size:.79rem;line-height:1.55}
+.bedienhinweis small {color:#ade4f6}

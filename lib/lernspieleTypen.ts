@@ -58,6 +58,7 @@ export interface LernspielDefinition {
 }
 export interface SpielAntwort { platzierung: Record<string, string>; auswahl: string[]; werte: Record<string, string> }
 export type SpielAktion =
+  | { typ: "rinneDrehen"; schritt: -45 | 45 }
   | { typ: "platzieren"; objektId: string; zielId: string }
   | { typ: "auswahl"; id: string }
   | { typ: "wert"; feld: string; wert: string }
@@ -68,7 +69,15 @@ export interface SpielAbgabe {
   id: string; am: number; antwort: SpielAntwort; ergebnis: SpielBewertung;
   hilfen: string[]; nachErklaerung: boolean;
 }
+export type KameraStand = { auge: SpielPosition; ziel: SpielPosition };
+export type Werkplatz = {
+  version: 1;
+  kameras: Record<string, KameraStand>;
+  zurueck: Record<string, SpielAntwort[]>;
+  referenz: string[];
+};
 export interface LernspielStand {
+  arbeitsplatz?: Werkplatz;
   version: 1; id: string; revision: number; erstelltAm: number; aktualisiertAm: number;
   definition: LernspielDefinition; variante: 0 | 1 | 2; auftragIndex: number;
   antworten: Record<string, SpielAntwort>; abgaben: Record<string, SpielAbgabe[]>;
@@ -76,6 +85,10 @@ export interface LernspielStand {
   nachErklaerung: boolean;
 }
 export interface SpielBuehneProps {
+  kameraStand?: KameraStand;
+  onKameraStand?: (k: KameraStand) => void;
+  werkstueck?: import("./lernspieleRinne").RinnenSituation;
+  onProbe?: () => void;
   variante: SpielVariante; antwort: SpielAntwort; ausgewaehlt: string | null;
   onAuswahl: (id: string) => void; onAktion: (aktion: SpielAktion) => void;
   bewertung: SpielBewertung | null; testSignal: number; reduziert: boolean;

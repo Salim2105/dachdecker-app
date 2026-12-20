@@ -62,7 +62,15 @@ export function spielAktion(v: SpielVariante, antwort: SpielAntwort, aktion: Spi
   const r = validSpielAntwort(v, antwort)
     ? { platzierung: { ...antwort.platzierung }, auswahl: [...antwort.auswahl], werte: { ...antwort.werte } }
     : neueSpielAntwort(v);
-  if (aktion.typ === "platzieren") {
+  if (aktion.typ === "rinneDrehen" && v.art === "praxis" && v.station === 4) {
+    // Tastendrücke können vor dem nächsten 3D-Bild eintreffen.
+    const feld = v.felder.find(f => f.id === "winkel");
+    if (feld && (aktion.schritt === -45 || aktion.schritt === 45)) {
+      const grad = Number(r.werte.winkel?.replace(",", "."));
+      const start = Number.isFinite(grad) ? grad : feld.start;
+      r.werte.winkel = String(Math.min(feld.max, Math.max(feld.min, start + aktion.schritt)));
+    }
+  } else if (aktion.typ === "platzieren") {
     const bekannt = v.art === "werkbank" ? v.plaetze.some(p => p.id === aktion.objektId) : v.art === "baustelle" ? v.objekte.some(o => o.id === aktion.objektId) : v.art === "sicherheit" && v.bereiche.some(b => b.id === aktion.objektId);
     if (bekannt && aktion.zielId === "") {
       delete r.platzierung[aktion.objektId];

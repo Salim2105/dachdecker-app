@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Html, RoundedBox } from "@react-three/drei";
 import * as T from "three";
@@ -422,6 +422,104 @@ function Part({
     </>
   );
 }
+/** Das Profil wird vom Bock angehoben, zur Traufe geführt und abgesenkt.
+ * Nur in der Aufnahme und mit richtiger Öffnung kann es einrasten. */
+function ProfilMontage({ p, hoehe, neigung, loch, winkel, montiert }: {
+  p: PraxisProps; hoehe: number; neigung: number; loch: number; winkel: number; montiert: boolean;
+}) {
+  const gruppe = useRef<T.Group>(null);
+  const invalidate = useThree(s => s.invalidate);
+  const canvas = useThree(s => s.gl.domElement);
+  const camera = useThree(s => s.camera);
+  const zug = useRef<{ id: number; x: number; y: number; dx: number; dy: number; start: number } | null>(null);
+  const t = useRef(montiert ? 1 : 0);
+  const grad = useRef(winkel);
+  const [heben, setHeben] = useState<number | null>(null);
+  const aktiv = p.variante.station === 4;
+  const setzen = (feld:string, wert:number) => p.onAktion({typ:"wert",feld,wert:String(wert)});
+  const ziel = heben ?? (montiert ? 1 : 0);
+  useFrame((_,dt) => {
+    const g = gruppe.current;
+    if (!g) return;
+    const schritt = p.reduziert ? 1 : Math.min(.09,dt*1.6);
+    t.current = heben!==null ? heben : t.current + T.MathUtils.clamp(ziel-t.current,-schritt,schritt);
+    grad.current += T.MathUtils.clamp(winkel-grad.current, -schritt*220, schritt*220);
+    const u = t.current;
+    const schub = T.MathUtils.smoothstep(u,.43,.91);
+    const hub = T.MathUtils.smoothstep(u,0,.53);
+    g.position.set(0, .66 + (hoehe-.66)*hub + .44*(hub-T.MathUtils.smoothstep(u,.88,1)),2.65*(1-schub));
+    g.rotation.set(grad.current*Math.PI/180,0,-Math.atan(neigung)*schub,"ZXY");
+    if (Math.abs(u-ziel)>.00001 || grad.current!==winkel) invalidate();
+  });
+  return <>
+    {[ -2.35, 2.35 ].map(x=><group key={x} position={[x,0,2.65]}>
+      <Box at={[0,.135,0]} size={[.24,.27,.87]} color="#93613c"/>
+      <Box at={[0,.292,0]} size={[.28,.045,.94]} color="#284759"/>
+      {[-1,1].map(side=><Box key={side} at={[0,.45,.4*side]} size={[.18,.34,.08]} color="#d09351"/>)}
+    </group>)}
+    <group ref={gruppe} position={[0,montiert?hoehe:.66,montiert?0:2.65]}>
+      <Gutter hole={loch}/>
+      {aktiv && <Html center position={[0,-.08,.4]} zIndexRange={[7,6]}>
+        <button type="button" aria-label="Rinne greifen und zur Traufe ziehen" title="Zum Einlegen ziehen oder antippen"
+          style={{touchAction:"none", border:"2px solid white", background:"#0a5374", color:"white",
+            height:44,width:44,borderRadius:24,cursor:"grab",fontSize:24}}
+          onPointerDown={e=>{
+            if(!e.isPrimary || e.button!==0)return;
+            e.stopPropagation();
+            const r=canvas.getBoundingClientRect();
+            const von=new T.Vector3(0,.66,2.65).project(camera);
+            const bis=new T.Vector3(0,hoehe,0).project(camera);
+            const dx=(bis.x-von.x)*r.width/2, dy=(von.y-bis.y)*r.height/2;
+            if (Math.hypot(dx,dy)<20) return;
+            e.currentTarget.setPointerCapture(e.pointerId);
+            zug.current={id:e.pointerId,x:e.clientX,y:e.clientY,dx,dy,start:t.current};
+          }}
+          onPointerMove={e=>{
+            const z=zug.current;
+            if(!z||z.id!==e.pointerId)return;
+            setHeben(T.MathUtils.clamp(z.start+((e.clientX-z.x)*z.dx+(e.clientY-z.y)*z.dy)/(z.dx*z.dx+z.dy*z.dy),0,1));
+            invalidate();
+          }}
+          onPointerUp={e=>{
+            const z=zug.current;
+            if (!z||z.id!==e.pointerId)return;
+            const ende=z.start+((e.clientX-z.x)*z.dx+(e.clientY-z.y)*z.dy)/(z.dx*z.dx+z.dy*z.dy);
+            const quer=Math.abs((e.clientX-z.x)*z.dy-(e.clientY-z.y)*z.dx)/Math.hypot(z.dx,z.dy);
+            if(Math.hypot(e.clientX-z.x,e.clientY-z.y)<5){
+              if(montiert || winkel===0) setzen("einlegen",montiert?0:1);
+            } else if (quer<48 && ende>=.88 && ende<=1.18 && !montiert && winkel===0) setzen("einlegen",1);
+            else if (quer<48 && ende>=-.18 && ende<.2 && montiert) setzen("einlegen",0);
+            zug.current=null;setHeben(null);invalidate();
+          }}
+          onLostPointerCapture={()=>{zug.current=null;setHeben(null);invalidate();}}
+          onClick={e=>{if(e.detail===0 && (montiert||winkel===0))setzen("einlegen",montiert?0:1);}}
+          onKeyDown={e=>{
+            if(e.key==="ArrowLeft"||e.key==="ArrowRight"){
+              e.preventDefault();p.onAktion({typ:"rinneDrehen",schritt:e.key==="ArrowLeft"?-45:45});
+            }
+          }}>{heben!==null?"✥":montiert?"↓":"↑"}</button>
+      </Html>}
+    </group>
+  </>;
+}
+
+function Regen({p}:{p:PraxisProps}) {
+  const gruppe=useRef<T.Group>(null);
+  useFrame(()=>{
+    if(!gruppe.current)return;
+    const u=p.uhr.current;
+    gruppe.current.visible=!!p.testSignal && u>0 && u<.56;
+    gruppe.current.children.forEach((m,i)=>{
+      const zeit=(i*.618 + u*6)%1;
+      m.position.y=3.38-(m.position.z+2.55)*.34+1.35*(p.reduziert?.5:1-zeit);
+    });
+  });
+  return <group ref={gruppe} visible={false}>{Array.from({length:60},(_,i)=>
+    <mesh key={i} position={[-2.85+(i%12)*.51,0,-2.5+Math.floor(i/12)*.41]}>
+      <cylinderGeometry args={[.012,.018,.17,5]}/><meshBasicMaterial color="#1682ba"/>
+    </mesh>)}</group>;
+}
+
 function Messband({ p, tiefe, band, flaeche }: {
   p: PraxisProps; tiefe: number; band: number; flaeche: number;
 }) {
@@ -464,7 +562,7 @@ export function RinnenWerkstatt(p: PraxisProps) {
   const einlegen = plan && v.station === 4;
   const montage = v.felder.some(f => f.id === "montage");
   const order = montage ? montageSchritte(p.antwort.werte.montage ?? "") : [1, 2, 3, 4];
-  const situation = rinnenSituation(v, p.antwort);
+  const situation = p.werkstueck ?? rinnenSituation(v, p.antwort);
   const { stutzen: st, laub: leaf } = situation;
   const { rand, wasser: h, rohrStart, laenge, neigung, marke, ende, drehung } = rinnenGeometrie(situation);
   const flow = rinnenWasserweg(situation);
@@ -496,15 +594,19 @@ export function RinnenWerkstatt(p: PraxisProps) {
         order={order}
         target={[0, rand(0), 0]}
       >
-        {setzen ? <>
+        {plan && v.station>=2 ? <>
           <Brackets slope={neigung} stellen={[-2.7,-1.6,-0.5,0.6,1.7,2.8].filter(x => x !== plan.halter)} />
           <Box at={[plan.halter, 0.09, -0.6]} size={[0.15,0.18,0.03]} color="#ffcc47" />
           {situation.material === 3 && <Brackets slope={neigung} stellen={[situation.halterachse!]} drehen={situation.lage === 1} farbe="#f19739" />}
-          {situation.material === 2 && <group position={[situation.halterachse!,0,0]}><Outlet /></group>}
-          {situation.material === 1 && <mesh position={[situation.halterachse!,0,0]}><torusGeometry args={[0.16,0.04,10,32]} /><meshStandardMaterial color={accent} /></mesh>}
+          {setzen && situation.material === 2 && <group position={[situation.halterachse!,0,0]}><Outlet /></group>}
+          {setzen && situation.material === 1 && <mesh position={[situation.halterachse!,0,0]}><torusGeometry args={[0.16,0.04,10,32]} /><meshStandardMaterial color={accent} /></mesh>}
         </> : <Brackets slope={neigung} />}
       </Part>
+      {plan && v.station===3 && <Pipe points={[[-3,rand(-3)+.09,.34],[3,rand(3)+.09,.34]]} r={.013} color="#ffb52e"/>}
       {!setzen && <>
+      {plan && v.station>=4 ?
+        <ProfilMontage p={p} hoehe={rand(0)} neigung={neigung} loch={situation.oeffnung!}
+          winkel={situation.winkel ?? 0} montiert={!!situation.rinne && !situation.winkel}/> :
       <Part
         p={p}
         animate={montage}
@@ -518,8 +620,8 @@ export function RinnenWerkstatt(p: PraxisProps) {
             <Gutter hole={situation.oeffnung ?? st} />
           </group>
         </group>
-      </Part>
-      {!einlegen && <>
+      </Part>}
+      {!einlegen && (!plan || v.station!==3) && <>
       <Part
         p={p}
         animate={montage}
@@ -527,9 +629,9 @@ export function RinnenWerkstatt(p: PraxisProps) {
         order={order}
         target={[st, rand(st), 0]}
       >
-        <Outlet />
+        <group rotation={[0,0,situation.auslauf===false ? Math.PI/2 : 0]}><Outlet /></group>
       </Part>
-      <Part
+      {(!plan || v.station!==5) && <Part
         p={p}
         animate={montage}
         number={4}
@@ -539,7 +641,7 @@ export function RinnenWerkstatt(p: PraxisProps) {
         <group rotation={[0,0,drehung]}>
           <Downpipe length={laenge} />
         </group>
-      </Part>
+      </Part>}
       </>}
       </>}
       </>}
@@ -568,12 +670,14 @@ export function RinnenWerkstatt(p: PraxisProps) {
               />
             ),
         )}
+      {einlegen && <Box at={[0,.015,2.65]} size={[5.6,.02,1.08]} color="#507789"/>}
       <RinnenGriff p={p} feld="gefaelle" achse={[0,-1,0]} ort={[2.8, rand(2.8), 0.42]} wert={situation.gefaelle} />
       <RinnenGriff p={p} feld="stutzen" achse={[1,-neigung,0]} ort={[st, rand(st), 0.38]} wert={st} />
       <RinnenGriff p={p} feld="rohr" achse={[Math.sin(drehung),-Math.cos(drehung),0]} ort={ende} wert={situation.rohr} />
       {setzen && situation.material === 3 && <RinnenGriff p={p} feld="halterachse" achse={[1,-neigung,0]}
         ort={[situation.halterachse!, rand(situation.halterachse!), 0]} wert={situation.halterachse!} />}
-      {!messen && !setzen && <Water p={p} points={flow.punkte} start={montage ? 0.78 : 0}
+      {plan && (v.station===1 || v.station===7) && <Regen p={p}/>}
+      {!messen && !setzen && (!plan || v.station!==3) && <Water p={p} points={flow.punkte} start={montage ? 0.78 : 0}
         menge={plan && v.station === 1 ? Math.max(6, Math.round(situation.zufluss! * 11)) : 30} />}
     </group>
   );

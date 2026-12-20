@@ -1,6 +1,6 @@
 import { appStorage, flushStorage } from "@/lib/lernSpeicher";
 import { bewerteSpielAntwort, neueSpielAntwort, spielAktion, spielAntwortVollstaendig, validSpielAntwort, validSpielDefinition } from "@/lib/lernspieleLogik";
-import type { LernspielDefinition, LernspielStand, SpielAbgabe, SpielAktion, SpielAntwort } from "@/lib/lernspieleTypen";
+import type { KameraStand, Werkplatz, LernspielDefinition, LernspielStand, SpielAbgabe, SpielAktion, SpielAntwort } from "@/lib/lernspieleTypen";
 
 const clone = <T,>(wert: T): T => JSON.parse(JSON.stringify(wert));
 const gleich = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
@@ -11,7 +11,7 @@ const text = (wert: unknown, max = 500): wert is string => typeof wert === "stri
 const sichererKey = (wert: unknown): wert is string => text(wert, 180) && /^[a-zA-Z0-9_-]+$/.test(wert) && !["__proto__", "prototype", "constructor"].includes(wert);
 const hilfsliste = (wert: unknown): wert is string[] => Array.isArray(wert) && wert.length <= 500 && wert.every(h => text(h)) && new Set(wert).size === wert.length;
 const istPraefix = (vorher: unknown[], nachher: unknown[]) => gleich(vorher, nachher.slice(0, vorher.length));
-const STAND_FELDER = ["version", "id", "revision", "erstelltAm", "aktualisiertAm", "definition", "variante", "auftragIndex", "antworten", "abgaben", "hilfen", "abgeschlossenAm", "nachErklaerung"];
+const STAND_FELDER = ["arbeitsplatz", "version", "id", "revision", "erstelltAm", "aktualisiertAm", "definition", "variante", "auftragIndex", "antworten", "abgaben", "hilfen", "abgeschlossenAm", "nachErklaerung"];
 
 export const spielStandKey = (id: string): string => `lernspiel-stand-${id}-v1`;
 export const spielArchivKey = (s: LernspielStand): string => `${spielStandKey(s.definition.id)}-archiv-${s.id}-r${s.revision}`;
@@ -36,6 +36,61 @@ function validAbgabe(wert: unknown, s: LernspielStand, auftragIndex: number, ind
   return gleich(wert.ergebnis, bewerteSpielAntwort(variante, wert.antwort));
 }
 
+// Alte Versuche bleiben unverändert lesbar. Erst bei der nächsten Bearbeitung
+// kommen die Zusatzdaten in denselben atomar gespeicherten Spielstand.
+function werkplatz(s: LernspielStand): Werkplatz {
+  return s.arbeitsplatz ??= { version: 1, kameras: {}, zurueck: {}, referenz: [] };
+}
+
+function validWerkplatz(s: LernspielStand, ids: Set<string>) {
+  const w = s.arbeitsplatz;
+  if (w === undefined) return true;
+  if (!objekt(w) || w.version !== 1 || Object.keys(w).length !== 4 || !objekt(w.kameras) ||
+      !objekt(w.zurueck) || !hilfsliste(w.referenz)) return false;
+  const punkt = (p: unknown) => Array.isArray(p) && p.length === 3 &&
+    p.every(x => Number.isFinite(x) && Math.abs(x) <= 10000);
+  return w.referenz.every(id => ids.has(id) && s.definition.id === "lf07-regen" &&
+    s.hilfen[id]?.includes("referenzaufbau")) &&
+    Object.entries(w.kameras).every(([id,k]) => ids.has(id) && objekt(k) &&
+      Object.keys(k).length === 2 && punkt(k.auge) && punkt(k.ziel)) &&
+    Object.entries(w.zurueck).every(([id,antworten]) => {
+      const v = s.definition.auftraege.find(a => a.id === id)?.varianten[s.variante];
+      return !!v && Array.isArray(antworten) && antworten.length <= 40 &&
+        antworten.every(r => validSpielAntwort(v, r));
+    });
+}
+
+export function merkeKamera(s: LernspielStand, kamera: KameraStand) {
+  const id = s.definition.auftraege[s.auftragIndex].id;
+  if (gleich(s.arbeitsplatz?.kameras[id], kamera)) return s;
+  const neu = bearbeiten(s, Date.now());
+  werkplatz(neu).kameras[id] = clone(kamera);
+  return neu;
+}
+
+export function wechsleAufbau(s: LernspielStand, vorlage: boolean) {
+  if (s.definition.id !== "lf07-regen" || !s.auftragIndex) return s;
+  const id = s.definition.auftraege[s.auftragIndex].id;
+  if (!!s.arbeitsplatz?.referenz.includes(id) === vorlage) return s;
+  const neu = bearbeiten(s, Date.now());
+  const w = werkplatz(neu);
+  if (vorlage) {
+    w.referenz.push(id);
+    const hilfen = neu.hilfen[id] ?? [];
+    if (!hilfen.includes("referenzaufbau")) neu.hilfen[id] = [...hilfen, "referenzaufbau"];
+  } else w.referenz = w.referenz.filter(k => k !== id);
+  return neu;
+}
+
+export function letzterSchrittZurueck(s: LernspielStand) {
+  const id = s.definition.auftraege[s.auftragIndex].id;
+  if (!s.arbeitsplatz?.zurueck[id]?.length) return s;
+  const neu = bearbeiten(s, Date.now());
+  neu.antworten[id] = werkplatz(neu).zurueck[id].pop()!;
+  neu.abgeschlossenAm = null;
+  return neu;
+}
+
 /** Invalid and newer formats are retained by the caller rather than reset. */
 export function parseLernspielStand(raw: string | null): LernspielStand | null {
   if (raw === null || raw.length > 5_000_000) return null;
@@ -48,7 +103,7 @@ export function parseLernspielStand(raw: string | null): LernspielStand | null {
       !(wert.abgeschlossenAm === null || zeit(wert.abgeschlossenAm) && wert.abgeschlossenAm >= wert.erstelltAm && wert.abgeschlossenAm <= wert.aktualisiertAm)) return null;
     const s = wert as unknown as LernspielStand, auftraege = s.definition.auftraege;
     const bekannteIds = new Set(auftraege.map(a => a.id));
-    if (Object.keys(s.antworten).length !== auftraege.length || !Object.keys(s.antworten).every(id => bekannteIds.has(id)) ||
+    if (!validWerkplatz(s, bekannteIds) || Object.keys(s.antworten).length !== auftraege.length || !Object.keys(s.antworten).every(id => bekannteIds.has(id)) ||
       !Object.keys(s.abgaben).every(id => bekannteIds.has(id)) || !Object.values(s.abgaben).every(Array.isArray) ||
       !Object.keys(s.hilfen).every(id => bekannteIds.has(id)) || !Object.values(s.hilfen).every(hilfsliste)) return null;
     for (let index = 0; index < auftraege.length; index++) {
@@ -104,6 +159,8 @@ export function rueckgaengigSpielAntwort(s: LernspielStand, antwort: SpielAntwor
   if (!variante || !validSpielAntwort(variante, antwort)) throw new Error("Die Spielantwort ist ungültig.");
   const neu = bearbeiten(s, now);
   if (gleich(antwort, s.antworten[auftrag.id])) return clone(s);
+  const w = werkplatz(neu);
+  w.zurueck[auftrag.id] = [...(w.zurueck[auftrag.id] ?? []).slice(-39), clone(s.antworten[auftrag.id])];
   neu.antworten[auftrag.id] = clone(antwort); neu.abgeschlossenAm = null;
   return neu;
 }

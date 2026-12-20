@@ -6,6 +6,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState } from 
 import * as THREE from "three";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import type { BaustellenVariante, KranVariante, SicherheitsVariante, SpielBuehneProps, SpielObjekt, SpielPosition, WinkelVariante, WerkbankVariante } from "@/lib/lernspieleTypen";
+import { kameraRahmen, kameraPruefen, kamerafahrt, grundansicht, neueKamera, POL_MIN, POL_MAX, type Kamerastand } from "./SpielKamera";
 import type { SpielCanvasProps } from "./SpielBuehne";
 import { spielGeometrie, spielZahl, spielVerkehr } from "@/lib/lernspieleGeometrie";
 import { spielAblaufZeit } from "@/lib/lernspieleAblauf";
@@ -303,22 +304,70 @@ function WerkbankGame(props:SpielBuehneProps&{variante:WerkbankVariante}) {
  </>;
 }
 
-function CameraRig(props:SpielCanvasProps) {
-  const {kamera,kameraSignal,reduziert,variante}=props,g=spielGeometrie(variante,props.antwort),art=variante.art;
-  const controls=useRef<OrbitControlsImpl>(null),camera=useThree(s=>s.camera),size=useThree(s=>s.size),invalidate=useThree(s=>s.invalidate),moving=useRef(false);
-  const rinne = variante.art === "praxis" && variante.modell === "lf07";
-  const glCanvas = useThree(state => state.gl.domElement);
-  const [targetX,targetZ]=g.mittelpunkt;
-  const target=useMemo(()=>new THREE.Vector3(targetX,rinne ? 1.6 : art==="kran"?3:art==="werkbank"?0:1,targetZ),[targetX,targetZ,art,rinne]);
-  const halfWidth=(g.grenzen.maxX-g.grenzen.minX)/2,halfDepth=(g.grenzen.maxZ-g.grenzen.minZ)/2;
-  const fov=THREE.MathUtils.degToRad(39),horizontalFov=2*Math.atan(Math.tan(fov/2)*size.width/size.height);
-  const distance=rinne
-    ? Math.max((kamera==="traufseite"?4.1:5.25)/Math.tan(horizontalFov/2), (kamera==="traufseite"?2.9:4.15)/Math.tan(fov/2)) + 1
-    : Math.hypot(halfWidth,halfDepth,art==="kran"?5:art==="praxis"?3.8:3)/Math.sin(Math.min(fov,horizontalFov)/2)*1.08;
-  const destination=useRef(new THREE.Vector3(22,19,25));
-  useEffect(()=>{const direction=kamera==="traufseite"?new THREE.Vector3(0,.14,1).normalize():kamera==="plan"?new THREE.Vector3(0,1,.001):new THREE.Vector3(rinne ? .4 : .75,rinne ? .65 : .9,1.15).normalize();destination.current.copy(target).addScaledVector(direction,distance);moving.current=true;invalidate();},[kamera,kameraSignal,target,distance,invalidate,rinne]);
-  useFrame((_,dt)=>{if(!moving.current||!controls.current||document.hidden)return;if(reduziert)camera.position.copy(destination.current);else camera.position.lerp(destination.current,1-Math.exp(-Math.min(dt,.05)*6));controls.current.target.copy(target);controls.current.update();if(camera.position.distanceTo(destination.current)<.02)moving.current=false;else invalidate();});
-  return <OrbitControls ref={controls} target={target} makeDefault domElement={rinne ? glCanvas : undefined} enableDamping={!reduziert} dampingFactor={.12} minDistance={rinne ? 3 : Math.min(12,distance/2)} maxDistance={distance*2.5} minPolarAngle={.015} maxPolarAngle={Math.PI*.465} maxAzimuthAngle={Math.PI*.9} minAzimuthAngle={-Math.PI*.9} enablePan={false} onStart={()=>{moving.current=false;props.onInteraktion(true);}} onEnd={()=>props.onInteraktion(false)} onChange={()=>invalidate()}/>;
+function CameraRig(props: SpielCanvasProps) {
+  const { kamera, kameraSignal, reduziert, variante, antwort, werkstueck, kameraStand } = props;
+  const controls = useRef<OrbitControlsImpl>(null);
+  const {camera, size, invalidate, gl} = useThree();
+  const rahmen = kameraRahmen(variante,antwort,size.width / size.height);
+  const zuletzt = useRef<number | null>(null);
+  const vorher = useRef<Kamerastand | undefined>(undefined);
+  const fahrt = useRef<{von:Kamerastand; zu:Kamerastand; t:number} | null>(null);
+  const aktuell = (c: OrbitControlsImpl): Kamerastand => ({
+    auge: camera.position.toArray(), ziel: c.target.toArray()
+  });
+  const start = useRef(false);
+  useEffect(()=>{
+    const c=controls.current;
+    if(!c || zuletzt.current===kameraSignal) return;
+    const initial = zuletzt.current===null;
+    zuletzt.current=kameraSignal;
+    const von=aktuell(c);
+    const fokus: SpielPosition | undefined = werkstueck && variante.art==="praxis" ?
+      [variante.station===2 ? werkstueck.halterachse??0 : variante.station>=5 ? werkstueck.stutzen : 0,
+        variante.station===6 ? 1.15 : 2.4,0] : undefined;
+    const zu=kameraPruefen(initial ? kameraStand ?? grundansicht(rahmen) :
+      neueKamera(kamera,von,rahmen,vorher.current,fokus),rahmen);
+    if(!initial) vorher.current=von;
+    if(initial) {
+      camera.position.fromArray(zu.auge); c.target.fromArray(zu.ziel); c.update();
+    } else {
+      fahrt.current={von,zu,t:0};
+      props.onInteraktion(true);
+    }
+    invalidate();
+  });
+  useFrame((_,dt)=>{
+    const c=controls.current, f=fahrt.current;
+    if(!c || !c.enabled || document.hidden) return;
+    if(f) {
+      f.t=reduziert ? 1 : Math.min(1,f.t+Math.min(dt,.07)*2.5);
+      const k=kamerafahrt(f.von,f.zu,f.t);
+      camera.position.fromArray(k.auge); c.target.fromArray(k.ziel); c.update();
+      invalidate();
+      if(f.t===1) {
+        fahrt.current=null;
+        props.onInteraktion(false);
+        props.onKameraStand?.(aktuell(c));
+      }
+    }
+  });
+  return <OrbitControls ref={controls} makeDefault domElement={rahmen.rinne ? gl.domElement : undefined}
+    enableDamping={false} minDistance={rahmen.minimum} maxDistance={rahmen.maximum}
+    minPolarAngle={POL_MIN} maxPolarAngle={POL_MAX} enablePan
+    onStart={()=>{
+      const c=controls.current;
+      if(c && !start.current) vorher.current=aktuell(c);
+      start.current=true;fahrt.current=null;props.onInteraktion(true);
+    }}
+    onEnd={()=>{
+      start.current=false;props.onInteraktion(false);
+      if(controls.current)props.onKameraStand?.(aktuell(controls.current));
+    }}
+    onChange={()=>{
+      const c=controls.current;
+      if (c) c.target.clamp(rahmen.untergrenze,rahmen.obergrenze);
+      invalidate();
+    }}/>;
 }
 
 function PraxisMitUhr(props:SpielCanvasProps){const uhr=useAblauf(props);return props.variante.art==="praxis"?<PraxisSzene {...props} variante={props.variante} uhr={uhr}/>:null;}
