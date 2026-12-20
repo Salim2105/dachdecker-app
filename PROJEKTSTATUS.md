@@ -2,6 +2,8 @@
 
 ## Aktueller Stand
 
+Erneut bestätigt ist die Basis `7ee30264cda5fd304761a43abe1de87139817617` mit 4.101 geprüften Dateien und der vollständigen Sicherung von `v0.24.0-dev.1`. Der [neue Auftrag](docs/entwicklungsauftrag.md) gilt ab diesem Punkt.
+
 Die App auf `codex/lernverbesserungen` in `Salim2105/dachdecker-app` hat die Version **0.24.0-dev.1**. Das ist eine Vorabversion. Der App-Code unter `319140757abde9e4a4134634bef4c1ef4d520bc4` ist durch [GitHub Actions](https://github.com/Salim2105/dachdecker-app/actions/runs/50540295505) geprüft. Das nachfolgende Sicherungswerkzeug und die Dokumentation ändern die App nicht. Den gesamten Zwischenstand über `git rev-parse 'v0.24.0-dev.1^{commit}'` und die aktuelle Remote-Referenz prüfen. Der Standardzweig main ist älter.
 
 Das Repository ist öffentlich. Die Freigabe zur Sicherung betrifft GitHub. Eine Website wurde nicht bereitgestellt. Buchausschnitte unter public/buch und personenbezogene Hinweise in alten Dokumenten waren schon vor der Wiederherstellung im öffentlichen Verlauf. Rechte, Zugriff und Datenschutz zeitnah prüfen. Keine externen Videoarchive in Git aufnehmen.

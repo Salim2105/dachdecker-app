@@ -1,5 +1,9 @@
 # Änderungen
 
+## Nach 0.24.0-dev.1
+
+- Vollständigen Entwicklungsauftrag für die weiteren Arbeitsschritte nach Abschnitten gegliedert und um personenbezogene Angaben bereinigt. Ausgangsdateien und Sicherungen erneut geprüft. Die ursprüngliche Version bleibt im Tag erhalten.
+
 ## 0.24.0-dev.1 · Werkstatt und Kurszugänge
 
 - Kurse mit 347 passenden Spielpfadmissionen sowie 148 Film- und 147 Modellzugängen. Alle 18 beruflichen Lernfelder öffnen ihr eigenes Spiel. Aus dem Kurs wird die zum Film passende Deckung aufgerufen.

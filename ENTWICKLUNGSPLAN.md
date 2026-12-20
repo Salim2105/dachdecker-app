@@ -1,5 +1,9 @@
 # Entwicklungsplan
 
+## Verbindlicher Auftrag
+
+Der [vollständige Auftrag ab 0.24.0-dev.1](docs/entwicklungsauftrag.md) enthält 39 Abschnitte. Abschnitte 4 bis 10 bestimmen den Werkstattausbau. Die Schritte in Abschnitt 37 führen von der geprüften Sicherung über LF7 zu individuellen Simulationen, Auswertung und Erprobung. Anwendungsbeispiele und gewünschte Materialien bei jeder fachlich passenden Einheit prüfen.
+
 ## Leitentscheidung
 
 Verbesserungen gelten ab dem ersten Schritt für alle fachlich passenden Bereiche. LF7 ist ein ausführliches Beispiel. Vor jeder Änderung die betroffenen Lerneinheiten, Filmtypen, Zeichnungen, Rechner und Prüfungsaufgaben betrachten. [Die Übersicht je Lernfeld](docs/lernfelder-ausbau.md) enthält konkrete Werkstücke, Handlungen, Fehler und Filmwünsche. Eine Verbindung braucht eine sachliche Begründung. Wo kein entsprechender Film existiert, die Lücke benennen.
