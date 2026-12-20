@@ -131,10 +131,11 @@ function AktivesSpiel({ definition, onKatalog, sperre }: { definition: Lernspiel
   const [fehler, setFehler] = useState(initial.fehler), [busy, setBusy] = useState(false);
   const [ausgewaehlt, setAusgewaehlt] = useState<string | null>(null);
   const [stoerung, setStoerung] = useState(false);
+  const [laub, setLaub] = useState(0);
   const [getestet, setGetestet] = useState(false);
   const probeFertig = useCallback(()=>setGetestet(true),[]);
   function neueSzene() {
-    setGetestet(false); setStoerung(false);
+    setGetestet(false); setStoerung(false); setLaub(0);
   }
   const [neustart, setNeustart] = useState(0);
   const [hilfeOffen, setHilfeOffen] = useState(false), [testSignal, setTestSignal] = useState(0);
@@ -235,7 +236,7 @@ function AktivesSpiel({ definition, onKatalog, sperre }: { definition: Lernspiel
   const fertig = stand.abgeschlossenAm !== null && abschlussZeigen;
   const selected = ausgewaehlt ?? (v.art === "baustelle" ? v.objekte[0]?.id ?? null : null);
   const deaktiviert = busy || !editierbar;
-  const daten = werkstueckFuer(stand, stoerung);
+  const daten = werkstueckFuer(stand, stoerung, laub);
   const eigenprobe = daten && stand.auftragIndex === 7 && !stoerung;
   const verlauf = stand.arbeitsplatz?.zurueck[auftrag.id] ?? [];
   function neuZeigen() {
@@ -256,7 +257,8 @@ function AktivesSpiel({ definition, onKatalog, sperre }: { definition: Lernspiel
       {daten && <Werkstueck key={auftrag.id+":"+neustart} daten={daten} index={stand.auftragIndex}
         gesperrt={deaktiviert} wechsel={wechseln} stoerung={stoerung} getestet={getestet}
         waehle={vorlage=>{if(ref.current && daten.referenz!==vorlage && speichern(wechsleAufbau(ref.current,vorlage))) neuZeigen();}}
-        umschalten={an=>{if(an!==stoerung){setStoerung(an);neuZeigen();}}}/>}
+        laubversuch={wert=>{if(wert!==laub){setLaub(wert);neuZeigen();}}}
+        umschalten={an=>{if(an!==stoerung){setLaub(0);setStoerung(an);neuZeigen();}}}/>}
       <div className={styles.spielLayout}><div className={styles.buehnenSpalte}>
         <div className={styles.auftragBanner}><span>AUFTRAG {stand.auftragIndex + 1} VON {d.auftraege.length}</span><h2>{v.titel}</h2><p>{eigenprobe ? "Beobachte den Wasserweg und prüfe deinen bisherigen Aufbau. Danach übst du einen zusätzlichen Störfall." : v.auftrag}</p></div>
         <div className={styles.buehnenRahmen} aria-busy={busy}>
@@ -274,7 +276,9 @@ function AktivesSpiel({ definition, onKatalog, sperre }: { definition: Lernspiel
       </div>
       <aside className={styles.bedienung} aria-label="Deine Spielaktionen">
         <div className={styles.guide}><Image src="/lernspiele/v1/azubi.png" alt="" width={110} height={110} unoptimized/><div><strong>Du bist dran.</strong><p>{v.art === "praxis" ? "Du arbeitest direkt am Bauteil. Verändere es im Modell oder mit den Werkzeugen darunter und beobachte die Wirkung." : v.art === "werkbank" ? "Wähle ein Teil und danach seinen Funktionsplatz. Die Beschreibung sagt dir, was dort gebraucht wird." : v.art === "baustelle" ? "Wähle ein Objekt und dann einen Platz." : v.art === "winkel" ? "Versetze Punkt C und kontrolliere die Maße." : "Entscheide selbst. Mit „Lösung prüfen“ vergleichst du deinen Versuch."}</p></div></div>
-        {eigenprobe ? <p className={styles.hinweis}>Teste deine Anlage mit dem Startknopf am Modell. Für die Abschlussfragen wähle anschließend „Störfall üben“.</p> : <>
+        {eigenprobe ? <p className={styles.hinweis}>Teste deine Anlage mit dem Startknopf am Modell. Für die Abschlussfragen wähle anschließend „Störfall üben“.</p>
+          : stoerung && daten?.aufbau.montage && !getestet && !geprueft ?
+          <p className={styles.hinweis}>Lass die Regenprobe bis zum Ende laufen. Dann kannst du die Ursache bestimmen und die Reparatur auswählen.</p> : <>
         <SpielBegleitung key={stand.id + ":" + v.id + ":" + neustart} variante={v}
           gesperrt={deaktiviert} genutzt={!!stand.hilfen[auftrag.id]?.includes("begleitung")}
           dokumentieren={() => !!ref.current && speichern(spielHilfe(ref.current, "begleitung"))}/>

@@ -15,7 +15,7 @@ import {
   rinnenSituation,
   rinnenGeometrie,
   BOGEN,
-  LAUBSTELLEN,
+  laubstellen,
   rinnenWasserweg,
 
 } from "@/lib/lernspieleRinne";
@@ -439,6 +439,7 @@ function ProfilMontage({ p, hoehe, neigung, loch, winkel, montiert }: {
   const grad = useRef(winkel);
   const [heben, setHeben] = useState<number | null>(null);
   const aktiv = p.variante.station === 4;
+  const passt = !p.werkstueck?.profil || p.werkstueck.profil===2;
   const setzen = (feld:string, wert:number) => p.onAktion({typ:"wert",feld,wert:String(wert)});
   const ziel = heben ?? (montiert ? 1 : 0);
   useFrame((_,dt) => {
@@ -452,8 +453,9 @@ function ProfilMontage({ p, hoehe, neigung, loch, winkel, montiert }: {
     const hub = T.MathUtils.smoothstep(u,0,.53);
     g.position.set(0, .66 + (hoehe-.66)*hub + .44*(hub-T.MathUtils.smoothstep(u,.88,1)),2.65*(1-schub));
     g.rotation.set(grad.current*Math.PI/180,0,-Math.atan(neigung)*schub,"ZXY");
+    g.updateWorldMatrix(true,true);
     if (Math.abs(u-ziel)>.00001 || grad.current!==winkel) invalidate();
-  });
+  }, -1);
   return <>
     {(aktiv || !montiert) && [ -2.35, 2.35 ].map(x=><group key={x} position={[x,0,2.65]}>
       <Box at={[0,.135,0]} size={[.24,.27,.87]} color="#93613c"/>
@@ -461,8 +463,11 @@ function ProfilMontage({ p, hoehe, neigung, loch, winkel, montiert }: {
       {[-1,1].map(side=><Box key={side} at={[0,.45,.4*side]} size={[.18,.34,.08]} color="#d09351"/>)}
     </group>)}
     <group ref={gruppe} position={[0,montiert?hoehe:.66,montiert?0:2.65]}>
-      <Gutter hole={loch}/>
-      {aktiv && <Html center position={[0,-.08,.4]} zIndexRange={[7,6]}
+      {p.werkstueck?.profil===3 ? <>
+        <Box at={[0,-.31,0]} size={[6,.035,.68]} color={metal}/>
+        {[-1,1].map(n=><Box key={n} at={[0,-.15,.325*n]} size={[6,.32,.035]} color={metal}/>)}
+      </> : <group scale={[p.werkstueck?.profil===1?5/6:1,1,1]}><Gutter hole={loch}/></group>}
+      {aktiv && passt && <Html center position={[0,-.08,.4]} zIndexRange={[7,6]}
         calculatePosition={(objekt,kamera)=>{
           // Wie bei den übrigen Griffen CSS-Zoom nur einmal anwenden.
           const punkt = new T.Vector3().setFromMatrixPosition(objekt.matrixWorld).project(kamera);
@@ -512,6 +517,27 @@ function ProfilMontage({ p, hoehe, neigung, loch, winkel, montiert }: {
   </>;
 }
 
+function Rueckstau({p,s}:{p:PraxisProps;s:ReturnType<typeof rinnenSituation>}) {
+  const wasser=useRef<T.Mesh>(null);
+  const {rand,neigung}=rinnenGeometrie(s);
+  const stelle=laubstellen(s).find((x,i)=>x<=(s.oeffnung??s.stutzen) && !!(s.laub & (1<<i)));
+  const rechts=s.ueberlast?s.stutzen:stelle;
+  useFrame(()=>{
+    const w=wasser.current;
+    if(!w)return;
+    const t=p.uhr.current;
+    const pegel=T.MathUtils.smoothstep(t,.12,.48)*(1-T.MathUtils.smoothstep(t,.72,1));
+    w.visible=!!p.testSignal && pegel>0;
+    w.scale.z=.12+.54*pegel;
+    w.position.y=rand(w.position.x)-.30+.31*pegel;
+  });
+  if(rechts===undefined || !s.halter || !s.rinne || s.gefaelle<=0 || !s.sitz || s.winkel)return null;
+  return <mesh ref={wasser} visible={false} position={[(rechts-3)/2,0,0]} rotation={[0,0,-Math.atan(neigung)]}>
+    <boxGeometry args={[rechts+3,.03,1]}/>
+    <meshStandardMaterial color="#1699bf" transparent opacity={.78} roughness={.15}/>
+  </mesh>;
+}
+
 function Regen({p}:{p:PraxisProps}) {
   const gruppe=useRef<T.Group>(null);
   useFrame(()=>{
@@ -529,6 +555,31 @@ function Regen({p}:{p:PraxisProps}) {
     </mesh>)}</group>;
 }
 
+function HalterAuswahl({p,material}:{p:PraxisProps;material?:number}) {
+  const canvas=useThree(s=>s.gl.domElement);
+  return <group position={[0,.05,2.4]}>
+    <Box at={[0,0,0]} size={[6.3,.1,1.35]} color="#24465b"/>
+    {[1,2,3].map((n)=><group position={[(n-2)*2,0,0]} key={n}>
+      <Box at={[0,.06,0]} size={[1.82,.02,1.22]} color={material===n?"#c3dcd9":"#7798a9"}/>
+      {n===1 ? <group position={[0,.27,0]}>
+        <mesh castShadow><torusGeometry args={[.17,.032,12,32]}/><meshStandardMaterial color="#24495c"/></mesh>
+        <Box at={[0,0,-.21]} size={[.055,.066,.36]} color="#24495c"/>
+      </group> : n===2 ? <mesh position={[0,.26,0]} castShadow>
+        <cylinderGeometry args={[.29,.129,.37,24,1,true]}/>
+        <meshStandardMaterial color={accent} side={T.DoubleSide}/>
+      </mesh> : <group position={[0,.48,.21]} rotation={[0,Math.PI/2,0]}><Brackets slope={0} stellen={[0]} farbe="#183f57"/></group>}
+      <Html center zIndexRange={[6,5]} calculatePosition={(objekt,kamera)=>{
+        const v=new T.Vector3().setFromMatrixPosition(objekt.matrixWorld).project(kamera);
+        return [(1+v.x)*canvas.clientWidth/2,(1-v.y)*canvas.clientHeight/2-56];
+      }}>
+        <button type="button" aria-pressed={material===n} aria-label={"Teil "+n+" am Materialplatz wählen"}
+          onClick={()=>p.onAktion({typ:"wert",feld:"material",wert:String(n)})}
+          style={{borderRadius:22,width:44,height:44,border:"2px solid white",fontSize:16,fontWeight:700,color:"white",background:material===n?"#097260":"#153c58"}}>{n}</button>
+      </Html>
+    </group>)}
+  </group>;
+}
+
 export function RinnenWerkstatt(p: PraxisProps) {
   const v = p.variante;
   const plan = schulplan(v);
@@ -540,7 +591,8 @@ export function RinnenWerkstatt(p: PraxisProps) {
   const situation = p.werkstueck ?? rinnenSituation(v, p.antwort);
   const { stutzen: st, laub: leaf } = situation;
   const { rand, wasser: h, rohrStart, laenge, neigung, marke, ende, drehung } = rinnenGeometrie(situation);
-  const gesichert = !!plan && v.station >= 4 && !!situation.sitz && !situation.winkel;
+  const passt = !situation.profil || situation.profil===2;
+  const gesichert = passt && !!plan && v.station >= 4 && !!situation.sitz && !situation.winkel;
   const flow = rinnenWasserweg(situation);
   return (
     <group>
@@ -561,6 +613,7 @@ export function RinnenWerkstatt(p: PraxisProps) {
         at={[i - 3, 2.18, -1.54]} size={[0.16, 0.26, 2.05]}
         color="#ab704c" rotation={[0.35, 0, 0]} />)}
       <Box at={[0, 2.5, -0.68]} size={[6.5, 0.3, 0.15]} color="#ad7545" />
+      {setzen && <HalterAuswahl p={p} material={situation.material}/>}
       {messen && <Messband p={p} tiefe={situation.tiefe!} band={situation.band!} flaeche={situation.flaeche!} />}
       {!messen && <>
       <Part
@@ -574,7 +627,9 @@ export function RinnenWerkstatt(p: PraxisProps) {
           <Brackets slope={neigung} gesichert={gesichert} stellen={[-2.7,-1.6,-0.5,0.6,1.7,2.8].filter(x => x !== plan.halter)} />
           <Box at={[plan.halter, 0.09, -0.6]} size={[0.15,0.18,0.03]} color="#ffcc47" />
           {situation.material === 3 && <Brackets slope={neigung} gesichert={gesichert} stellen={[situation.halterachse!]} drehen={situation.lage === 1} farbe="#f19739" />}
-          {setzen && situation.material === 2 && <group position={[situation.halterachse!,0,0]}><Outlet /></group>}
+          {setzen && situation.material === 2 && <mesh position={[situation.halterachse!,-.18,0]}>
+            <cylinderGeometry args={[.29,.129,.37,24,1,true]}/><meshStandardMaterial color={accent} side={T.DoubleSide}/>
+          </mesh>}
           {setzen && situation.material === 1 && <mesh position={[situation.halterachse!,0,0]}><torusGeometry args={[0.16,0.04,10,32]} /><meshStandardMaterial color={accent} /></mesh>}
         </> : <Brackets slope={neigung} />}
       </Part>
@@ -582,7 +637,7 @@ export function RinnenWerkstatt(p: PraxisProps) {
       {!setzen && <>
       {plan && v.station>=4 ?
         <ProfilMontage p={p} hoehe={rand(0)} neigung={neigung} loch={situation.oeffnung!}
-          winkel={situation.winkel ?? 0} montiert={!!situation.rinne && !situation.winkel}/> :
+          winkel={situation.winkel ?? 0} montiert={passt && !!situation.rinne && !situation.winkel}/> :
       <Part
         p={p}
         animate={montage}
@@ -635,7 +690,7 @@ export function RinnenWerkstatt(p: PraxisProps) {
       )}
       {!montage &&
         leaf > 0 &&
-        LAUBSTELLEN.map(
+        laubstellen(situation).map(
           (x, i) =>
             (leaf & (1 << i)) !== 0 && (
               <Box
@@ -653,6 +708,8 @@ export function RinnenWerkstatt(p: PraxisProps) {
       {setzen && situation.material === 3 && <RinnenGriff p={p} feld="halterachse" achse={[1,-neigung,0]}
         ort={[situation.halterachse!, rand(situation.halterachse!), 0]} wert={situation.halterachse!} />}
       {plan && (v.station===1 || v.station===7) && <Regen p={p}/>}
+      {plan && v.station===3 && <Water p={p} points={flow.punkte.slice(0,5)} menge={18}/>}
+      {plan && (v.station===1 || v.station===7) && (situation.ueberlast || leaf>0) && <Rueckstau p={p} s={situation}/>}
       {!messen && !setzen && (!plan || v.station!==3) && <Water p={p} points={flow.punkte} start={montage ? 0.78 : 0}
         menge={plan && v.station === 1 ? Math.max(6, Math.round(situation.zufluss! * 11)) : 30} />}
     </group>

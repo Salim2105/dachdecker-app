@@ -10,3 +10,5 @@
 .griff:active {cursor:grabbing}
 .griff:focus-visible {outline:3px solid #ee823d;outline-offset:3px}
 .ziel {width:32px;height:32px;border-radius:50%;border:3px dashed #ffbb55;outline:1px solid #48341f;box-shadow:0 0 0 3px #ffffff90;pointer-events:none}
+.griff::after {content:"";position:absolute;bottom:-12px;left:calc(50% - 1px);width:3px;height:12px;background:#075277;box-shadow:0 0 0 1px #fff;pointer-events:none}
+.griff:active {opacity:.35}

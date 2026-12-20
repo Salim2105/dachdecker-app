@@ -59,7 +59,7 @@ function Band({ p, band, tiefe, plantiefe }: {
     spitze.current.position.z = -len;
     spitze.current.updateWorldMatrix(true, true);
     marken.current.children.forEach((m, i) => { m.visible = (i+1)/2 <= weg; });
-  });
+  }, -1);
   return <group position={start} quaternion={drehung}>
     <RoundedBox args={[.39,.31,.34]} radius={.05} position={[0,.13,.16]} castShadow>
       <meshStandardMaterial color="#ed8429" roughness={.5}/>

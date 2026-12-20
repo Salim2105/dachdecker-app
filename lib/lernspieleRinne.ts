@@ -3,6 +3,7 @@ import type { PraxisVariante, SpielAntwort, SpielPosition } from "./lernspieleTy
 import { bauzustand, rohrboegen, type Rohrmontage } from "./lf07Montage";
 export interface RinnenSituation {
   montage?: Rohrmontage;
+  profil?: number;
   gefaelle: number;
   stutzen: number;
   rohr: number;
@@ -31,6 +32,12 @@ export interface RinnenSituation {
 // Nur Modellkoordinaten. Die Eingaben bleiben mm (Höhendifferenz) und m (Rohr).
 export const RINNEN_ROHRMASSSTAB = 0.4;
 export const LAUBSTELLEN = [-2.3, -0.8, 0.7, 2.2];
+// Im Werkstück liegen alle vier Laubstellen zwischen dem linken Ende
+// und der Öffnung. Ältere Spiele behalten ihre festen Koordinaten.
+export function laubstellen(s: RinnenSituation) {
+  const lauf = (s.oeffnung ?? s.stutzen) + 3;
+  return s.montage ? [.14,.38,.63,.88].map(teil => -3 + lauf * teil) : LAUBSTELLEN;
+}
 export const BOGEN: SpielPosition[] = [
   [0, -0.53, 0], [0, -0.56, 0.16], [0, -0.56, 0.48], [0, -0.65, 0.65],
 ];
@@ -111,6 +118,10 @@ export function rinnenWasserweg(s: RinnenSituation): {
 } {
   const { wasser: h, rand, ende, marke } = rinnenGeometrie(s);
   const dach: SpielPosition[] = [[-2.8, 3.27, -2.45], [-2.8, 2.67, -0.54], [-2.8, 2.65, -0.12]];
+  if (s.profil===1 || s.profil===3) return {
+    punkte: [...dach,[-2.8,.05,0]],
+    fehler: s.profil===1 ? "Die Rinne ist zu kurz. Am Traufende fehlt ein Stück." : "Ein Kastenprofil liegt nicht in den halbrunden Haltern.",
+  };
   if (s.rinne === false)
     return {
       punkte: [...dach, [-2.8, 2.6, 0], [-2.8, 0.05, 0.5]],
@@ -146,7 +157,7 @@ export function rinnenWasserweg(s: RinnenSituation): {
       punkte: [...dach, [-2.8, h(-2.8), 0], [-2.45, h(-2.45), 0]],
       fehler: "Die Rinne ist waagerecht. Das geplante Gefälle zum Stutzen fehlt.",
     };
-  const xs = LAUBSTELLEN;
+  const xs = laubstellen(s);
   const index = xs.findIndex(
     (x, i) => (s.laub & (1 << i)) !== 0 && x <= (s.oeffnung ?? s.stutzen),
   );

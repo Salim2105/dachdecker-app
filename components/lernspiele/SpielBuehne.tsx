@@ -109,7 +109,8 @@ export function SpielBuehne(props: SpielBuehneProps) {
   const plan = rinne && schulplan(rinne);
   const prueflauf = plan && rinne?.station === 7;
   const profil = props.antwort.werte;
-  const montageHinweis = Number(profil.winkel?.replace(",", ".")) !== 0 || !profil.winkel?.trim()
+  const montageHinweis = profil.profil==="1" || profil.profil==="3" ? "Das Profil bleibt auf dem Bock. Vergleiche Form und Länge mit den Haltern."
+    : Number(profil.winkel?.replace(",", ".")) !== 0 || !profil.winkel?.trim()
     ? "Profil mit ← und → am Griff oder mit dem Regler drehen. Beim Drehen löst du die Montage."
     : profil.einlegen === "12" ? "Rinne gesichert · Sitz der Verschlüsse prüfen"
     : profil.einlegen === "1" ? "Rinne eingelegt · Verschluss noch offen"

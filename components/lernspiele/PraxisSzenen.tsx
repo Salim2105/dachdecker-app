@@ -2024,7 +2024,7 @@ function Feldnummern(p: PraxisProps) {
   return (
     <>
       {p.variante.felder
-        .filter((f) => f.steuerung === "maske" && f.id !== "bunde")
+        .filter((f) => f.steuerung === "maske" && f.id !== "bunde" && f.id !== "bauteile")
         .map((f) => {
           const count = Math.round(Math.log2(f.max + 1)),
             cols = f.spalten;

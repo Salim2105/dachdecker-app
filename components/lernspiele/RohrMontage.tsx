@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
 import * as T from "three";
@@ -74,6 +74,7 @@ function MontageTeil({ablage,ziel,drehung=0,liegend=false,aktiv,sitzt,p,name,wec
   const ort=sitzt?ziel:ablage;
   const [x,y,z]=ziel;
   const soll=useMemo(()=>new T.Vector3(x,y,z),[x,y,z]);
+  useEffect(()=>{invalidate();},[heben,sitzt,x,y,z,drehung,invalidate]);
   const position=useRef(new T.Vector3(...ort));
   const winkel=useRef(sitzt?drehung:drehen);
   useFrame((_,dt)=>{
@@ -95,8 +96,9 @@ function MontageTeil({ablage,ziel,drehung=0,liegend=false,aktiv,sitzt,p,name,wec
     winkel.current=T.MathUtils.lerp(winkel.current,grad,f);
     g.position.copy(position.current);
     g.rotation.z=winkel.current;
+    g.updateWorldMatrix(true,true);
     if(heben===null && (t.current!==ende || position.current.distanceToSquared(nach)>1e-8 || Math.abs(winkel.current-grad)>.0001))invalidate();
-  });
+  }, -1);
   const projektion=(o:T.Object3D,c:T.Camera):[number,number]=>{
     const v=new T.Vector3().setFromMatrixPosition(o.matrixWorld).project(c);
     return [(v.x+1)*gl.domElement.clientWidth/2,(1-v.y)*gl.domElement.clientHeight/2];
@@ -105,16 +107,19 @@ function MontageTeil({ablage,ziel,drehung=0,liegend=false,aktiv,sitzt,p,name,wec
   return <>
     <group ref={gruppe}>
       {children}
-      {aktiv && <Html center calculatePosition={projektion} zIndexRange={[8,7]}>
+      {aktiv && <Html center calculatePosition={(o,c)=>{
+        const [x,y]=projektion(o,c);
+        return [x,y-38];
+      }} zIndexRange={[8,7]}>
         <button type="button" className={styles.griff} title={name} aria-label={name+" am Modell"}
           onClick={e=>{if(e.detail===0)wechsel();}}
           onPointerDown={e=>{
             if(!e.isPrimary||e.button!==0)return;
             e.stopPropagation();
             const r=gl.domElement.getBoundingClientRect();
-            const a=new T.Vector3(...ort).project(camera);
+
             const b=new T.Vector3(...(sitzt?ablage:ziel)).project(camera);
-            zug.current={id:e.pointerId,x:e.clientX,y:e.clientY,dx:(b.x-a.x)*r.width/2,dy:(a.y-b.y)*r.height/2};
+            zug.current={id:e.pointerId,x:e.clientX,y:e.clientY,dx:r.left+(b.x+1)*r.width/2-e.clientX,dy:r.top+(1-b.y)*r.height/2-e.clientY};
             e.currentTarget.setPointerCapture(e.pointerId);
           }}
           onPointerMove={e=>{
@@ -150,42 +155,62 @@ export function RohrMontage({p,s}:{p:PraxisProps;s:RinnenSituation}) {
   const naechstes=teile.indexOf(false);
   const setzen=(feld:string,n:number)=>p.onAktion({typ:"wert",feld,wert:String(n)});
   const griff=(i:number)=>({
-    aktiv:bauen && zustand.bereit && (naechstes===i || (naechstes===-1 && i===4)),
+    aktiv:bauen && zustand.bereit && naechstes===i,
     sitzt:teile[i], p, name:ANSCHLUSS[i][Number(teile[i])],
     wechsel:()=>setzen("bauteile",teilWechsel(m.teile,i)),
   });
   const amRohr=(u:number):Ort=>[rohrStart[0]+u*(ende[0]-rohrStart[0]),rohrStart[1]+u*(ende[1]-rohrStart[1]),ende[2]];
-  const frei=p.variante.station===5 && zustand.traeger;
+  const frei=p.variante.station===5 && zustand.traeger && !zustand.stutzen;
+  const bank=zustand.traeger?2.52:1.55;
   return <>
-    <mesh position={[0,.05,2.52]} receiveShadow>
+    <mesh position={[0,.05,bank]} receiveShadow>
       <boxGeometry args={[6.65,.10,1.22]}/><meshStandardMaterial color="#264c62"/>
     </mesh>
-    {[-2.15,-1.15,-.15,1.75,2.5].map(x=><mesh key={x} position={[x,.106,2.52]}>
+    {[-2.15,-1.15,-.15,1.75,2.5].map(x=><mesh key={x} position={[x,.106,bank]}>
       <boxGeometry args={[.021,.009,1.08]}/><meshStandardMaterial color="#7395aa"/>
     </mesh>)}
     <MontageTeil p={p} name={zustand.stutzen?"Stutzen abnehmen":"Stutzen ansetzen"}
-      aktiv={frei} sitzt={zustand.stutzen} ablage={[-2.68,.197,2.52]} ziel={[st,h-.40,0]}
+      aktiv={frei} sitzt={zustand.stutzen} ablage={[-2.68,.197,bank]} ziel={[st,h-.40,0]}
       drehung={s.auslauf?0:Math.PI/2} wechsel={()=>setzen("ansetzen",Number(!m.angesetzt))}>
       <Stutzen/>
     </MontageTeil>
     {m.mitRohr && <>
       {[boegen.oben,boegen.unten].map((punkte,i)=>{
         const mitte=punkte[2];
-        return <MontageTeil key={i} {...griff(i)} ablage={[-1.65+i,.29,2.5]}
+        return <MontageTeil key={i} {...griff(i)} ablage={[-1.65+i,.28,bank]}
           ziel={[st,h+mitte[1],mitte[2]]}>
           <Bogen punkte={punkte} mitte={mitte} oben={i===0}/>
         </MontageTeil>;
       })}
-      <MontageTeil {...griff(2)} ablage={[.8,.22,2.52]} ziel={amRohr(.5)} liegend drehung={drehung}>
+      <MontageTeil {...griff(2)} ablage={[.8,.22,bank]} ziel={amRohr(.5)} liegend drehung={drehung}>
         <Hülse h={laenge} r={.102}/>
         <Hülse h={.09} r={.116} y={laenge/2-.045} farbe={stahl}/>
         <Hülse h={.02} r={.12} y={laenge/2-.035} farbe={kupfer}/>
         <Hülse h={.03} r={.106} y={-laenge/2+.015} farbe={stahl}/>
       </MontageTeil>
-      {zustand.schellen.map((sitzt,i)=><MontageTeil key={i} {...griff(3+i)} ablage={[2.12+i*.77,.138,2.52]} ziel={amRohr(i?.78:.22)} drehung={drehung}>
+      {zustand.schellen.map((sitzt,i)=><MontageTeil key={i} {...griff(3+i)} ablage={[2.12+i*.77,.138,bank]} ziel={amRohr(i?.78:.22)} drehung={drehung}>
         <Schelle wand={sitzt && m.richtung===2 ? .7+ende[2]:0}/>
       </MontageTeil>)}
+      <Anschluss s={s}/>
       {bauen && zustand.rohr && <RinnenGriff p={p} feld="rohr" achse={[Math.sin(drehung),-Math.cos(drehung),0]} ort={ende} wert={s.rohr}/>}
     </>}
   </>;
+}
+
+
+// Transparente Aufnahme macht auch einen zu langen Zuschnitt sichtbar.
+function Anschluss({s}:{s:RinnenSituation}) {
+  const {ende,marke}=rinnenGeometrie(s);
+  const zuLang=bauzustand(s).rohr && Math.hypot(ende[0]-marke[0],ende[2]-marke[2])<.12 && ende[1]<marke[1]-.001;
+  return <group position={[marke[0],0,marke[2]]}>
+    <mesh position={[0,marke[1]/2,0]}>
+      <cylinderGeometry args={[.153,.153,marke[1],32,1,true]}/>
+      <meshStandardMaterial color="#206290" transparent opacity={.48} side={T.DoubleSide} depthWrite={false}/>
+    </mesh>
+    <Hülse h={.06} r={.166} y={marke[1]-.03} farbe="#165c8a"/>
+    {zuLang && <mesh position={[0,(marke[1]+ende[1])/2,0]}>
+      <cylinderGeometry args={[.16,.16,marke[1]-ende[1],32]}/>
+      <meshBasicMaterial color="#ef562f" transparent opacity={.78}/>
+    </mesh>}
+  </group>;
 }

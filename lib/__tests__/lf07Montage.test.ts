@@ -48,6 +48,22 @@ describe("Rohrweg am eigenen Werkstück",()=>{
         expect(rinnenWasserweg(test).fehler===null).toBe(korrekt);
       }
   });
+  it.each([0,1,2] as const)("prüft vier Laubstellen vor dem Auslauf ohne gespeicherte Änderungen in Plan %i",i=>{
+    const stand=fertig(i);
+    const original=JSON.stringify(stand);
+    let links=-3;
+    for(const n of [0,1,2,3]){
+      const {aufbau,pruefung}=werkstueckFuer(stand,false,1<<n)!;
+      const x=pruefung.punkte.at(-1)![0];
+      expect(x).toBeGreaterThan(links);
+      expect(x).toBeLessThan(aufbau.stutzen);
+      expect(pruefung.fehler).toContain("Stelle "+(n+1));
+      links=x;
+    }
+    expect(werkstueckFuer(stand)!.pruefung.fehler).toBeNull();
+    expect(werkstueckFuer(stand,true,8)).toEqual(werkstueckFuer(stand,true));
+    expect(JSON.stringify(stand)).toBe(original);
+  });
   it("behält die Originalteile bei einem abgebauten Profil und wechselt die Referenz verlustfrei",()=>{
     const s=fertig(0);
     s.antworten["lf07-regen-5"].werte.einlegen="0";

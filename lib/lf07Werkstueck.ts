@@ -6,7 +6,7 @@ export const stellen = ["Aufmaß", "Zufluss", "Halter", "Gefälle", "Rinne", "St
 
 /** Auch nicht abgeschickte Änderungen gehören zum aktuellen Werkstück. Kein
  * zweites Modell speichern, das nach Rückgängig oder Import veralten kann. */
-export function werkstueckFuer(s: LernspielStand, stoerung = false) {
+export function werkstueckFuer(s: LernspielStand, stoerung = false, laub = 0) {
   const i = s.auftragIndex;
   const a = s.definition.auftraege;
   const v = a[i].varianten[s.variante];
@@ -47,14 +47,15 @@ export function werkstueckFuer(s: LernspielStand, stoerung = false) {
   const eingebaut = i === 7 && stoerung;
   const probe = rinnenSituation(v, s.antworten[a[i].id]);
   const aufbau: RinnenSituation = {
-    ...probe, montage, band, flaeche, tiefe, zufluss, material, halterachse, lage, stutzen,
+    ...probe, montage, profil: wert(4,"profil",2), band, flaeche, tiefe, zufluss, material, halterachse, lage, stutzen,
     halter: material === 3 && lage === 2 && Math.abs(halterachse-plan.halter)<1e-8,
     gefaelle: wert(3,"gefaelle",plan.fall),
     winkel: wert(4,"winkel",0), sitz: einlegen === 12,
     rinne: einlegen === 12 || einlegen === 1,
     auslauf: wert(5,"ausrichtung",2) === 2,
     lot: wert(6,"lot",0), rohr: wert(6,"rohr",plan.rohr),
-    verbunden: verbinden === 2, laub: 0,
+    verbunden: verbinden === 2,
+    laub: montage && i === 7 && !eingebaut && [1,2,4,8].includes(laub) ? laub : 0,
     ueberlast: i >= 1 && (LEISTUNGEN[leistung-1] ?? 0) < soll,
   };
   // Der zusätzliche Störfall verändert nie die tatsächliche Montage.
@@ -65,7 +66,7 @@ export function werkstueckFuer(s: LernspielStand, stoerung = false) {
   }
   const fehler = [
     band !== 2 || tiefe !== plan.tiefe || flaeche !== plan.tiefe*6,
-    Math.abs(zufluss-soll)>1e-8 || aufbau.ueberlast || Math.abs(wert(1,"hektar",plan.tiefe*6/10000)-plan.tiefe*6/10000)>1e-8,
+    Math.abs(zufluss-soll)>1e-8 || leistung !== LEISTUNGEN.findIndex(n=>n>=soll)+1 || Math.abs(wert(1,"hektar",plan.tiefe*6/10000)-plan.tiefe*6/10000)>1e-8,
     !aufbau.halter, aufbau.gefaelle !== plan.fall || wert(3,"zielhoehe",(2550-plan.fall)/1000)!==(2550-plan.fall)/1000,
     !aufbau.sitz || !!aufbau.winkel || wert(4,"profil",2)!==2 || wert(4,"bewegung",1)!==1,
     Math.abs(stutzen-plan.achse)>1e-8 || !aufbau.auslauf || montage?.angesetzt === false,

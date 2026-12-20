@@ -23,9 +23,9 @@ export function teilWechsel(teile: number, index: number) {
   return (teile & braucht) === braucht ? teile | bit : teile;
 }
 
-export function bauzustand(s: { montage?: Rohrmontage; rinne?: boolean; winkel?: number; sitz?: boolean; auslauf?: boolean }) {
+export function bauzustand(s: { montage?: Rohrmontage; rinne?: boolean; winkel?: number; sitz?: boolean; profil?: number; auslauf?: boolean }) {
   const m = s.montage;
-  const traeger = !!s.rinne && !s.winkel && !!s.sitz;
+  const traeger = (!s.profil || s.profil===2) && !!s.rinne && !s.winkel && !!s.sitz;
   const stutzen = traeger && !!m?.angesetzt;
   const bereit = stutzen && !!s.auslauf;
   const teile = bereit && m?.mitRohr ? m.teile : 0;
