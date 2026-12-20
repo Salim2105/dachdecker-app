@@ -421,7 +421,7 @@ function CameraRig(props: SpielCanvasProps) {
       }
     }
   });
-  return <OrbitControls ref={controls} makeDefault domElement={rahmen.rinne ? gl.domElement : undefined}
+  return <OrbitControls ref={controls} makeDefault domElement={rahmen.rinne || (variante.art==="praxis" && variante.modell==="lf02") ? gl.domElement : undefined}
     enableDamping={false} minDistance={rahmen.minimum} maxDistance={rahmen.maximum}
     minPolarAngle={POL_MIN} maxPolarAngle={POL_MAX} enablePan
     onStart={()=>{

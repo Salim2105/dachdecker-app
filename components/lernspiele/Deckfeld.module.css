@@ -1,0 +1,6 @@
+.nummer{display:grid;place-items:center;min-width:20px;height:20px;padding:0 3px;border-radius:6px;color:white;background:#14374acc;font:700 12px/1 system-ui}
+.nummer[hidden]{display:none}
+.nummer[data-ziel=true]{background:#08775f;outline:2px solid #fff}
+.griff{display:grid;place-items:center;width:44px;height:44px;touch-action:none;cursor:grab;color:white;background:#0a5174;border:2px solid white;border-radius:50%;font:700 24px/1 system-ui;box-shadow:0 3px 6px #1937464a}
+.griff:focus-visible{outline:3px solid #f19546}
+.griff:active,.griff[aria-pressed=true]{background:#05725b;cursor:grabbing}

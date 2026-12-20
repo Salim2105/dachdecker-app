@@ -130,6 +130,7 @@ export function PraxisBedienung({
                         aria-pressed={Boolean(Math.round(value) & (1 << i))}
                         onClick={() => set(Math.round(value) ^ (1 << i))}
                         style={{
+                          order: f.id==="ziegel" ? 8-Math.floor(i/4)*4+i%4 : undefined,
                           minHeight: 44,
                           border: "1px solid var(--border)",
                           borderRadius: 8,
@@ -151,8 +152,8 @@ export function PraxisBedienung({
                   )}
                 </div>
                 <p style={{ fontSize: 12, marginTop: 6 }}>
-                  Tippe dieselben Bereiche direkt am Modell oder nutze diese
-                  nummerierten Felder.
+                  {f.id==="ziegel" ? "Unten an der Traufe beginnen. Ziehe einen Ziegel vom runden Griff auf eine freie Nummer oder wähle das Feld direkt. Erneutes Antippen nimmt ihn wieder ab." :
+                    "Tippe dieselben Bereiche direkt am Modell oder nutze diese nummerierten Felder."}
                 </p>
               </>
             ) : f.steuerung === "schalter" ? (

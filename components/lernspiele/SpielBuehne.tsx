@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { SpielBuehneProps } from "@/lib/lernspieleTypen";
+import { ziegelprobe } from "@/lib/lf02Deckfeld";
 import { HALTELINIE, verkehrsstand, type Vorrang } from "@/lib/lf01Einweisen";
 import { schulplan } from "@/lib/lf07Missionen";
 import { rinnenSituation, rinnenWasserweg } from "@/lib/lernspieleRinne";
@@ -163,6 +164,9 @@ export function SpielBuehne(props: SpielBuehneProps) {
   const diagnose = rinne && geometrie.darstellbar && laufSignal > 0 && fortschritt >= 0.99
     ? rinnenWasserweg(props.werkstueck ?? rinnenSituation(rinne, props.antwort)).fehler
     : null;
+  const dach=props.variante.art==="praxis" && props.variante.modell==="lf02" && props.variante.station===1;
+  const ziegel=dach ? Number(profil.ziegel??0) : 0;
+  const offen=ziegelprobe(ziegel).flatMap(w=>w.luecke===undefined ? [] : [w.luecke+1]);
   const verkehr=props.variante.art==="baustelle" ? spielVerkehr(props.variante,props.antwort) : null;
   const fahrt=verkehr && verkehrsstand(verkehr,props.reduziert ? Math.floor(fortschritt*8)/8 : fortschritt,anweisung?.zuerst);
   const zahlText=(value:number)=>new Intl.NumberFormat("de-DE",{maximumFractionDigits:2}).format(value);
@@ -198,6 +202,12 @@ export function SpielBuehne(props: SpielBuehneProps) {
     {status==="3d"&&<label className={styles.labelToggle}><input type="checkbox" checked={beschriftungen} onChange={e=>setBeschriftungen(e.target.checked)}/> {verkehr ? "Markierungen auch beim Einweisen anzeigen" : "Erklärschilder im Modell anzeigen"} <small>{verkehr ? "Zum Umsetzen kannst du jederzeit die Flächen unter „Meine Lösung“ verwenden." : "Beim Drehen und Zoomen ausgeblendet. Feldnummern stehen zusätzlich an den Werkzeugen."}</small></label>}
     <div className={styles.playback} aria-label="Funktionstest steuern">
       <p role="status">{wartet ? "Einweisen · zweite Freigabe steht aus" : pausiert ? "Pause · dein Ablauf bleibt an dieser Stelle" : props.variante.art==="praxis" ? props.variante.schritte[Math.min(3,Math.floor(fortschritt*4))].titel : spielAblaufPhase(fortschritt)}</p>
+      {dach && <p className={styles.verkehr} role="status">
+        {12-ziegel.toString(2).replaceAll("0","").length} Ziegel übrig · Die vier Wasserwege verlaufen vom First zur Traufe.
+        {laufSignal>0 && fortschritt>=.99 && (offen.length ?
+          " Erste offene Felder je betroffener Spalte von links nach rechts · "+offen.join(", ")+". Hier trifft das Wasser auf die Unterlage." :
+          " Alle vier Bahnen erreichen die Traufe. Sitz und Überdeckung in der Praxis gesondert prüfen.")}
+      </p>}
       {diagnose && (!prueflauf || props.bewertung || status==="ersatz") && <p role="status">Regenprobe · {diagnose}</p>}
       {prueflauf && <small>Die Regenprobe gehört zum Auftrag und zählt hier nicht als Hilfe.</small>}
       {verkehr && fahrt && <section className={styles.einweisen} aria-label="Baustellenverkehr einweisen">

@@ -4,6 +4,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { Html, Edges, RoundedBox } from "@react-three/drei";
 import { useRef, type MutableRefObject } from "react";
 import * as T from "three";
+import { Deckfeld } from "./Deckfeld";
 import { RinnenWerkstatt } from "./RinnenWerkstatt";
 import {
   musterKarten,
@@ -557,14 +558,17 @@ function Ziegeldach(p: PraxisProps) {
   useFrame(() => {
     if (rest.current)
       rest.current.position.x =
-        3 + (p.testSignal > 0 ? Math.max(0, zeit(p) - 0.7) * 3 : 0);
+        3 + (p.testSignal > 0 ? T.MathUtils.smoothstep(zeit(p),.82,1)*.65 : 0);
     if (blade.current)
-      blade.current.position.z = -1.2 + (p.testSignal > 0 ? zeit(p) * 2.4 : 0);
+      blade.current.position.z = -1.42 + (p.testSignal > 0 ? T.MathUtils.smoothstep(zeit(p),.04,.8) * 2.84 : 0);
   });
   return (
     <>
       <Base />
-      {s < 2 ? (
+      {s === 1 ? <>
+        <Roof/>
+        <Deckfeld p={p} maske={Math.round(n(p,"ziegel"))} wechsel={i=>bit(p,"ziegel",i)}/>
+      </> : s === 0 ? (
         <Roof>
           {Array.from({ length: 11 }, (_, i) => (
             <Build key={i} p={p} i={i} total={11}>
@@ -575,39 +579,10 @@ function Ziegeldach(p: PraxisProps) {
               />
             </Build>
           ))}
-          {s === 1 &&
-            Array.from({ length: 12 }, (_, i) =>
-              has(p, "ziegel", i) ? (
-                <Build key={i} p={p} i={i} total={12}>
-                  <Tile at={tileAt(i)} click={() => bit(p, "ziegel", i)} />
-                </Build>
-              ) : (
-                <Block
-                  key={i}
-                  at={tileAt(i)}
-                  size={[1.38, 0.08, 1.4]}
-                  alpha={0.35}
-                  color="#ecf8f4"
-                  click={() => bit(p, "ziegel", i)}
-                />
-              ),
-            )}
-          {s === 0 && (
-            <Label at={[2, 0.5, 1]}>
-              Lattenabstand {n(p, "latte", 33.5)} cm
-            </Label>
-          )}
-          {s === 1 && (
-            <Flow
-              p={p}
-              ab={0.7}
-              points={[
-                [0, 0.5, -2.1],
-                [0, 0.5, -0.4],
-                [0, has(p, "ziegel", 5) ? 0.5 : -1, 1.9],
-              ]}
-            />
-          )}
+          <Label at={[2, 0.5, 1]}>
+            Lattenabstand {n(p, "latte", 33.5)} cm
+          </Label>
+          <Rod a={[-2.85,.21,2.4-goal(p,"latte")/10]} b={[2.85,.21,2.4-goal(p,"latte")/10]} r={.018} color="#fdb732"/>
         </Roof>
       ) : (
         <>
@@ -2024,7 +1999,7 @@ function Feldnummern(p: PraxisProps) {
   return (
     <>
       {p.variante.felder
-        .filter((f) => f.steuerung === "maske" && f.id !== "bunde" && f.id !== "bauteile")
+        .filter((f) => f.steuerung === "maske" && f.id !== "bunde" && f.id !== "bauteile" && f.id !== "ziegel")
         .map((f) => {
           const count = Math.round(Math.log2(f.max + 1)),
             cols = f.spalten;
@@ -2035,13 +2010,6 @@ function Feldnummern(p: PraxisProps) {
               const col = i % cols,
                 row = Math.floor(i / cols);
               switch (p.variante.modell) {
-                case "lf02":
-                  roof = true;
-                  return [
-                    tileAt(i)[0] + 0.35,
-                    0.5 + row * 0.04,
-                    tileAt(i)[2] + 0.35,
-                  ];
                 case "lf03":
                   return [-1.7 + col * 1.7, 1.2, -0.85 + row * 0.85];
                 case "lf04":
