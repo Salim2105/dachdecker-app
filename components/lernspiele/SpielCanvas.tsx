@@ -8,7 +8,7 @@ import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import type { BaustellenVariante, KranVariante, SicherheitsVariante, SpielBuehneProps, SpielObjekt, SpielPosition, WinkelVariante, WerkbankVariante } from "@/lib/lernspieleTypen";
 import { kameraRahmen, kameraPruefen, kamerafahrt, grundansicht, neueKamera, POL_MIN, POL_MAX, type Kamerastand } from "./SpielKamera";
 import type { SpielCanvasProps } from "./SpielBuehne";
-import { spielGeometrie, spielZahl, spielVerkehr } from "@/lib/lernspieleGeometrie";
+import { spielGeometrie, spielZahl, spielVerkehr, stellplatz } from "@/lib/lernspieleGeometrie";
 import { HALTELINIE, PERSON_START, verkehrsstand, WAGEN_START } from "@/lib/lf01Einweisen";
 import { spielAblaufZeit } from "@/lib/lernspieleAblauf";
 import { PraxisSzene } from "./PraxisSzenen";
@@ -162,6 +162,23 @@ function Worker({color="#d58b46"}: {color?:string}) {return <group><Contact size
     </group>
   </group>)}</group>;}
 
+function Lagergut({name}:{name:string}) {
+  const holz=name.includes("Holz");
+  const daemmung=name.includes("Dämm");
+  if(!holz && !daemmung)return <Pallet/>;
+  return <group>
+    <Contact size={[.91,.73]}/>
+    {[-.5,0,.5].map(x=><Box key={x} at={[x,.1,0]} size={[.15,.2,1.08]} color="#996642"/>)}
+    <Box at={[0,.23,0]} size={[1.39,.06,1.08]} color="#dfa669"/>
+    {Array.from({length:holz?7:4},(_,i)=><Box key={i}
+       at={[0,.365+i*(holz?.12:.235),0]} size={[1.29,holz?.106:.22,.96]}
+       color={holz?(i%2?"#c98851":"#e7ab65"):(i%2?"#e8c665":"#ffe695")}/>)}
+    {[-.38,.38].map(x=><group key={x}>
+      {[-1,1].map(z=><Box key={z} at={[x,.735,z*.49]} size={[.067,holz?.84:.935,.02]} color="#175f65"/>)}
+      <Box at={[x,holz?1.15:1.19,0]} size={[.067,.02,1]} color="#175f65"/>
+    </group>)}
+  </group>;
+}
 function Movable({object,index,position,selected,correct,reduced,onSelect}: {object:SpielObjekt;index:number;position:SpielPosition;selected:boolean;correct:boolean|null;reduced:boolean;onSelect:()=>void}) {
   const ref=useRef<THREE.Group>(null),invalidate=useThree(s=>s.invalidate);
   const target=useMemo(()=>new THREE.Vector3(...position),[position]);
@@ -170,7 +187,7 @@ function Movable({object,index,position,selected,correct,reduced,onSelect}: {obj
   const color=correct===null?gold:correct?"#6e9b71":"#c37958";
   return <group ref={ref} position={object.start} onClick={e=>{e.stopPropagation();onSelect();}} onPointerOver={()=>{document.body.style.cursor="pointer";}} onPointerOut={()=>{document.body.style.cursor="";}}>
     {(selected||correct!==null)&&<GroundRing at={[0,.08,0]} radius={object.modell==="palette"?.9:1.7} color={color}/>}
-    {object.modell==="palette"?<Pallet/>:object.modell==="wagen"?<Van/>:<SiteTrailer/>}
+    {object.modell==="palette"?<Lagergut name={object.label}/>:object.modell==="wagen"?<Van/>:<SiteTrailer/>}
     <SceneHtml at={[0,(object.modell==="palette"?1.6:2.3)+(selected?1:0),0]} interactive><button type="button" className={selected?styles.objectLabel:styles.objectPin} title={object.label} aria-label={object.label} aria-pressed={selected} onClick={e=>{e.stopPropagation();onSelect();}}><b>{index+1}</b>{selected&&<span>{object.label}</span>}</button></SceneHtml>
   </group>;
 }
@@ -192,9 +209,12 @@ function useAblauf(props:SpielBuehneProps) {
 function TrafficTest({props,variant}: {props:SpielBuehneProps;variant:BaustellenVariante}) {
   const vehicle=useRef<THREE.Group>(null),worker=useRef<THREE.Group>(null),progress=useAblauf(props);
   const wege=spielVerkehr(variant,props.antwort);
+  const fahrstopp=useRef<THREE.Group>(null),gehstopp=useRef<THREE.Group>(null);
   useFrame(()=>{
     const t=props.reduziert?Math.floor(progress.current*8)/8:progress.current;
     const {x,z,wagen,person}=verkehrsstand(wege,t,props.vorrang);
+    if(fahrstopp.current)fahrstopp.current.visible=!wege.fahrspurFrei && wagen>.96;
+    if(gehstopp.current)gehstopp.current.visible=!wege.personenwegFrei && person>.96;
     if(vehicle.current){
       vehicle.current.position.z=z;
       vehicle.current.traverse(teil=>{
@@ -215,6 +235,12 @@ function TrafficTest({props,variant}: {props:SpielBuehneProps;variant:Baustellen
     figur.rotation.y=Math.PI/2 + (person===0 && wagen<1 ? .65 : 0);
   });
   return <>
+    <group ref={fahrstopp} visible={false}>
+      <Box at={[-8,.064,wege.roadEnd+1.23]} size={[2.8,.025,.17]} color="#da381b"/>
+    </group>
+    <group ref={gehstopp} visible={false}>
+      <Box at={[wege.walkEnd+.38,.095,6.5]} size={[.17,.03,1.25]} color="#da381b"/>
+    </group>
     <Box at={[-8,.052,HALTELINIE]} size={[2.9,.015,.16]} color="#ffca44"/>
     <group ref={vehicle} name="lieferwagen-test" position={[-8,.03,WAGEN_START]} scale={.7}><Van color="#ef7535"/></group>
     <group ref={worker} name="personenweg-test" position={[PERSON_START,.07,6.5]} rotation={[0,Math.PI/2,0]}><Worker/></group>
@@ -226,7 +252,7 @@ function LayoutGame(props:SpielBuehneProps&{variante:BaustellenVariante}) {
     <mesh position={[0,.04,0]} rotation={[-Math.PI/2,0,0]}><circleGeometry args={[1.03,32]}/><meshBasicMaterial color="#fff1cf" transparent opacity={.58}/></mesh><GroundRing at={[0,.055,0]} radius={1.03} color="#7b907b"/>
     <SceneHtml at={[0,.18,0]} interactive><button type="button" className={styles.targetLabel} disabled={!props.ausgewaehlt} onClick={e=>{e.stopPropagation();if(props.ausgewaehlt)props.onAktion({typ:"platzieren",objektId:props.ausgewaehlt,zielId:z.id});}} aria-label={`Platz ${z.label}: ${z.beschreibung}`} title={z.beschreibung}>{z.label||i+1}</button></SceneHtml>
   </group>)}
-  {v.objekte.map((o,index)=>{const ziel=v.ziele.find(z=>z.id===props.antwort.platzierung[o.id]);const criterion=props.bewertung?.kriterien.find(k=>k.id===`platz-${o.id}`);return <Movable key={o.id} object={o} index={index} position={ziel?.position??o.start} selected={props.ausgewaehlt===o.id} correct={props.bewertung?(criterion?.richtig??false):null} reduced={props.reduziert} onSelect={()=>props.onAuswahl(o.id)}/>;})}
+  {v.objekte.map((o,index)=>{const platz=stellplatz(v,props.antwort,index);const criterion=props.bewertung?.kriterien.find(k=>k.id===`platz-${o.id}`);return <Movable key={o.id} object={o} index={index} position={platz.position} selected={props.ausgewaehlt===o.id} correct={props.bewertung?(criterion?.richtig??false):null} reduced={props.reduziert} onSelect={()=>props.onAuswahl(o.id)}/>;})}
   <TrafficTest props={props} variant={v}/></>;
 }
 

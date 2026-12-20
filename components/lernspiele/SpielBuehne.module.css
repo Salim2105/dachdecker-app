@@ -59,3 +59,4 @@
 .einweisen div button:enabled:hover{background:#d2ede6}
 .einweisen .verkehr{margin:8px 0 0;padding:8px 0 0;border-top:1px solid #a2ccc3;border-radius:0}
 .einweisen .freigabe{margin-top:8px;width:100%;background:#11604e;color:#fff}
+.viewport[data-fahrt=true] .pinContent {visibility:hidden;pointer-events:none}

@@ -63,9 +63,21 @@ export function spielGeometrie(variante: SpielVariante, antwort: SpielAntwort) {
 }
 
 /** Actual clearance in the authored traffic model, independent of whether an answer was graded. */
+// Bei Doppelbelegung hat die erste Planposition Vorrang. Die zweite
+// Einrichtung bleibt sichtbar am Start. Beide Antworten bleiben prüfbar.
+export function stellplatz(v: Extract<SpielVariante,{art:"baustelle"}>, antwort: SpielAntwort, index:number) {
+  const objekt=v.objekte[index];
+  const id=antwort.platzierung[objekt.id];
+  const belegt=!!id && v.objekte.slice(0,index).some(o=>antwort.platzierung[o.id]===id);
+  const ziel=v.ziele.find(z=>z.id===id);
+  return {position:belegt ? objekt.start : ziel?.position??objekt.start, konflikt:belegt ? ziel?.label : undefined};
+}
+
 export function spielVerkehr(v: Extract<SpielVariante,{art:"baustelle"}>, antwort: SpielAntwort) {
-  const positions=v.objekte.map(o=>v.ziele.find(z=>z.id===antwort.platzierung[o.id])?.position??o.start);
+  const plaetze=v.objekte.map((_,i)=>stellplatz(v,antwort,i));
+  const positions=plaetze.map(p=>p.position);
+  const konflikt=plaetze.find(p=>p.konflikt)?.konflikt;
   const roadEnd=Math.min(6.8,...positions.filter(p=>Math.abs(p[0]+8)<1.8).map(p=>Math.max(-6.7,p[2]-2.85)));
   const walkEnd=Math.min(8.8,...positions.filter(p=>Math.abs(p[2]-6.5)<1.15).map(p=>Math.max(-9,p[0]-1.8)));
-  return {roadEnd,walkEnd,fahrspurFrei:roadEnd===6.8,personenwegFrei:walkEnd===8.8};
+  return {roadEnd,walkEnd,konflikt,fahrspurFrei:roadEnd===6.8,personenwegFrei:walkEnd===8.8};
 }

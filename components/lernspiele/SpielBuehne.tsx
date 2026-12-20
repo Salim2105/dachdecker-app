@@ -4,10 +4,10 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { SpielBuehneProps } from "@/lib/lernspieleTypen";
-import { verkehrsstand, type Vorrang } from "@/lib/lf01Einweisen";
+import { HALTELINIE, verkehrsstand, type Vorrang } from "@/lib/lf01Einweisen";
 import { schulplan } from "@/lib/lf07Missionen";
 import { rinnenSituation, rinnenWasserweg } from "@/lib/lernspieleRinne";
-import { spielGeometrie, spielVerkehr } from "@/lib/lernspieleGeometrie";
+import { spielGeometrie, spielVerkehr, stellplatz } from "@/lib/lernspieleGeometrie";
 import { spielAblaufPhase, spielAblaufZeit } from "@/lib/lernspieleAblauf";
 import styles from "./SpielBuehne.module.css";
 
@@ -34,7 +34,7 @@ class BuehnenGrenze extends Component<{ children: ReactNode; ersatz: ReactNode; 
 
 const namen = { praxis: "Deine Handwerksmission", werkbank: "Deine Handwerkswerkbank", baustelle: "Baustellen-Atelier", sicherheit: "Sicherheits-Rundgang", plan: "Maßstabs-Werkstatt", winkel: "Vermessungsplatz", kran: "Kran-Simulator" };
 
-function ErsatzBuehne(props: SpielBuehneProps) {
+function ErsatzBuehne(props: SpielBuehneProps & {fahrt:ReturnType<typeof verkehrsstand>|null}) {
   const { variante: v, antwort, ausgewaehlt, onAuswahl, onAktion } = props;
   const g = spielGeometrie(v, antwort), {laenge,radius,x:cx,y:cy,grenzen} = g;
   const scale = Math.min(510/(grenzen.maxX-grenzen.minX),285/(grenzen.maxZ-grenzen.minZ));
@@ -48,7 +48,15 @@ function ErsatzBuehne(props: SpielBuehneProps) {
       <rect x="20" y="15" width="560" height="335" rx="20" fill="#b9dba8" stroke="#547b69" strokeWidth="2"/>
       {(v.art==="baustelle"||v.art==="sicherheit")&&<><path d={`M${xy(-8,-8)[0]} 18V347`} stroke="#637f8c" strokeWidth={3*scale}/><path d={`M${xy(-8,-8)[0]} 28V337`} stroke="#fff4d3" strokeWidth="3" strokeDasharray="14 14"/><path d={`M25 ${xy(0,6.5)[1]}H574`} stroke="#f3d6ab" strokeWidth={1.2*scale}/></>}
       {v.art!=="winkel"&&v.art!=="kran"&&v.art!=="werkbank"&&<g><rect x={hx} y={hy} width={6*scale} height={5*scale} rx="3" fill="#dd623d" stroke="#553b34" strokeWidth="2"/><path d={`M${hx} ${hy+2.5*scale}h${6*scale}`} stroke="#ffba7d" strokeWidth="3"/><text x={hx+3*scale} y={hy+2.7*scale} textAnchor="middle" fill="white" fontSize="13">Haus</text></g>}
-      {v.art === "baustelle" && <>{v.ziele.map(ziel => { const [x,y]=xy(ziel.position[0],ziel.position[2]);return <g key={ziel.id}><circle cx={x} cy={y} r="14" fill="#fff6df" stroke="#536a68" strokeWidth="2"/><text x={x} y={y+5} textAnchor="middle" fill="#354a48" fontSize="14">{ziel.label}</text></g>;})}{v.objekte.map((objekt,i)=>{const p=v.ziele.find(z=>z.id===antwort.platzierung[objekt.id])?.position??objekt.start;const [x,y]=xy(p[0],p[2]);return <g key={objekt.id}><rect x={x-12} y={y-10} width="24" height="20" rx="4" fill={ausgewaehlt===objekt.id?"#e8ad4b":"#158c96"} stroke="#304944" strokeWidth="2"/><text x={x} y={y+4} textAnchor="middle" fill="white" fontSize="12">{i+1}</text></g>;})}</>}
+      {v.art === "baustelle" && <>{v.ziele.map(ziel => { const [x,y]=xy(ziel.position[0],ziel.position[2]);return <g key={ziel.id}><circle cx={x} cy={y} r="14" fill="#fff6df" stroke="#536a68" strokeWidth="2"/><text x={x} y={y+5} textAnchor="middle" fill="#354a48" fontSize="14">{ziel.label}</text></g>;})}{v.objekte.map((objekt,i)=>{const p=stellplatz(v,antwort,i).position;const [x,y]=xy(p[0],p[2]);return <g key={objekt.id}><rect x={x-12} y={y-10} width="24" height="20" rx="4" fill={ausgewaehlt===objekt.id?"#e8ad4b":"#158c96"} stroke="#304944" strokeWidth="2"/><text x={x} y={y+4} textAnchor="middle" fill="white" fontSize="12">{i+1}</text></g>;})}</>}
+      {props.fahrt && <g pointerEvents="none" data-verkehr="draufsicht">
+        <path d={`M${xy(-9.45,HALTELINIE)[0]} ${xy(-8,HALTELINIE)[1]}h${2.9*scale}`} stroke="#ffca44" strokeWidth="4"/>
+        <g transform={`translate(${xy(-8,props.fahrt.z).join(" ")}) scale(${scale})`}>
+          <rect x={-.59} y={-.91} width={1.18} height={2} rx={.13} fill="#fb862c" stroke="#1b3741" strokeWidth={.1}/>
+          <rect x={-.5} y={.42} width={1} height={.35} fill="#2b546b"/>
+        </g>
+        <circle cx={xy(props.fahrt.x,6.5)[0]} cy={xy(props.fahrt.x,6.5)[1]} r={.37*scale} fill="#ffd04d" stroke="#173c53" strokeWidth="3"/>
+      </g>}
       {v.art === "sicherheit" && v.bereiche.map((bereich,i)=>{const fixed=!!props.bewertung&&bereich.gefaehrlich&&bereich.massnahmen.some(m=>m.id===antwort.platzierung[bereich.id]&&m.geeignet);const p=fixed&&bereich.modell==="palette"?[-4+i*2,0,1]:bereich.position;const [x,y]=xy(p[0],p[2]);return <g key={bereich.id}><circle cx={x} cy={y} r="17" fill={fixed?"#4a9a66":antwort.auswahl.includes(bereich.id)?"#ffbb35":"#fff6df"} stroke="#536a68" strokeWidth="2"/><text x={x} y={y+5} textAnchor="middle" fontSize="15" fill="#243b38">{i+1}</text>{fixed&&<text x={x} y={y-24} textAnchor="middle" fontSize="11" fill="#285c43">{bereich.modell==="palette"?"umgesetzt":"gesichert"}</text>}</g>;})}
       {g.darstellbar&&v.art==="plan"&&<g><rect x={hx-laenge*scale} y={hy} width={laenge*scale} height={5*scale} fill="#81c5bf" stroke="#1f7c83" strokeWidth="2" strokeDasharray="5 4"/><path d={`M${hx-laenge*scale} ${hy+5*scale+18}H${hx}`} stroke="#267a82" strokeWidth="2"/><text x={hx-laenge*scale/2} y={hy+5*scale+38} textAnchor="middle" fill="#245951" fontSize="13">Dein Anbau: {n(laenge)} m</text></g>}
       {g.darstellbar&&v.art==="winkel"&&<g stroke="#207b88" fill="none" strokeWidth="3"><path d={`M${ax} 30V330M40 ${ay}H560`} strokeWidth="1" strokeDasharray="4 5"/><path d={`M${ax} ${ay}L${px} ${py}L${bx} ${by}Z`}/><circle cx={px} cy={py} r="7" fill="#ffbb35"/><text x={ax-12} y={ay+22} fill="#354a48" stroke="none">A</text><text x={bx+8} y={by+22} fill="#354a48" stroke="none">B · {n(v.basisM)} m</text><text x={Math.max(80,Math.min(520,px))} y={Math.max(45,py-15)} textAnchor="middle" fill="#354a48" stroke="none" fontSize="13">C ({n(cx)} | {n(cy)})</text><text x="300" y="367" textAnchor="middle" fill="#354a48" stroke="none" fontSize="12">AC {n(Math.hypot(cx,cy))} m · BC {n(Math.hypot(cx-v.basisM,cy))} m</text></g>}
@@ -156,7 +164,7 @@ export function SpielBuehne(props: SpielBuehneProps) {
     ? rinnenWasserweg(props.werkstueck ?? rinnenSituation(rinne, props.antwort)).fehler
     : null;
   const verkehr=props.variante.art==="baustelle" ? spielVerkehr(props.variante,props.antwort) : null;
-  const fahrt=verkehr && verkehrsstand(verkehr,fortschritt,anweisung?.zuerst);
+  const fahrt=verkehr && verkehrsstand(verkehr,props.reduziert ? Math.floor(fortschritt*8)/8 : fortschritt,anweisung?.zuerst);
   const zahlText=(value:number)=>new Intl.NumberFormat("de-DE",{maximumFractionDigits:2}).format(value);
   useEffect(() => {
     const task = requestAnimationFrame(() => {
@@ -169,7 +177,7 @@ export function SpielBuehne(props: SpielBuehneProps) {
     });
     return () => cancelAnimationFrame(task);
   }, []);
-  const ersatz = <ErsatzBuehne {...props} />;
+  const ersatz = <ErsatzBuehne {...props} fahrt={fahrt} />;
   const aendern = (ansicht: SpielKamera) => { setKamera(ansicht);setKameraSignal(s=>s+1); };
   return <figure data-labels={beschriftungen} data-interacting={interaktion} data-werkbank={props.variante.art==="werkbank"} data-praxis={props.variante.art==="praxis"} className={styles.stage} aria-label={`${namen[props.variante.art]} · interaktive Lernspielbühne`}>
     <div className={styles.stageHead}><div><span className={styles.liveDot} /><strong>{namen[props.variante.art]}</strong><span className={styles.sceneTag}>{status === "ersatz" ? "Draufsicht" : "3D · interaktiv"}</span></div>
@@ -179,7 +187,7 @@ export function SpielBuehne(props: SpielBuehneProps) {
       {([["seite","Seite"],["nah","Detail"],["zurueck","Zurück zur Ansicht"],["links","↶"],["rechts","↷"],["naeher","+"],["weiter","−"]] as const).map(([b,text])=>
         <button type="button" key={b} aria-label={({links:"Nach links drehen",rechts:"Nach rechts drehen",naeher:"Näher heran",weiter:"Herauszoomen"} as Record<string,string>)[b] ?? text} onClick={()=>aendern(b)}>{text}</button>)}
     </div>}
-    <div data-lauf={laufSignal > 0 && fortschritt < 1} data-plan={kamera === "plan"} ref={modellRef} className={styles.viewport}>
+    <div data-fahrt={!!verkehr && laufSignal>0 && !beschriftungen} data-lauf={laufSignal > 0 && fortschritt < 1} data-plan={kamera === "plan"} ref={modellRef} className={styles.viewport}>
       {status === "pruefen" ? <div className={styles.loading}>Die Baustelle wird vorbereitet …</div> : status === "ersatz" ? ersatz : <BuehnenGrenze key={props.variante.id} ersatz={ersatz} onFehler={()=>setStatus("ersatz")}><Canvas {...laufProps} kamera={kamera} kameraSignal={kameraSignal} onInteraktion={meldeInteraktion} onFehler={()=>setStatus("ersatz")} /></BuehnenGrenze>}
       {props.bewertung && <div className={styles.verdict} data-richtig={props.bewertung.richtig}><strong>{props.bewertung.richtig ? "✓ Funktion geprüft" : "↻ Finde die Ursache"}</strong><span>{props.bewertung.erreicht}/{props.bewertung.moeglich} Kriterien · {props.bewertung.richtig ? "Auftrag gelöst" : "Du kannst direkt verbessern"}</span></div>}
       {geometrie.hinweis && <p className={styles.modelNotice} role="status">{geometrie.hinweis}</p>}
@@ -187,12 +195,13 @@ export function SpielBuehne(props: SpielBuehneProps) {
 
     </div>
       {status === "3d" && <div className={styles.bedienhinweis}><span>{anleitung ? anleitung : rinne?.station === 1 ? "↔ Stutzen verschieben · ↕ Rohrlänge ändern" : rinne?.station === 0 ? "↕ Rinnenende ausrichten" : rinne?.felder.some(f => f.id === "montage") ? "Teile am Materialplatz antippen" : props.variante.art === "praxis" ? "Am Bauteil arbeiten · Werkzeuge darunter nutzen" : props.variante.art === "werkbank" ? "Teil wählen → Funktionsplatz antippen" : props.variante.art === "baustelle" ? "Bauteil wählen → nummerierten Platz antippen" : props.variante.art === "sicherheit" ? "Baustelle erkunden · Bereiche antippen" : props.variante.art === "winkel" ? "Punkt C auf der Messfläche setzen" : props.variante.art === "kran" ? "Radius einstellen · Traglast prüfen" : "Deine Maße werden zum 3D-Modell"}</span><small>Ziehen: drehen · 2 Finger: zoomen</small></div>}
-    {status==="3d"&&<label className={styles.labelToggle}><input type="checkbox" checked={beschriftungen} onChange={e=>setBeschriftungen(e.target.checked)}/> Erklärschilder im Modell anzeigen <small>Beim Drehen und Zoomen ausgeblendet. Feldnummern stehen zusätzlich an den Werkzeugen.</small></label>}
+    {status==="3d"&&<label className={styles.labelToggle}><input type="checkbox" checked={beschriftungen} onChange={e=>setBeschriftungen(e.target.checked)}/> {verkehr ? "Markierungen auch beim Einweisen anzeigen" : "Erklärschilder im Modell anzeigen"} <small>{verkehr ? "Zum Umsetzen kannst du jederzeit die Flächen unter „Meine Lösung“ verwenden." : "Beim Drehen und Zoomen ausgeblendet. Feldnummern stehen zusätzlich an den Werkzeugen."}</small></label>}
     <div className={styles.playback} aria-label="Funktionstest steuern">
       <p role="status">{wartet ? "Einweisen · zweite Freigabe steht aus" : pausiert ? "Pause · dein Ablauf bleibt an dieser Stelle" : props.variante.art==="praxis" ? props.variante.schritte[Math.min(3,Math.floor(fortschritt*4))].titel : spielAblaufPhase(fortschritt)}</p>
       {diagnose && (!prueflauf || props.bewertung || status==="ersatz") && <p role="status">Regenprobe · {diagnose}</p>}
       {prueflauf && <small>Die Regenprobe gehört zum Auftrag und zählt hier nicht als Hilfe.</small>}
       {verkehr && fahrt && <section className={styles.einweisen} aria-label="Baustellenverkehr einweisen">
+        {verkehr.konflikt && <p role="status">Platz {verkehr.konflikt} ist doppelt eingeplant. Die zweite Einrichtung wartet am Start.</p>}
         <strong>Wer darf zuerst los?</strong>
         <p>Der Lieferwagen soll vor dem Fußweg an der gelben Linie halten. Prüfe an der Kreuzung, wann du den zweiten Weg freigeben kannst.</p>
         <div>
