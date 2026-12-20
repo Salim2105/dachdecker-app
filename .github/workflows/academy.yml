@@ -28,6 +28,7 @@ jobs:
       - run: python3 scripts/medieninventar.py
       - run: python3 -B scripts/test_medien_sichern.py
       - run: npm ci --no-fund --no-audit
+      - run: python3 -B scripts/test_academy_medien.py
       - run: npm run lint
       - run: npx --no-install tsc --noEmit
       - run: npm test -- --maxWorkers=2
