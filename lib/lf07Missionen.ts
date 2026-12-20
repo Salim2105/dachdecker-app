@@ -76,7 +76,7 @@ function aufgaben(plan: typeof PLAENE[number], index: number): PraxisVariante[] 
       "Ein Hektar hat 10 000 m². Multipliziere Fläche, Regenspende und Beiwert und rechne die Fläche in Hektar um.",
       [mass("hektar", "Wirksame Planfläche in Hektar", "ha", 0, 0.02, 0.0001, flaeche / 10000, "Ein Hektar entspricht 10 000 Quadratmetern."),
        mass("zufluss", "Regenwasserzufluss", "l/s", 0, 6, 0.01, q, `${flaeche} × ${regen} × 1 ÷ 10 000 ergibt ${de(q)} l/s.`),
-       wahl("leistung", "Entwässerungsset", LEISTUNGEN.map(n => de(n) + " l/s"), LEISTUNGEN.findIndex(n => n > q) + 1,
+       wahl("leistung", "Entwässerungsset", LEISTUNGEN.map(n => de(n) + " l/s"), LEISTUNGEN.findIndex(n => n >= q) + 1,
          "Ein zu kleines Set überlastet die Rinne. Ein größeres als nötig erfüllt den Auswahlauftrag nicht."),
        frage("Was begrenzt die Leistung?", "Die engste Leistungsgrenze im Wasserweg", ["Die Anzahl der Halter", "Allein die Fallrohrlänge"], "Rinne, Stutzen und Rohr müssen jeweils den Zufluss bewältigen.")],
       ["Regen setzt ein", "Wasser sammelt sich", "Engpass beobachten", "Leistung bewerten"]),
@@ -134,11 +134,12 @@ function aufgaben(plan: typeof PLAENE[number], index: number): PraxisVariante[] 
 
 const varianten = PLAENE.map(aufgaben);
 export const REGENWERKSTATT: LernspielDefinition = {
-  id: "lf07-regen", version: 3, lfId: "lf07", art: "praxis",
+  id: "lf07-regen", version: 4, lfId: "lf07", art: "praxis",
   titel: "Vom Aufmaß zur Regenprobe", minuten: 45,
   kurz: "Acht Missionen an einer Traufe. Bei jeder Wiederholung wechselst du zum nächsten der drei Baupläne.",
   lernziel: "Du vermisst das Dach, dimensionierst den Wasserweg und prüfst deine Montage am Modell.",
-  einheitIds: ["03-e02","03-e03","01-e01","05-e01","02-e02","05-e03","01-e02","06-e03"].map(k => "lf07-k" + k),
+  // Zuerst ein Nachweisziel je Mission, dann ergänzende Einstiege aus dem Kurs.
+  einheitIds: ["03-e02","03-e03","01-e01","05-e01","05-e02","01-e02","05-e03","06-e03","03-e01","02-e01"].map(k => "lf07-k" + k),
   auftraege: titel.map((titel, i) => ({
     id: "lf07-regen-" + (i + 1), titel, lernziel: ziele[i],
     varianten: varianten.map(v => v[i]),

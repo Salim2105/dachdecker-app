@@ -1,8 +1,20 @@
 import { getLernspiel } from "@/lib/lernspieleInhalte";
 import { parseLernspielStand } from "@/lib/lernspieleStand";
-import type { LernspielStand } from "@/lib/lernspieleTypen";
+import type { LernspielDefinition, LernspielStand } from "@/lib/lernspieleTypen";
 import { appStorage } from "@/lib/lernSpeicher";
 import { lernspielSignaleKey, leseLernsignale, parseLernspielSignalSpeicher, type LernSignal } from "@/lib/lerndiagnose";
+
+// Die Aufgabenfassungen 1 bis 3 speicherten acht feste Lernziel-IDs.
+// Bereits abgegebene Lösungen behalten genau diese Zuordnung.
+const historischeZiele = ["03-e02","03-e03","01-e01","05-e01","02-e02","05-e03","01-e02","06-e03"].map(k=>"lf07-k"+k);
+function bekannteZiele(d: LernspielDefinition, aktuell: LernspielDefinition) {
+  const ziele = d.id==="lf07-regen" && d.version<=3 ? historischeZiele : aktuell.einheitIds;
+  return JSON.stringify(d.einheitIds)===JSON.stringify(ziele);
+}
+
+export function auftragsziel(d: LernspielDefinition, index: number) {
+  return d.einheitIds[d.id==="lf07-regen" ? index : 0];
+}
 
 export const LERNSPIEL_NACHWEISE_SYNC_KEY = "lernspiel-nachweise-verarbeitet-v1";
 
@@ -28,7 +40,7 @@ export function syncLernspielNachweise(s: LernspielStand): void {
   const stand = parseLernspielStand(JSON.stringify(s));
   const registriert = stand && getLernspiel(stand.definition.id);
   if (!stand || !registriert || stand.definition.art !== registriert.art ||
-    JSON.stringify(stand.definition.einheitIds) !== JSON.stringify(registriert.einheitIds)) {
+    !bekannteZiele(stand.definition,registriert)) {
     throw new Error("Der Lernspielstand ist unvollständig oder keinem bekannten Lernspiel zugeordnet.");
   }
   const key = lernspielSignaleKey(stand.definition.id), raw = appStorage.getItem(key);
@@ -44,7 +56,7 @@ export function syncLernspielNachweise(s: LernspielStand): void {
       if (bekannt.has(id)) continue;
       signale.push({
         id, am: abgabe.am, quelle: "projekt", aufgabeId: variante.id,
-        lernzielId: stand.definition.einheitIds[stand.definition.id === "lf07-regen" ? index : 0], richtig: abgabe.ergebnis.richtig,
+        lernzielId: auftragsziel(stand.definition,index), richtig: abgabe.ergebnis.richtig,
         kategorie: ["plan", "winkel"].includes(stand.definition.art) ? "rechenweg" : stand.definition.art === "baustelle" ? "ablauf" : "fachwissen",
         hilfen: [...abgabe.hilfen, ...(abgabe.nachErklaerung ? ["direkt-nach-erklaerung"] : [])],
         route: `/lernen/${stand.definition.lfId}/spiele#${stand.definition.id}`,

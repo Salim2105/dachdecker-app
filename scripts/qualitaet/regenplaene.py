@@ -161,7 +161,7 @@ def pruefen(browser, url, bilder, fassung):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--export", type=Path, default=ROOT / "out")
-    parser.add_argument("--fassung", type=int, default=3, help="Erwartete LF7-Aufgabenfassung im Export")
+    parser.add_argument("--fassung", type=int, default=4, help="Erwartete LF7-Aufgabenfassung im Export")
     parser.add_argument("--chromium", default=shutil.which("chromium"))
     parser.add_argument("--bilder", type=Path, help="Neuer lokaler Ausgabeordner")
     args = parser.parse_args()

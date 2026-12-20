@@ -7,6 +7,7 @@ import { getAufgaben, getLektionen } from "@/lib/content";
 import { getCurriculum } from "@/lib/curriculum";
 import { getBegriff } from "@/lib/glossar";
 import { EXAM_METADATA } from "@/lib/examMetadata";
+import { auftragsziel } from "@/lib/lernspieleNachweise";
 import { SPIELKATALOG } from "@/lib/lernspieleInhalte";
 import { spielpfadZiel } from "@/lib/spielpfad";
 import { themenAngeboteFuer, type ThemenAngebot } from "@/lib/themenVerknuepfungen";
@@ -61,11 +62,14 @@ it("prüft die Lernwege und erzeugt auf Wunsch die Abdeckungsmatrix", () => {
       Zeichenaufgaben: zeichnen.join(", "), Illustration: e.illustration?.beschriftung ?? "",
       Aktivitätsskizze: "svg" in aktiv && aktiv.svg ? "ja" : "",
       Praxisfilme: film, "3D-Dachdetails": modell, Handwerk: praxis,
+      "Aufträge mit eigenem Lernnachweis": spiele.flatMap(spiel => spiel.auftraege
+        .filter((_, i) => auftragsziel(spiel,i) === e.id)
+        .map(a => a.titel)).join(" | "),
       Lernspiele: spiele.map(s => s.titel + " (/lernen/" + s.lfId + "/spiele#" + s.id + ")").join(" | "),
       Kurs: "/lernen/" + f.id + "#" + e.id, Spielpfad: ziel ?? "", Anwendung: aktiv.titel, Lernvorschlag: formate[aktiv.typ],
       Prüfungsnah: nah.join(", "), "Aufgaben nach Lernziel": passend.map(([id,m]) => id + " (" + m.level + ")").join(" | "),
       "Ohne direkten Verweis": [!film && "Praxisfilm", !modell && "Dachdetail", !begriffe.length && "Glossar",
-        !nah.length && "prüfungsnahe Aufgabe", !zeichnen.length && "Zeichenaufgabe"].filter(Boolean).join(", "),
+        !nah.length && "prüfungsnahe Aufgabe", !spiele.length && "Lernspiel", !praxis && "Handwerksanleitung", !zeichnen.length && "Zeichenaufgabe"].filter(Boolean).join(", "),
       "Praktische Vertiefung": praxis || spiele.length ? "Eignung am Werkstück prüfen" :
         "Kein direkter Werkstatt- oder Spielauftrag neben der Kursaktivität. Praxisbezug prüfen.",
       "Externe Filme": "Abgleich offen", "Fachliche Freigabe": "Offen",

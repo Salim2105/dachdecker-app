@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { REGENWERKSTATT } from "@/lib/lf07Missionen";
 import { LERNSPIELE } from "@/lib/lernspieleInhalte";
 import { spielMusterAntwort } from "@/lib/lernspieleLogik";
 import { LERNSPIEL_NACHWEISE_SYNC_KEY, syncLernspielNachweise } from "@/lib/lernspieleNachweise";
-import { neuerLernspielStand, pruefeSpielAuftrag, rueckgaengigSpielAntwort, spielHilfe } from "@/lib/lernspieleStand";
+import { setzeSpielAuftrag, neuerLernspielStand, pruefeSpielAuftrag, rueckgaengigSpielAntwort, spielHilfe } from "@/lib/lernspieleStand";
 import type { LernspielStand } from "@/lib/lernspieleTypen";
 import { appStorage } from "@/lib/lernSpeicher";
 import { DIAGNOSE_KEY, ladeLernsignale, lernspielSignaleKey, speichereLernsignaleEinmal } from "@/lib/lerndiagnose";
@@ -161,5 +162,19 @@ describe("Lernspiel-Abgaben ehrlich und einmalig auswerten", () => {
     manipuliert.abgaben[s.definition.auftraege[0].id][0].ergebnis.richtig = false;
     expect(()=>syncLernspielNachweise(manipuliert)).toThrow(/unvollständig/);
     expect(ladeLernsignale()).toEqual([]);
+  });
+});
+
+describe("Lernzielwechsel der Regenwerkstatt",()=>{
+  it.each([1,2,3,4])("bewahrt den Nachweis der Rinnenmontage aus Fassung %i",version=>{
+    const d=structuredClone(REGENWERKSTATT);
+    d.version=version;
+    if(version<4)d.einheitIds=["03-e02","03-e03","01-e01","05-e01","02-e02","05-e03","01-e02","06-e03"].map(k=>"lf07-k"+k);
+    const s=abgeben(ausfuellen(setzeSpielAuftrag(neuerLernspielStand(d,0,now),4,now+1)));
+    syncLernspielNachweise(s);
+    syncLernspielNachweise(s);
+    expect(ladeLernsignale().map(x=>x.lernzielId)).toEqual([version===4?"lf07-k05-e02":"lf07-k02-e02"]);
+    s.definition.einheitIds.reverse();
+    expect(()=>syncLernspielNachweise(s)).toThrow();
   });
 });
