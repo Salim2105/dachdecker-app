@@ -22,13 +22,15 @@ def neuer_ordner(ziel, platz):
     return Path(tempfile.mkdtemp(prefix="Academy-Archive-", dir=ziel))
 
 
-def sichern(quellen, ziel):
+def sichern(quellen, ziel, fundorte=None):
     """Erst die Quellen prüfen. Auch ein Teilbestand kann unersetzlich sein."""
     gefunden = {}
     offen = []
     for name, (_, soll) in ARCHIVE.items():
-        for ordner in quellen:
-            pfad = ordner.expanduser() / name
+        kandidaten = [ordner.expanduser() / name for ordner in quellen]
+        if fundorte and name in fundorte:
+            kandidaten.append(fundorte[name])
+        for pfad in kandidaten:
             if not pfad.is_file():
                 continue
             print(f"Prüfe Original – {name}", flush=True)

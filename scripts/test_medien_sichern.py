@@ -7,6 +7,7 @@ import unittest
 from unittest.mock import patch
 
 import medien_sichern as tool
+import academy_suche
 
 
 class Sicherungsprobe(unittest.TestCase):
@@ -27,6 +28,30 @@ class Sicherungsprobe(unittest.TestCase):
         stack.enter_context(patch.object(tool, "ARCHIVE", self.pakete))
         stack.enter_context(contextlib.redirect_stdout(io.StringIO()))
         stack.enter_context(contextlib.redirect_stderr(io.StringIO()))
+
+    def test_suche_unterordner_und_umbenennung(self):
+        ort = self.quelle / "Mehr"
+        ort.mkdir()
+        (ort / "Academy-A (1).ZIP").write_bytes(b"a")
+        (ort / "Kopie.zip").write_bytes(b"b")
+        (ort / "paket.json").write_text("{}")
+        (ort / "Academy-B.zip").symlink_to(self.quelle / "B.zip")
+        with patch.object(academy_suche, "ARCHIVE", self.pakete):
+            fund, kataloge, fehler = academy_suche.suchen([self.quelle])
+            self.assertEqual(list(fund), ["A.zip"])
+            self.assertEqual(kataloge, [ort / "paket.json"])
+            self.assertFalse(fehler)
+            alle, _, _ = academy_suche.suchen([ort], alle_zips=True)
+        self.assertEqual(len(alle), 2)
+        ziel, offen = tool.sichern([], self.ziel, alle)
+        self.assertFalse(offen)
+        self.assertEqual((ziel / "B.zip").read_bytes(), b"b")
+        self.assertTrue((ort / "Kopie.zip").exists())
+
+    def test_unbestaetigte_pfade_werden_erneut_geprueft(self):
+        with self.assertRaises(ValueError):
+            tool.sichern([], self.ziel, {"A.zip": self.quelle / "B.zip"})
+        self.assertEqual(list(self.ziel.iterdir()), [])
 
     def test_wiederholbar_ohne_ueberschreiben(self):
         a, offen = tool.sichern([self.quelle], self.ziel)
