@@ -13,7 +13,12 @@ import {syncFallNachweise,recordSelbstNachweis} from "@/lib/kompetenzNachweise";
 import {VORBEREITUNGS_PROFIL,type FallTeil,type FallVersuch,type TeilAntwort} from "@/lib/pruefungsVorbereitungTypen";
 function leseReflexion(v:FallVersuch):Record<string,TeilAntwort>{const raw=appStorage.getItem(`fallreflexion-${v.id}-v1`);if(raw===null)return{};try{const r=JSON.parse(raw);if(!r||typeof r!=="object"||Array.isArray(r))throw new Error();const ids=new Set(v.faelle.flatMap(f=>f.teile.map(t=>t.id)));for(const[k,a]of Object.entries(r)){const x=a as TeilAntwort;if(!ids.has(k)||!x||typeof x.text!=="string"||typeof x.formel!=="string"||typeof x.laut!=="boolean"||!x.kriterien||Object.values(x.kriterien).some(z=>!["erfuellt","teilweise","offen"].includes(z))||!Array.isArray(x.hilfen))throw new Error();}return r;}catch{throw new Error("Der gespeicherte Selbstvergleich ist nicht lesbar. Bitte zuerst eine Sicherung erstellen.");}}
 export function FallWerkstatt({muster=false}:{muster?:boolean}){
- const sperre=useBearbeitungsSperre(),darfSchreiben=sperre.status==="frei"||sperre.status==="nicht-verfuegbar";
+ // Die Sperre gehört dem Fenster. Beim Reiterwechsel nur den Aufgabenbereich neu laden.
+ const sperre = useBearbeitungsSperre();
+ return <FallInhalt key={muster ? "muster" : "fall"} muster={muster} sperre={sperre}/>;
+}
+function FallInhalt({muster,sperre}:{muster:boolean;sperre:ReturnType<typeof useBearbeitungsSperre>}){
+ const darfSchreiben=sperre.status==="frei"||sperre.status==="nicht-verfuegbar";
  const [initial]=useState(()=>{try{const v=ladeFallVersuch();return{v,reflexion:v?leseReflexion(v):{},verlauf:ladeFallVerlauf(),fehler:""};}catch(e){return{v:null,reflexion:{},verlauf:[],fehler:e instanceof Error?e.message:"Der Stand ist nicht lesbar."};}});
  const [v,setV]=useState<FallVersuch|null>(initial.v),[verlauf,setVerlauf]=useState(initial.verlauf),[offen,setOffen]=useState(()=>typeof window!=="undefined"&&window.location.hash==="#fortsetzen"&&!!initial.v),[fehler,setFehler]=useState(initial.fehler),[modus,setModus]=useState<"begleitet"|"probelauf">("begleitet"),[zeit,setZeit]=useState(false),[variante,setVariante]=useState(0),[ansichtIndex,setAnsichtIndex]=useState<number|null>(null),[reflexion,setReflexion]=useState<Record<string,TeilAntwort>>(initial.reflexion),[now,setNow]=useState(()=>Date.now());
  const aktuell=useRef(v);
