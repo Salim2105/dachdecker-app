@@ -1,6 +1,6 @@
 {
   "name": "dachdecker-app",
-  "version": "0.24.0-dev.2",
+  "version": "0.24.0-dev.3",
   "private": true,
   "main": "electron/main.js",
   "scripts": {

@@ -1,4 +1,6 @@
 "use client";
+import { RohrBedienung } from "./RohrBedienung";
+import type { RinnenSituation } from "@/lib/lernspieleRinne";
 import { useId } from "react";
 import type {
   PraxisVariante,
@@ -7,11 +9,12 @@ import type {
 } from "@/lib/lernspieleTypen";
 
 export function PraxisBedienung({
-  variante,
+  variante, aufbau,
   antwort,
   aktion,
 }: {
   variante: PraxisVariante;
+  aufbau?: RinnenSituation;
   antwort: SpielAntwort;
   aktion: (a: SpielAktion) => void;
 }) {
@@ -37,7 +40,8 @@ export function PraxisBedienung({
             <h3 id={uid + f.id} style={{ fontWeight: 750, marginBottom: 9 }}>
               {f.label}
             </h3>
-            {f.steuerung === "auswahl" ? (
+            {aufbau?.montage && (f.id==="ansetzen" || f.id==="bauteile") ?
+              <RohrBedienung aufbau={aufbau} setzen={set}/> : f.steuerung === "auswahl" ? (
               <div role="group" aria-label={f.label}>
                 {f.optionen?.map((text, i) => (
                   <label

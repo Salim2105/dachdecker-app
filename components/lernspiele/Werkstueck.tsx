@@ -1,3 +1,4 @@
+import { bauzustand } from "@/lib/lf07Montage";
 import { useState } from "react";
 import { stellen, type werkstueckFuer } from "@/lib/lf07Werkstueck";
 import styles from "./Werkstueck.module.css";
@@ -11,11 +12,13 @@ export function Werkstueck({ daten, index, gesperrt, waehle, wechsel, stoerung, 
 }) {
   const [verdacht, vermute] = useState<number | null>(null);
   const { aufbau: a, referenz, fehler, plan } = daten;
+  const bau=bauzustand(a);
   const letzte = index === 7;
   const werte = [
     zahl(a.flaeche) + " m²", zahl(a.zufluss) + " l/s", a.material === 3 ? zahl(a.halterachse)+" m" : "offen",
     zahl(a.gefaelle) + " mm", !a.rinne ? "ausgebaut" : !a.sitz ? "lose" : zahl(a.winkel)+"°",
-    zahl(a.stutzen) + " m", zahl(a.rohr)+" m · "+zahl(a.lot)+"°",
+    a.montage && !bau.stutzen ? "auf Ablage" : zahl(a.stutzen) + " m",
+    a.montage && !bau.rohr ? "auf Ablage" : zahl(a.rohr)+" m · "+zahl(a.lot)+"°",
   ];
   return <section className={styles.feld} aria-label="Dein Werkstück">
     <div className={styles.kopf}>
@@ -33,6 +36,7 @@ export function Werkstueck({ daten, index, gesperrt, waehle, wechsel, stoerung, 
         {text}<b>{daten.ungueltig.includes(n) ? "Eingabe offen" : werte[n]}</b>
       </button>)}
     </div>
+    {a.montage?.mitRohr && <p>Am Modell · {Number(bau.oben)+Number(bau.unten)}/2 Bögen · {bau.rohr ? a.verbunden ? "Muffe verbunden" : "Muffe offen" : "Rohr auf Ablage"} · {bau.schellen.filter(Boolean).length}/2 Schellen</p>}
     {index===1 && <p>Kontrollrechnung mit Planfläche. Dein Aufmaß bleibt sichtbar und wird hier nicht erneut bewertet.</p>}
     {index>=2 && <p>Leistung des gewählten Sets · {zahl(daten.leistung)}{daten.leistung ? " l/s" : ""}. Die Regenmenge folgt der Planfläche und der Regenspende.</p>}
     {index>1 && !letzte && !referenz && fehler.length>0 &&

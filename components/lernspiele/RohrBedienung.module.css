@@ -1,0 +1,12 @@
+.werkzeug { display:grid; gap:7px; }
+.werkzeug p,.werkzeug small {font-size:.87rem; line-height:1.55; margin:4px 0}
+.werkzeug button {display:flex;align-items:center;gap:12px;padding:8px 12px;min-height:48px;text-align:left;background:var(--surface-2);border:1px solid var(--border);border-radius:11px}
+.werkzeug span {display:grid;place-items:center;flex:none;width:26px;height:26px;border-radius:50%;background:#18455d;color:white;font-size:14px}
+.werkzeug button[aria-pressed=true] {border-color:#52aa95;background:#d7f4e9;color:#064538}
+.werkzeug button[aria-pressed=true] span {background:#087365}
+.werkzeug button:disabled {opacity:.55}
+.werkzeug button:enabled:hover {outline:2px solid #269181}
+.griff {touch-action:none;cursor:grab;width:44px;height:44px;border-radius:50%;border:2px solid white;color:white;background:#075277ed;font-size:24px;line-height:1;box-shadow:0 2px 6px #0e233c42}
+.griff:active {cursor:grabbing}
+.griff:focus-visible {outline:3px solid #ee823d;outline-offset:3px}
+.ziel {width:32px;height:32px;border-radius:50%;border:3px dashed #ffbb55;outline:1px solid #48341f;box-shadow:0 0 0 3px #ffffff90;pointer-events:none}

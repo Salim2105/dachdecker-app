@@ -116,9 +116,10 @@ export function SpielBuehne(props: SpielBuehneProps) {
     : profil.einlegen === "2" || profil.einlegen === "21" ? "Verschluss greift nicht · Reihenfolge prüfen"
     : "Griff vom Bock zur Traufe ziehen oder antippen";
   const anleitung = plan && rinne ? [
-    "Maßband wählen · Tiefe einstellen", "Zufluss und Leistung vergleichen",
+    "Messrichtung wählen · Band am Griff ziehen · Maße selbst eintragen", "Zufluss und Leistung vergleichen",
     "Halter wählen und verschieben", "↕ Rinnenende ausrichten", montageHinweis,
-    "↔ Stutzen unter die Öffnung schieben", "↕ Rohr auf den blauen Ring ausrichten", "Wasserweg verfolgen",
+    props.werkstueck?.montage ? "Achse einstellen · Stutzen am Griff zur Markierung ziehen oder antippen" : "↔ Stutzen unter die Öffnung schieben",
+    props.werkstueck?.montage ? "Teile am Griff montieren · Versatz von der Seite prüfen" : "↕ Rohr auf den blauen Ring ausrichten", "Wasserweg verfolgen",
   ][rinne.station] : null;
   const diagnose = rinne && geometrie.darstellbar && laufSignal > 0 && fortschritt >= 0.99
     ? rinnenWasserweg(props.werkstueck ?? rinnenSituation(rinne, props.antwort)).fehler

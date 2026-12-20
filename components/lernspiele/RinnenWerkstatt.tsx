@@ -4,6 +4,8 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { Html, RoundedBox } from "@react-three/drei";
 import * as T from "three";
 import { schulplan } from "@/lib/lf07Missionen";
+import { Messband } from "./AufmassBand";
+import { RohrMontage } from "./RohrMontage";
 import { RinnenGriff } from "./RinnenGriff";
 import type { PraxisProps } from "./PraxisSzenen";
 import type { SpielPosition } from "@/lib/lernspieleTypen";
@@ -453,7 +455,7 @@ function ProfilMontage({ p, hoehe, neigung, loch, winkel, montiert }: {
     if (Math.abs(u-ziel)>.00001 || grad.current!==winkel) invalidate();
   });
   return <>
-    {[ -2.35, 2.35 ].map(x=><group key={x} position={[x,0,2.65]}>
+    {(aktiv || !montiert) && [ -2.35, 2.35 ].map(x=><group key={x} position={[x,0,2.65]}>
       <Box at={[0,.135,0]} size={[.24,.27,.87]} color="#93613c"/>
       <Box at={[0,.292,0]} size={[.28,.045,.94]} color="#284759"/>
       {[-1,1].map(side=><Box key={side} at={[0,.45,.4*side]} size={[.18,.34,.08]} color="#d09351"/>)}
@@ -527,40 +529,6 @@ function Regen({p}:{p:PraxisProps}) {
     </mesh>)}</group>;
 }
 
-function Messband({ p, tiefe, band, flaeche }: {
-  p: PraxisProps; tiefe: number; band: number; flaeche: number;
-}) {
-  const plan = schulplan(p.variante)!;
-  const ref = useRef<T.Group>(null);
-  useFrame(() => {
-    if (!ref.current) return;
-    const t = p.testSignal ? Math.min(1, p.uhr.current * 1.7) : 1;
-    ref.current.scale.z = Math.max(0.001, p.reduziert ? Math.round(t * 4) / 4 : t);
-  });
-  const laenge = 2.18 * tiefe / plan.tiefe;
-  return (
-    <group position={[0, 3.48, -0.54]}>
-      {flaeche > 0 && <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, -1.09 * flaeche / (6 * plan.tiefe)]}>
-        <planeGeometry args={[6, 2.18 * flaeche / (6 * plan.tiefe)]} />
-        <meshStandardMaterial color="#14bbcc" transparent opacity={0.45} side={T.DoubleSide} />
-      </mesh>}
-      {[-3, 3].map(x => <Pipe key={x} points={[[x, -0.89, 0], [x, 0, 0], [x, 0, -2.18]]} r={0.017} color="#e0fbff" />)}
-      {band > 0 && <group position={[-3, band === 1 ? -0.76 : 0.04, 0]}
-        rotation={[band === 1 ? 0.35 : 0, band === 3 ? -Math.PI / 2 : 0, 0]}>
-        <Box at={[0, 0.08, 0]} size={[0.38, 0.28, 0.34]} color="#ea9137" />
-        <group ref={ref}>
-          <mesh position={[0,0,-laenge/2]}>
-            <boxGeometry args={[0.17, 0.028, Math.max(0.01, laenge)]} />
-            <meshStandardMaterial color="#ffd354" />
-          </mesh>
-          {Array.from({ length: Math.floor(tiefe) }, (_, i) =>
-            <Box key={i} at={[0, 0.02, -2.18 * (i+1) / plan.tiefe]} size={[0.12,0.012,0.02]} color="#082930" />)}
-        </group>
-      </group>}
-    </group>
-  );
-}
-
 export function RinnenWerkstatt(p: PraxisProps) {
   const v = p.variante;
   const plan = schulplan(v);
@@ -629,7 +597,7 @@ export function RinnenWerkstatt(p: PraxisProps) {
           </group>
         </group>
       </Part>}
-      {!einlegen && (!plan || v.station!==3) && <>
+      {situation.montage ? <RohrMontage p={p} s={situation}/> : !einlegen && (!plan || v.station!==3) && <>
       <Part
         p={p}
         animate={montage}
@@ -681,7 +649,7 @@ export function RinnenWerkstatt(p: PraxisProps) {
       {einlegen && <Box at={[0,.015,2.65]} size={[5.6,.02,1.08]} color="#507789"/>}
       <RinnenGriff p={p} feld="gefaelle" achse={[0,-1,0]} ort={[2.8, rand(2.8), 0.42]} wert={situation.gefaelle} />
       <RinnenGriff p={p} feld="stutzen" achse={[1,-neigung,0]} ort={[st, rand(st), 0.38]} wert={st} />
-      <RinnenGriff p={p} feld="rohr" achse={[Math.sin(drehung),-Math.cos(drehung),0]} ort={ende} wert={situation.rohr} />
+      {!situation.montage && <RinnenGriff p={p} feld="rohr" achse={[Math.sin(drehung),-Math.cos(drehung),0]} ort={ende} wert={situation.rohr} />}
       {setzen && situation.material === 3 && <RinnenGriff p={p} feld="halterachse" achse={[1,-neigung,0]}
         ort={[situation.halterachse!, rand(situation.halterachse!), 0]} wert={situation.halterachse!} />}
       {plan && (v.station===1 || v.station===7) && <Regen p={p}/>}
