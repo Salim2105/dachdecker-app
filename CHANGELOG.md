@@ -1,5 +1,12 @@
 # Änderungen
 
+## 0.24.0-dev.3 · Rohrweg und Regenprobe
+
+- LF7 erhält ein ausziehbares Maßband, zusätzliche Planrechnungen, einen Materialplatz und die Auswahl des Rinnenprofils.
+- Stutzen, zwei Bögen, Fallrohr und zwei Schellen mit Griffen oder Schaltflächen montieren. Beim Ausbau abhängige Teile mitnehmen. Anschlusshöhe, Überlänge, Lot und Versatz am eigenen Werkstück prüfen.
+- Vier wählbare Laubstellen mit örtlichem Rückstau. Den zusätzlichen Störfall nach der Regenprobe beurteilen. Eine Transferrechnung schließt die Runde ab.
+- Die dritte Aufgabenfassung belässt bisherige Versuche in ihrer gespeicherten Fassung. [Bedienung und Grenzen](docs/werkstatt-024-3.md).
+
 ## 0.24.0-dev.2 · Werkstück und Montage
 
 - LF7 übernimmt die eigenen Maße für acht Aufträge in drei Bauplänen. Referenzhilfe getrennt, Rinne vom Bock zur Traufe bewegen, Verschlüsse prüfen, Auslauf ausrichten und eigene Regenprobe vom Übungsfehler trennen.
