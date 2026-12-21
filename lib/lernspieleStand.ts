@@ -1,3 +1,4 @@
+import { holzAktion } from "@/lib/lf05Holz";
 import { appStorage, flushStorage } from "@/lib/lernSpeicher";
 import { bewerteSpielAntwort, neueSpielAntwort, spielAktion, spielAntwortVollstaendig, validSpielAntwort, validSpielDefinition } from "@/lib/lernspieleLogik";
 import type { KameraStand, Werkplatz, LernspielDefinition, LernspielStand, SpielAbgabe, SpielAktion, SpielAntwort } from "@/lib/lernspieleTypen";
@@ -168,7 +169,13 @@ export function rueckgaengigSpielAntwort(s: LernspielStand, antwort: SpielAntwor
 export function aendereSpielAntwort(s: LernspielStand, aktion: SpielAktion, now = Date.now()): LernspielStand {
   if (!parseLernspielStand(JSON.stringify(s))) throw new Error("Der Lernspielstand kann nicht bearbeitet werden.");
   const auftrag = s.definition.auftraege[s.auftragIndex], variante = auftrag.varianten[s.variante];
-  return rueckgaengigSpielAntwort(s, spielAktion(variante, s.antworten[auftrag.id], aktion), now);
+  const alt = s.antworten[auftrag.id];
+  let antwort = spielAktion(variante, alt, aktion);
+  if (variante.art === "praxis" && variante.modell === "lf05" && variante.station === 1 &&
+      "schnittmass" in alt.werte && aktion.typ === "wert") {
+    antwort = holzAktion(variante, alt, antwort, aktion.feld, s.antworten[s.definition.auftraege[0].id].werte.anriss);
+  }
+  return rueckgaengigSpielAntwort(s, antwort, now);
 }
 
 export function setzeSpielAuftrag(s: LernspielStand, index: number, now = Date.now()): LernspielStand {

@@ -6,6 +6,7 @@ import { useRef, type MutableRefObject } from "react";
 import * as T from "three";
 import { bewehrung, BODEN, OBERKANTE, RADIUS, STAEBE, QUER, STUETZEN, EINSTICHE, nadelweg, rampenwert } from "@/lib/lf04Beton";
 import betonStyles from "./Beton.module.css";
+import { Holzwerkstatt } from "./Holzwerkstatt";
 import { Moertelbett } from "./Moertelbett";
 import { RinnenGriff as ModellGriff } from "./RinnenGriff";
 import { BREITE, FUGE, SCHICHT, lotpendel, schichtlage, steinreihe } from "@/lib/lf03Mauer";
@@ -786,6 +787,12 @@ function Beton(p: PraxisProps) {
   </>;
 }
 function Holz(p: PraxisProps) {
+  // Gespeicherte Einzelaufträge der früheren Fassung behalten ihre Bedienung.
+  if ((p.variante.station===0 && p.variante.felder[0]?.max===85) ||
+      (p.variante.station===1 && !("schnittmass" in p.antwort.werte))) return <HolzArchiv {...p}/>;
+  return <><Base/><Holzwerkstatt p={p}/></>;
+}
+function HolzArchiv(p: PraxisProps) {
   const s = p.variante.station,
     x = -3 + (n(p, "anriss", 62) / 100) * 6,
     cut = n(p, "saege") / 100,

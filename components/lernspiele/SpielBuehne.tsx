@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { SpielBuehneProps } from "@/lib/lernspieleTypen";
+import { anrissMm, brettlaenge, schnitt, FUGE_MM } from "@/lib/lf05Holz";
 import { ziegelprobe } from "@/lib/lf02Deckfeld";
 import { HALTELINIE, verkehrsstand, type Vorrang } from "@/lib/lf01Einweisen";
 import { schulplan } from "@/lib/lf07Missionen";
@@ -164,6 +165,10 @@ export function SpielBuehne(props: SpielBuehneProps) {
   const diagnose = rinne && geometrie.darstellbar && laufSignal > 0 && fortschritt >= 0.99
     ? rinnenWasserweg(props.werkstueck ?? rinnenSituation(rinne, props.antwort)).fehler
     : null;
+  const holz=props.variante.art==="praxis" && props.variante.modell==="lf05" ? props.variante:null;
+  const marke=holz ? anrissMm(profil.anriss,brettlaenge(holz)):null;
+  const teile=holz ? schnitt(brettlaenge(holz),Number(profil.schnittmass),Number(profil.schnittseite)):null;
+  const holzSoll=holz?.felder.find(f=>f.id==="schnittmass")?.zielVon;
   const beton=props.variante.art==="praxis" && props.variante.modell==="lf04" ? props.variante.station:null;
   const verdichtung=Number(profil.verdichtet??0);
   const mauer=props.variante.art==="praxis" && props.variante.modell==="lf03" ? props.variante.station:null;
@@ -189,6 +194,7 @@ export function SpielBuehne(props: SpielBuehneProps) {
   return <figure data-labels={beschriftungen} data-interacting={interaktion} data-werkbank={props.variante.art==="werkbank"} data-praxis={props.variante.art==="praxis"} className={styles.stage} aria-label={`${namen[props.variante.art]} · interaktive Lernspielbühne`}>
     <div className={styles.stageHead}><div><span className={styles.liveDot} /><strong>{namen[props.variante.art]}</strong><span className={styles.sceneTag}>{status === "ersatz" ? "Draufsicht" : "3D · interaktiv"}</span></div>
       {status === "3d" && <div className={styles.cameraButtons} aria-label="Kamera"><button type="button" onClick={()=>aendern("perspektive")} aria-pressed={kamera==="perspektive"} title="Baustelle aus der Perspektive">◈ <span>Perspektive</span></button><button type="button" onClick={()=>aendern("plan")} aria-pressed={kamera==="plan"} title="Baustelle von oben">▦ <span>Von oben</span></button>{rinne && <button type="button" onClick={()=>aendern("traufseite")} aria-pressed={kamera==="traufseite"} title="Von der Traufe" aria-label="Von der Traufe">▤ <span>Traufe</span></button>}
+        {holz?.station===2 && <button type="button" aria-label="Auflager von vorne" aria-pressed={kamera==="traufseite"} onClick={()=>aendern("traufseite")}>▤ <span>Vorne</span></button>}
         {beton===0 && <button type="button" aria-label="Betonschnitt von vorne" aria-pressed={kamera==="traufseite"} onClick={()=>aendern("traufseite")}>▤ <span>Schnitt</span></button>}
         {(mauer===0||mauer===2) && <button type="button" aria-label="Wand von vorne" aria-pressed={kamera==="traufseite"} onClick={()=>aendern("traufseite")}>▤ <span>Vorne</span></button>}
         <button type="button" onClick={()=>aendern("perspektive")} title="Kamera zurücksetzen" aria-label="Kamera zurücksetzen">↺</button></div>}
@@ -208,6 +214,26 @@ export function SpielBuehne(props: SpielBuehneProps) {
     {status==="3d"&&<label className={styles.labelToggle}><input type="checkbox" checked={beschriftungen} onChange={e=>setBeschriftungen(e.target.checked)}/> {verkehr ? "Markierungen auch beim Einweisen anzeigen" : "Erklärschilder im Modell anzeigen"} <small>{verkehr ? "Zum Umsetzen kannst du jederzeit die Flächen unter „Meine Lösung“ verwenden." : "Beim Drehen und Zoomen ausgeblendet. Feldnummern stehen zusätzlich an den Werkzeugen."}</small></label>}
     <div className={styles.playback} aria-label="Funktionstest steuern">
       <p role="status">{wartet ? "Einweisen · zweite Freigabe steht aus" : pausiert ? "Pause · dein Ablauf bleibt an dieser Stelle" : props.variante.art==="praxis" ? props.variante.schritte[Math.min(3,Math.floor(fortschritt*4))].titel : spielAblaufPhase(fortschritt)}</p>
+      {holz?.station===0 && holz.felder[0]?.max!==85 && <p className={styles.verkehr} role="status">
+        Brett {brettlaenge(holz)/10} cm · {marke===null ? "Prüfe deine Eingabe am Winkel." : "Anriss "+zahlText(marke/10)+" cm ab linker Kante · rechts bleiben vor dem Schnitt "+zahlText((brettlaenge(holz)-marke)/10)+" cm."}
+      </p>}
+      {holz?.station===1 && "schnittmass" in profil && <p className={styles.verkehr} role="status">
+        {!Number(profil.schnittmass)?"Übernimm zuerst den Anriss aus Auftrag 1." :
+          !teile?"Wähle die Seite für die Schnittfuge." :
+          profil.saege==="100" ? <strong>Nutzstück {teile.links} mm · Schnittfuge {FUGE_MM} mm · Rest {teile.rest} mm</strong> :
+          profil.gespannt!=="1"?"Spanne das Brett vor dem nächsten Hub." :
+          "Ziehe den Sägegriff nach unten oder tippe ihn an. Hübe "+Number(profil.saege)/25+" von 4."}
+        {teile && profil.saege==="100" && holzSoll!==undefined && <>
+          <br/>{teile.links===holzSoll ? "Das Nutzstück hat die geplante Länge." :
+            "Das Nutzstück ist "+Math.abs(teile.links-holzSoll)+" mm zu "+(teile.links<holzSoll?"kurz.":"lang.")}
+          {Number(profil.schnittmass)!==holzSoll && " Prüfe den übernommenen Anriss."}
+          {profil.schnittseite==="1" && " Die Fuge liegt auf der Seite des Nutzstücks."}
+        </>}
+        {Number(profil.saege)>0 && " Für einen Seitenwechsel ein neues Brett wählen."}
+      </p>}
+      {holz?.station===2 && <p className={styles.verkehr} role="status">
+        Freier Abstand zur nassen Oberfläche · {profil.abstand} mm. Vergleiche beide Höhen in der Vorderansicht. Die Höhe ist vergrößert.
+      </p>}
       {beton===0 && <p className={styles.verkehr} role="status">Ziehe den Griff an der Bewehrung nach oben. Der gelbe Strich im Schnitt misst von der Schalung bis zur Unterkante des unteren Stabs. Eingestellt sind {profil.deckung || "10"} mm. Die Höhe ist vergrößert.</p>}
       {beton===1 && <p className={styles.verkehr} role="status">Wähle die nummerierten Stellen für die Rüttelnadel. Beim Test fährt sie die Auswahl in Zahlenfolge an.
         {laufSignal>0 && fortschritt>=.99 && (verdichtung===15?" Alle vier Stellen wurden angefahren.":" Luft bleibt im Modell an folgenden Stellen sichtbar – "+[1,2,3,4].filter(i=>!(verdichtung&(1<<(i-1)))).join(", ")+".")}</p>}

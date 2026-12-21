@@ -1,3 +1,4 @@
+import { anrissMm, brettlaenge } from "@/lib/lf05Holz";
 import { PRAXIS_MODELLE } from "@/lib/lernspieleTypen";
 import type {
   LernspielDefinition, SpielAktion, SpielAntwort, SpielBewertung,
@@ -105,7 +106,11 @@ export function spielAktion(v: SpielVariante, antwort: SpielAntwort, aktion: Spi
 export function spielAntwortVollstaendig(v: SpielVariante, antwort: SpielAntwort): boolean {
   if (!validSpielAntwort(v, antwort)) return false;
   switch (v.art) {
-    case "praxis": return v.felder.every(f=>{const x=dezimal(antwort.werte[f.id]);return x!==null&&x>=f.min&&x<=f.max&&(!["maske","schalter","auswahl","folge"].includes(f.steuerung)||Number.isInteger(x))&&(f.steuerung!=="auswahl"||x>=1)&&(f.steuerung!=="folge"||String(x).split("").sort().join("")===f.optionen?.map((_,i)=>String(i+1)).join(""));});
+    case "praxis":
+      if (v.modell==="lf05" && v.station===0 && v.felder[0].max!==85 &&
+          anrissMm(antwort.werte.anriss,brettlaenge(v))===null) return false;
+      if (v.modell==="lf05" && "schnittmass" in antwort.werte && !Number(antwort.werte.schnittmass)) return false;
+      return v.felder.every(f=>{const x=dezimal(antwort.werte[f.id]);return x!==null&&x>=f.min&&x<=f.max&&(!["maske","schalter","auswahl","folge"].includes(f.steuerung)||Number.isInteger(x))&&(f.steuerung!=="auswahl"||x>=1)&&(f.steuerung!=="folge"||String(x).split("").sort().join("")===f.optionen?.map((_,i)=>String(i+1)).join(""));});
     case "werkbank": return v.plaetze.every(p => !!antwort.platzierung[p.id]);
     case "baustelle": return v.objekte.every(o => !!antwort.platzierung[o.id]);
     case "sicherheit": return antwort.auswahl.length > 0 && antwort.auswahl.every(id => !!antwort.platzierung[id]);

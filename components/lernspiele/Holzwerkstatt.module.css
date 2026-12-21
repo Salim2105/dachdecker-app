@@ -1,0 +1,17 @@
+.hub {
+  background: #103c50;
+  border: 2px solid white;
+  padding: 5px 9px;
+  min-height: 44px;
+  color: white;
+  border-radius: 20px;
+  font: bold 14px/1 system-ui;
+  white-space: nowrap;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+.hub:active { cursor: grabbing }
+.hub:focus-visible { outline: 3px solid #fc9e3b }
+:global(figure[data-interacting=true]) .hub,
+:global(div[data-lauf=true]) .hub { visibility: hidden }

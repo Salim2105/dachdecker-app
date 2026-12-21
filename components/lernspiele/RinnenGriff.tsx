@@ -8,7 +8,7 @@ import type { PraxisProps } from "./PraxisSzenen";
 import type { SpielPosition } from "@/lib/lernspieleTypen";
 import styles from "./SpielBuehne.module.css";
 
-type Griff = "deckung" | "versatz" | "neigung" | "stutzen" | "rohr" | "gefaelle" | "halterachse";
+type Griff = "abstand" | "anriss" | "deckung" | "versatz" | "neigung" | "stutzen" | "rohr" | "gefaelle" | "halterachse";
 
 // Ein Bediengriff liegt auf dem Teil. Außerhalb des Griffs bleibt die Kamera frei.
 export function RinnenGriff({ p, feld, ort, wert, achse }: {
@@ -27,7 +27,7 @@ export function RinnenGriff({ p, feld, ort, wert, achse }: {
   useLayoutEffect(() => { eingabe.current = wert; }, [wert]);
   const f = p.variante.felder.find(f => f.id === feld);
   if (!f) return null;
-  const quer = feld === "versatz" || feld === "neigung" || feld === "stutzen" || feld === "halterachse";
+  const quer = feld === "anriss" || feld === "versatz" || feld === "neigung" || feld === "stutzen" || feld === "halterachse";
   // Richtung der realen Bauteilachse im aktuellen Kamerabild. Bei einem Blick
   // genau auf das Achsenende bleibt die übliche Bedienrichtung nutzbar.
   const richtung = (camera: Camera) => {
@@ -77,13 +77,13 @@ export function RinnenGriff({ p, feld, ort, wert, achse }: {
           const z = zug.current;
           if (!z || z.id !== e.pointerId) return;
           const weg = (e.clientX - z.x) * z.dx + (e.clientY - z.y) * z.dy;
-          const schritte = Math.round(weg / (feld === "halterachse" ? 4 : feld === "gefaelle" ? 5 : feld==="deckung" || feld==="versatz" || feld==="neigung" ? 8 : 18));
+          const schritte = Math.round(weg / (feld === "halterachse" ? 4 : feld === "gefaelle" ? 5 : feld==="anriss" ? Math.max(3,canvas.getBoundingClientRect().width/98) : feld==="abstand" || feld==="deckung" || feld==="versatz" || feld==="neigung" ? 8 : 18));
           setzen(z.wert + schritte * f.schritt);
         }}
         onKeyDown={e => {
           const tasten: Record<string, number> = {
             ArrowLeft: eingabe.current - f.schritt, ArrowRight: eingabe.current + f.schritt,
-            ArrowUp: eingabe.current + (feld==="deckung"?1:-1)*f.schritt, ArrowDown: eingabe.current + (feld==="deckung"?-1:1)*f.schritt,
+            ArrowUp: eingabe.current + (feld==="deckung"||feld==="abstand"?1:-1)*f.schritt, ArrowDown: eingabe.current + (feld==="deckung"||feld==="abstand"?-1:1)*f.schritt,
             Home: f.min, End: f.max,
           };
           if (Object.hasOwn(tasten, e.key)) {

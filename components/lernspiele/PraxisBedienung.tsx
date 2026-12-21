@@ -1,4 +1,5 @@
 "use client";
+import { anrissMm, brettlaenge, schnitt } from "@/lib/lf05Holz";
 import { RohrBedienung } from "./RohrBedienung";
 import type { RinnenSituation } from "@/lib/lernspieleRinne";
 import { useId } from "react";
@@ -9,16 +10,21 @@ import type {
 } from "@/lib/lernspieleTypen";
 
 export function PraxisBedienung({
-  variante, aufbau,
+  variante, aufbau, anriss,
   antwort,
   aktion,
 }: {
   variante: PraxisVariante;
   aufbau?: RinnenSituation;
+  anriss?: string;
   antwort: SpielAntwort;
   aktion: (a: SpielAktion) => void;
 }) {
   const uid = useId();
+  const holz = variante.modell==="lf05" && "schnittmass" in antwort.werte;
+  const w = antwort.werte;
+  const marke = holz ? anrissMm(anriss,brettlaenge(variante)) : null;
+  const bereit = !holz || !!schnitt(brettlaenge(variante), Number(w.schnittmass), Number(w.schnittseite));
   return (
     <div style={{ display: "grid", gap: 16 }}>
       {variante.felder.map((f) => {
@@ -40,7 +46,16 @@ export function PraxisBedienung({
             <h3 id={uid + f.id} style={{ fontWeight: 750, marginBottom: 9 }}>
               {f.label}
             </h3>
-            {aufbau?.montage && (f.id==="ansetzen" || f.id==="bauteile") ?
+            {holz && f.id==="schnittmass" ?
+              <div>
+                <p>{marke===null ? "Prüfe in Auftrag 1 den Anriss. Gib das Maß auf höchstens einen Millimeter genau ein." :
+                  "Am Winkel eingestellt · "+marke+" mm"}</p>
+                {value>0 && <p role="status">Auf dem Sägeplatz · {value} mm{value!==marke?" · Der Winkel wurde seit der Übernahme geändert.":""}</p>}
+                {value>0 && value!==marke && <p>Bei einer neuen Übernahme beginnst du mit einem ungesägten Brett.</p>}
+                <button type="button" disabled={marke===null||value===marke}
+                  style={{minHeight:44,padding:8,borderRadius:8,border:"1px solid var(--border)"}}
+                  onClick={()=>set(marke??0)}>Anriss übernehmen</button>
+              </div> : aufbau?.montage && (f.id==="ansetzen" || f.id==="bauteile") ?
               <RohrBedienung aufbau={aufbau} setzen={set}/> : f.steuerung === "auswahl" ? (
               <div role="group" aria-label={f.label}>
                 {f.optionen?.map((text, i) => (
@@ -56,7 +71,8 @@ export function PraxisBedienung({
                     <input
                       type="radio"
                       name={uid + f.id}
-                      checked={value === i + 1}
+                      disabled={holz && f.id==="schnittseite" && (!Number(w.schnittmass)||Number(w.saege)>0)}
+                    checked={value === i + 1}
                       onChange={() => set(i + 1)}
                     />
                     <span>{text}</span>
@@ -159,6 +175,7 @@ export function PraxisBedienung({
             ) : f.steuerung === "schalter" ? (
               <button
                 type="button"
+                disabled={holz && f.id==="gespannt" && !bereit}
                 aria-pressed={value === 1}
                 onClick={() => set(value === 1 ? 0 : 1)}
                 style={{
@@ -187,7 +204,7 @@ export function PraxisBedienung({
                   <button
                     type="button"
                     disabled={
-                      value >= f.max ||
+                      value >= f.max || !bereit ||
                       (variante.modell === "lf05" &&
                         antwort.werte.gespannt !== "1")
                     }
@@ -202,12 +219,12 @@ export function PraxisBedienung({
                     Einen virtuellen Sägehub ausführen
                   </button>
                   <button type="button" onClick={() => set(f.start)}>
-                    Zurücksetzen
+                    {holz ? "Neues Brett mit diesem Anriss" : "Zurücksetzen"}
                   </button>
                 </div>
                 {variante.modell === "lf05" &&
                   antwort.werte.gespannt !== "1" && (
-                    <p>Spanne zuerst das virtuelle Werkstück.</p>
+                    <p>{bereit ? "Spanne zuerst das virtuelle Werkstück." : "Übernimm den Anriss und wähle eine Schnittseite."}</p>
                   )}
               </>
             ) : (

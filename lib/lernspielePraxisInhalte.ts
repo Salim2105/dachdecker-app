@@ -1387,7 +1387,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
   },
   {
     "id": "lf05-praxis",
-    "version": 2,
+    "version": 3,
     "lfId": "lf05",
     "art": "praxis",
     "titel": "Anreißen und Sägen am Holzmodell",
@@ -1409,9 +1409,10 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf05-praxis-1-a",
             "art": "praxis",
             "titel": "Längenmaß am Balken anreißen",
-            "auftrag": "Verschiebe den Winkel mit dem Anriss entlang des Balkens.",
+            "auftrag": "Ziehe den Anschlagwinkel auf das berechnete Maß. Prüfe den Anriss vom linken Ende aus und nimm ihn zum Sägen mit.",
             "gegeben": [
-              "Das vorhandene Musterstück misst 80 cm. Der Plan lässt 18 cm Restlänge rechts der Anrisslinie. Bestimme das Maß von der linken Bezugskante bis zur Linie. Die reale Schnittbreite ist hier noch nicht berücksichtigt."
+              "Das vorhandene Musterstück misst 80 cm. Der Plan lässt 18 cm Restlänge rechts der Anrisslinie. Bestimme das Maß von der linken Bezugskante bis zur Linie. Die reale Schnittbreite ist hier noch nicht berücksichtigt.",
+              "Der Winkel braucht im Modell rechts 5 cm Platz. Du kannst bis auf einen Millimeter genau eingeben."
             ],
             "hinweis": "Der Schnitt wird vom festgelegten Bezug aus übertragen und vor dem Bearbeiten geprüft.",
             "erklaerung": "Der Schnitt wird vom festgelegten Bezug aus übertragen und vor dem Bearbeiten geprüft.",
@@ -1425,7 +1426,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
                 "label": "Anriss ab Bezugskante",
                 "einheit": "cm",
                 "min": 15,
-                "max": 85,
+                "max": 75,
                 "schritt": 1,
                 "start": 30,
                 "zielVon": 62,
@@ -1478,9 +1479,10 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf05-praxis-1-b",
             "art": "praxis",
             "titel": "Längenmaß am Balken anreißen",
-            "auftrag": "Verschiebe den Winkel mit dem Anriss entlang des Balkens.",
+            "auftrag": "Ziehe den Anschlagwinkel auf das berechnete Maß. Prüfe den Anriss vom linken Ende aus und nimm ihn zum Sägen mit.",
             "gegeben": [
-              "Das vorhandene Musterstück misst 86 cm. Der Plan lässt 18 cm Restlänge rechts der Anrisslinie. Bestimme das Maß von der linken Bezugskante bis zur Linie. Die reale Schnittbreite ist hier noch nicht berücksichtigt."
+              "Das vorhandene Musterstück misst 86 cm. Der Plan lässt 18 cm Restlänge rechts der Anrisslinie. Bestimme das Maß von der linken Bezugskante bis zur Linie. Die reale Schnittbreite ist hier noch nicht berücksichtigt.",
+              "Der Winkel braucht im Modell rechts 5 cm Platz. Du kannst bis auf einen Millimeter genau eingeben."
             ],
             "hinweis": "Der Schnitt wird vom festgelegten Bezug aus übertragen und vor dem Bearbeiten geprüft.",
             "erklaerung": "Der Schnitt wird vom festgelegten Bezug aus übertragen und vor dem Bearbeiten geprüft.",
@@ -1494,7 +1496,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
                 "label": "Anriss ab Bezugskante",
                 "einheit": "cm",
                 "min": 15,
-                "max": 85,
+                "max": 81,
                 "schritt": 1,
                 "start": 30,
                 "zielVon": 68,
@@ -1554,9 +1556,10 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf05-praxis-2-a",
             "art": "praxis",
             "titel": "Gespanntes Musterstück virtuell sägen",
-            "auftrag": "Spanne zuerst das virtuelle Werkstück. Führe dann vier Sägehübe aus; Säge und Schnittspalt reagieren auf jeden Hub.",
+            "auftrag": "Übernimm deinen Anriss, wähle die Schnittseite und spanne das Holz. Führe vier Hübe aus und prüfe beide Teile.",
             "gegeben": [
-              "Dies ist ein animiertes Handwerkzeugmodell. Reale Werkzeugbedienung erfolgt nach Einweisung."
+              "Das Brett ist 80 cm lang. Das linke Nutzstück soll nach dem Schnitt das Planmaß aus Auftrag 1 behalten. Die Säge nimmt im Modell 3 mm Material weg.",
+              "Die Schnittfuge ist zur Kontrolle vergrößert. Die Werkzeugübung setzt eine praktische Einweisung voraus."
             ],
             "hinweis": "Die geeignete Auflage und Fixierung werden vor der Bearbeitung hergestellt.",
             "erklaerung": "Die geeignete Auflage und Fixierung werden vor der Bearbeitung hergestellt. Der dargestellte Schnitt wird am gesicherten Musterstück vollständig ausgeführt.",
@@ -1565,6 +1568,38 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "station": 1,
             "dauer": 12,
             "felder": [
+              {
+                "id": "schnittmass",
+                "label": "Anriss aus Auftrag 1",
+                "einheit": "mm",
+                "min": 0,
+                "max": 750,
+                "schritt": 1,
+                "start": 0,
+                "zielVon": 620,
+                "zielBis": 620,
+                "erklaerung": "Prüfe in Auftrag 1 die verbleibenden 18 cm und übernimm deinen korrigierten Anriss.",
+                "steuerung": "regler",
+                "spalten": 1
+              },
+              {
+                "id": "schnittseite",
+                "label": "Wo soll die Schnittfuge liegen?",
+                "einheit": "",
+                "min": 0,
+                "max": 2,
+                "schritt": 1,
+                "start": 0,
+                "zielVon": 2,
+                "zielBis": 2,
+                "erklaerung": "Die Schnittfuge muss im Reststück liegen, damit das Nutzstück sein Maß behält.",
+                "steuerung": "auswahl",
+                "spalten": 1,
+                "optionen": [
+                  "Links vom Anriss",
+                  "Rechts vom Anriss"
+                ]
+              },
               {
                 "id": "gespannt",
                 "label": "Virtuelles Werkstück spannen",
@@ -1615,31 +1650,32 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             ],
             "schritte": [
               {
-                "titel": "Auflage und Spannung prüfen",
+                "titel": "Anriss und Schnittseite prüfen",
                 "erklaerung": ""
               },
               {
-                "titel": "Säge am Anriss ansetzen",
+                "titel": "Erste Hübe verfolgen",
                 "erklaerung": ""
               },
               {
-                "titel": "Schnitt mit Hüben fortsetzen",
+                "titel": "Schnitt vertiefen",
                 "erklaerung": ""
               },
               {
-                "titel": "Abgetrenntes Stück kontrollieren",
+                "titel": "Nutzstück und Rest nachmessen",
                 "erklaerung": ""
               }
             ],
-            "verstehen": "Geeignete Auflage und Fixierung verhindern, dass das Werkstück während der Bearbeitung unkontrolliert verrutscht."
+            "verstehen": "Die 3 mm breite Schnittfuge im Schulmodell gehen auf der gewählten Seite verloren. Vergleiche das Istmaß mit dem Planmaß und kontrolliere die Summe aus Nutzstück, Schnittfuge und Rest."
           },
           {
             "id": "lf05-praxis-2-b",
             "art": "praxis",
             "titel": "Gespanntes Musterstück virtuell sägen",
-            "auftrag": "Spanne zuerst das virtuelle Werkstück. Führe dann vier Sägehübe aus; Säge und Schnittspalt reagieren auf jeden Hub.",
+            "auftrag": "Übernimm deinen Anriss, wähle die Schnittseite und spanne das Holz. Führe vier Hübe aus und prüfe beide Teile.",
             "gegeben": [
-              "Dies ist ein animiertes Handwerkzeugmodell. Reale Werkzeugbedienung erfolgt nach Einweisung."
+              "Das Brett ist 86 cm lang. Das linke Nutzstück soll nach dem Schnitt das Planmaß aus Auftrag 1 behalten. Die Säge nimmt im Modell 3 mm Material weg.",
+              "Die Schnittfuge ist zur Kontrolle vergrößert. Die Werkzeugübung setzt eine praktische Einweisung voraus."
             ],
             "hinweis": "Die geeignete Auflage und Fixierung werden vor der Bearbeitung hergestellt.",
             "erklaerung": "Die geeignete Auflage und Fixierung werden vor der Bearbeitung hergestellt. Der dargestellte Schnitt wird am gesicherten Musterstück vollständig ausgeführt.",
@@ -1648,6 +1684,38 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "station": 1,
             "dauer": 12,
             "felder": [
+              {
+                "id": "schnittmass",
+                "label": "Anriss aus Auftrag 1",
+                "einheit": "mm",
+                "min": 0,
+                "max": 810,
+                "schritt": 1,
+                "start": 0,
+                "zielVon": 680,
+                "zielBis": 680,
+                "erklaerung": "Prüfe in Auftrag 1 die verbleibenden 18 cm und übernimm deinen korrigierten Anriss.",
+                "steuerung": "regler",
+                "spalten": 1
+              },
+              {
+                "id": "schnittseite",
+                "label": "Wo soll die Schnittfuge liegen?",
+                "einheit": "",
+                "min": 0,
+                "max": 2,
+                "schritt": 1,
+                "start": 0,
+                "zielVon": 2,
+                "zielBis": 2,
+                "erklaerung": "Die Schnittfuge muss im Reststück liegen, damit das Nutzstück sein Maß behält.",
+                "steuerung": "auswahl",
+                "spalten": 1,
+                "optionen": [
+                  "Links vom Anriss",
+                  "Rechts vom Anriss"
+                ]
+              },
               {
                 "id": "gespannt",
                 "label": "Virtuelles Werkstück spannen",
@@ -1698,23 +1766,23 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             ],
             "schritte": [
               {
-                "titel": "Auflage und Spannung prüfen",
+                "titel": "Anriss und Schnittseite prüfen",
                 "erklaerung": ""
               },
               {
-                "titel": "Säge am Anriss ansetzen",
+                "titel": "Erste Hübe verfolgen",
                 "erklaerung": ""
               },
               {
-                "titel": "Schnitt mit Hüben fortsetzen",
+                "titel": "Schnitt vertiefen",
                 "erklaerung": ""
               },
               {
-                "titel": "Abgetrenntes Stück kontrollieren",
+                "titel": "Nutzstück und Rest nachmessen",
                 "erklaerung": ""
               }
             ],
-            "verstehen": "Geeignete Auflage und Fixierung verhindern, dass das Werkstück während der Bearbeitung unkontrolliert verrutscht."
+            "verstehen": "Die 3 mm breite Schnittfuge im Schulmodell gehen auf der gewählten Seite verloren. Vergleiche das Istmaß mit dem Planmaß und kontrolliere die Summe aus Nutzstück, Schnittfuge und Rest."
           }
         ]
       },
@@ -1727,7 +1795,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf05-praxis-3-a",
             "art": "praxis",
             "titel": "Holz von nasser Fläche abrücken",
-            "auftrag": "Hebe die Holzauflage vom nassen Boden ab. Beobachte den Abstand im Detail.",
+            "auftrag": "Ziehe die Auflager am Griff auf die berechnete Höhe. Kontrolliere den freien Abstand zwischen Wasser und Holz von vorn.",
             "gegeben": [
               "Die Unterkante des Holzes liegt im Planschnitt 42 mm über der Bezugsebene, die nasse Oberfläche 12 mm darüber. Bestimme den freien Abstand."
             ],
@@ -1796,7 +1864,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf05-praxis-3-b",
             "art": "praxis",
             "titel": "Holz von nasser Fläche abrücken",
-            "auftrag": "Hebe die Holzauflage vom nassen Boden ab. Beobachte den Abstand im Detail.",
+            "auftrag": "Ziehe die Auflager am Griff auf die berechnete Höhe. Kontrolliere den freien Abstand zwischen Wasser und Holz von vorn.",
             "gegeben": [
               "Die Unterkante des Holzes liegt im Planschnitt 52 mm über der Bezugsebene, die nasse Oberfläche 12 mm darüber. Bestimme den freien Abstand."
             ],
