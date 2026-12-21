@@ -8,6 +8,14 @@ Der [vollständige Auftrag ab 0.24.0-dev.1](docs/entwicklungsauftrag.md) enthäl
 
 Verbesserungen gelten ab dem ersten Schritt für alle fachlich passenden Bereiche. LF7 ist ein ausführliches Beispiel. Vor jeder Änderung die betroffenen Lerneinheiten, Filmtypen, Zeichnungen, Rechner und Prüfungsaufgaben betrachten. [Die Übersicht je Lernfeld](docs/lernfelder-ausbau.md) enthält konkrete Werkstücke, Handlungen, Fehler und Filmwünsche. Eine Verbindung braucht eine sachliche Begründung. Wo kein entsprechender Film existiert, die Lücke benennen.
 
+## Zwischenstand 0.24.0-dev.7
+
+Die [Betonübung in LF4](docs/beton-024-7.md) trennt Stabachse und Betondeckung. Die Nadel fährt die gewählten Stellen an. Der nächste Arbeitsvorgang in LF5 soll Schnittseite und Schnittbreite in die nutzbare Restlänge einbeziehen. Für LF4 stehen die seitliche Betondeckung an einem geänderten Rand und eine freie Platzierung der Abstandhalter aus.
+
+### Ausgangsprüfung für LF5
+
+Beim Anreißen verwendet das bisherige Modell für beide Varianten eine Länge von 100 cm. Die Aufgaben nennen 80 bzw. 86 cm. Damit landet die korrekte Lösung von 62 cm im Bild bei 62 statt bei 77,5 Prozent der Holzlänge. Der bisherige Einstellbereich reicht beim kurzen Holz sogar bis 85 cm. Der Sägeauftrag trennt unabhängig von der Eingabe am festen Modellpunkt 0,8. Beim nächsten Ausbau beide Auftragslängen aus dem Plan übernehmen, die Position auf das Werkstück begrenzen und die Lage des Schnitts bis zur Restlängenprüfung erhalten. Alte Aufgabenfassungen beim Einlesen prüfen.
+
 ## Zwischenstand 0.24.0-dev.6
 
 Der [Mauerverband in LF3](docs/mauerwerk-024-6.md) behält beide Wandenden bei. Kellenzüge bearbeiten das Lager, das Lot ist vom Wandwinkel unabhängig. Mauerecken und Richtschnur bleiben offen. In LF4 sollen die Abstandhalter die Bewehrung tatsächlich tragen. Zu prüfen sind vor allem die Kreuzungspunkte der Stäbe, die Unterkante des äußeren Stahls und die Verdichtung der vier Bereiche.

@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.24.0-dev.7 · Stahlbeton in LF4
+
+- Ein Griff passt sechs Abstandhalter an. Der Schnitt zeigt getrennte Stablagen und die Messstrecke bis zur unteren Staboberfläche.
+- Die Rüttelnadel bewegt sich zwischen ausgewählten Stellen oberhalb des Betons. Ausgelassene Stellen behalten ihre Markierung. Die Folie rollt über die Schalung.
+- „Weiter“ bringt die Szene nach einer Pause wieder ins Bild. [Aufträge und Grenzen](docs/beton-024-7.md).
+
 ## 0.24.0-dev.6 · Mauerwerk in LF3
 
 - Der Griff verschiebt zwei Steinreihen gemeinsam. In der Vorderansicht lassen sich Fugen und Wandenden direkt vergleichen.

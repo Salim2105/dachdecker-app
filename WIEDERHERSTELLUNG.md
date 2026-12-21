@@ -6,12 +6,12 @@ Git, Node.js 24 mit npm und für die Inventur Python ab 3.10 verwenden. Ein neue
 git clone --branch codex/lernverbesserungen https://github.com/Salim2105/dachdecker-app.git Academy-Neu && cd Academy-Neu && git status -sb && git log -1 --format=%H
 ```
 
-Für den Entwicklungsstand 0.24.0-dev.6 eine separate Arbeitskopie anlegen und den ausgegebenen Commit mit der aufgelösten GitHub-Referenz vergleichen.
+Für den Entwicklungsstand 0.24.0-dev.7 eine separate Arbeitskopie anlegen und den ausgegebenen Commit mit der aufgelösten GitHub-Referenz vergleichen.
 
 ```sh
-git fetch origin --tags && git worktree add --detach ../Academy-0246 v0.24.0-dev.6
-git -C ../Academy-0246 rev-parse HEAD
-git ls-remote origin 'refs/tags/v0.24.0-dev.6^{}'
+git fetch origin --tags && git worktree add --detach ../Academy-0247 v0.24.0-dev.7
+git -C ../Academy-0247 rev-parse HEAD
+git ls-remote origin 'refs/tags/v0.24.0-dev.7^{}'
 ```
 
 Die Verkehrsübung in LF1 ist unter `v0.24.0-dev.4` mit Commit `86b617300a67e2e66c567e4ef44c8221cdb16e05` gesichert. Die vorherige LF7-Werkstatt bleibt unter `v0.24.0-dev.3` mit Commit `7ea1c6296dec2124a2d8302c10ecd8139ec68943` abrufbar.
