@@ -20,18 +20,20 @@ export function kameraRahmen(variante: SpielVariante, antwort: SpielAntwort, asp
   const { minX, maxX, minZ, maxZ } = geo.grenzen;
   const { art } = variante;
   const rinne = variante.art === "praxis" && variante.modell === "lf07";
+  const mauer = variante.art === "praxis" && variante.modell === "lf03";
+  const lager = mauer && variante.station === 1;
   const [x, z] = geo.mittelpunkt;
-  const mitte: SpielPosition = [x, rinne ? 1.6 : art === "kran" ? 3 : art === "werkbank" ? 0 : 1, z];
+  const mitte: SpielPosition = [lager ? .86 : x, mauer && !lager ? 1.8 : rinne ? 1.6 : art === "kran" ? 3 : art === "werkbank" ? 0 : 1, z];
   const tangens = Math.tan(MathUtils.degToRad(39 / 2));
   const breite = tangens * Math.max(.18, aspekt);
   const praxis = art === "praxis";
-  const abstand = praxis
+  const abstand = lager ? Math.max(4.05 / breite, 2.85 / tangens) + .8 : praxis
     ? Math.max(5.5 / breite, 4.25 / tangens) + 1
     : Math.hypot((maxX - minX) / 2, (maxZ - minZ) / 2, art === "kran" ? 5 : 3)
       / Math.sin(Math.atan(Math.min(breite, tangens))) * 1.08;
   return {
-    mitte, rinne, abstand,
-    vorne: rinne ? Math.max(4.1 / breite, 2.9 / tangens) + 1 : abstand,
+    mitte, rinne, lager, abstand,
+    vorne: mauer ? Math.max(4.15 / breite, 2.7 / tangens) + .65 : rinne ? Math.max(4.1 / breite, 2.9 / tangens) + 1 : abstand,
     minimum: praxis ? 2 : 3, maximum: Math.min(2900, abstand * 2.5),
     untergrenze: new Vector3(minX, 0, minZ),
     obergrenze: new Vector3(maxX, art === "kran" ? 10 : 5, maxZ),
@@ -55,7 +57,7 @@ export function kameraPruefen(stand: Kamerastand, rahmen: Rahmen): Kamerastand {
 }
 
 export function grundansicht(r: Rahmen) {
-  return blick(r.mitte, r.rinne ? new Vector3(.4, .65, 1.15) : new Vector3(.75, .9, 1.15), r.abstand);
+  return blick(r.mitte, r.lager ? new Vector3(.04,1,.32) : r.rinne ? new Vector3(.4, .65, 1.15) : new Vector3(.75, .9, 1.15), r.abstand);
 }
 
 export function neueKamera(befehl: SpielKamera, jetzt: Kamerastand, r: Rahmen,

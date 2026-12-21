@@ -4,6 +4,9 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { Html, Edges, RoundedBox } from "@react-three/drei";
 import { useRef, type MutableRefObject } from "react";
 import * as T from "three";
+import { Moertelbett } from "./Moertelbett";
+import { RinnenGriff as ModellGriff } from "./RinnenGriff";
+import { BREITE, FUGE, SCHICHT, lotpendel, schichtlage, steinreihe } from "@/lib/lf03Mauer";
 import { Deckfeld } from "./Deckfeld";
 import { RinnenWerkstatt } from "./RinnenWerkstatt";
 import {
@@ -69,7 +72,7 @@ function werkzeugPunkt(
 ) {
   const f = p.variante.felder.find((f) => f.steuerung === "maske"),
     model = p.variante.modell;
-  if (f && (["lf03", "lf06", "lf10"].includes(model) || kind === "lupe")) {
+  if (f && (["lf06", "lf10"].includes(model) || kind === "lupe")) {
     const count = Math.round(Math.log2(f.max + 1)),
       v = t * (count - 1),
       i = Math.floor(v),
@@ -85,8 +88,7 @@ function werkzeugPunkt(
           .applyAxisAngle(new T.Vector3(1, 0, 0), 0.43)
           .add(new T.Vector3(0, 2.2, 0));
       }
-      if (model === "lf03") pt = [-1.7 + x * 1.7, 1.18, -0.85 + y * 0.85];
-      else if (model === "lf06")
+      if (model === "lf06")
         pt =
           f.id === "sauber"
             ? [-1.4 + x * 2.8, 1 + y * 2, 0.6]
@@ -632,77 +634,52 @@ function Ziegeldach(p: PraxisProps) {
   );
 }
 
-// LF3: real masonry units, mortar bed, and wall leaning against a free plumb line.
+// LF3 · Die geraden Schichten schließen mit passenden Endstücken ab.
 function Mauerwerk(p: PraxisProps) {
-  const s = p.variante.station,
-    offset = n(p, "versatz", 50) / 100,
-    tilt = (n(p, "neigung", 0) * Math.PI) / 180,
-    lot = useRef<T.Group>(null),
-    bau = s === 0 ? p : { ...p, testSignal: 0 };
-  useFrame(() => {
-    if (lot.current)
-      lot.current.rotation.z =
-        p.testSignal > 0 && !p.reduziert
-          ? Math.sin(zeit(p) * 22) * 0.12 * (1 - zeit(p))
-          : 0;
+  const s=p.variante.station;
+  const versatz=n(p,"versatz"), winkel=n(p,"neigung");
+  const lot=useRef<T.Group>(null);
+  const bau=s===0?p:{...p,testSignal:0};
+  const flucht=(i:number)=>s===2?schichtlage(i,winkel):0;
+  useFrame(()=>{
+    if(lot.current)lot.current.rotation.z=p.testSignal && !p.reduziert?lotpendel(zeit(p)):0;
   });
-  return (
-    <>
-      <Base />
-      {s !== 1 ? (
-        <>
-          <group rotation={[0, 0, s === 2 ? tilt : 0]}>
-            {Array.from({ length: 5 }, (_, row) =>
-              Array.from({ length: 5 }, (_, col) => (
-                <Build key={row + "-" + col} p={bau} i={row} total={5}>
-                  <Block
-                    at={[
-                      -2.6 + col * 1.1 + (row % 2 ? offset * 1.1 : 0),
-                      0.35 + row * 0.58,
-                      0,
-                    ]}
-                    size={[1.06, 0.52, 0.65]}
-                    color={row % 2 ? "#d99465" : "#c87b54"} struktur="ton"
-                    outline
-                  />
-                </Build>
-              )),
-            )}
-          </group>
-          {s === 2 && (
-            <>
-              <group ref={lot} position={[3.2, 4.3, 0.4]}>
-                <Rod a={[0, 0, 0]} b={[0, -4, 0.0]} r={0.015} color="#f2c646" />
-                <mesh position={[0, -4.1, 0]}>
-                  <coneGeometry args={[0.13, 0.35, 8]} />
-                  <Mat color="#677f8b" />
-                </mesh>
-              </group>
-              <Label at={[3.2, 4.6, 0.4]}>Lotschnur bleibt senkrecht</Label>
-            </>
-          )}
-        </>
-      ) : (
-        <>
-          <Block at={[0, 0.4, 0]} size={[5.8, 0.8, 2.8]} color="#c38459" struktur="ton" />
-          {Array.from({ length: 9 }, (_, i) => (
-            <Block
-              key={i}
-              at={[
-                -1.7 + (i % 3) * 1.7,
-                0.88,
-                -0.85 + Math.floor(i / 3) * 0.85,
-              ]}
-              size={[1.64, has(p, "moertel", i) ? 0.16 : 0.025, 0.8]}
-              color={has(p, "moertel", i) ? "#c8c4ad" : "#714d36"} struktur="moertel"
-              click={() => bit(p, "moertel", i)}
-            />
-          ))}
-          <Tool p={p} kind="kelle" a={[-2, 1.1, -1]} b={[2, 1.1, 1]} />
-        </>
-      )}
-    </>
-  );
+  return <>
+    <Base/>
+    {s===1 ? <Moertelbett p={p} maske={n(p,"moertel")}/> : <>
+      {[0,1,2,3,4].map(reihe=>{
+        const verschoben=reihe%2===1;
+        const steine=steinreihe(verschoben?(s===0?versatz:50):0);
+        const x=flucht(reihe);
+        return <Build key={reihe} p={bau} i={reihe} total={5} at={[x,SCHICHT*reihe,0]}>
+          <Block at={[0,.03,0]} size={[BREITE,.06,.63]} color="#c7c4af" struktur="moertel"/>
+          {steine.map((stein,i)=><group key={i}>
+            <Block at={[stein.x,.32,0]} size={[stein.breite,.52,.65]}
+              color={verschoben?"#d8956e":"#c37955"} struktur="ton"/>
+            {i>0 && <Block at={[stein.x-stein.breite/2-FUGE/2,.32,0]} size={[FUGE,.52,.62]}
+              color="#c7c4af" struktur="moertel"/>}
+          </group>)}
+        </Build>;
+      })}
+      {s===0 ? <>
+        <ModellGriff p={p} feld="versatz" ort={[-1.65+versatz*.011,2.88,.4]} wert={versatz} achse={[1,0,0]}/>
+        <Label at={[0,3.35,0]}>Versatz {versatz.toLocaleString("de-DE")} %</Label>
+      </> : <>
+        <ModellGriff p={p} feld="neigung" ort={[flucht(4),2.85,.35]} wert={winkel} achse={[-1,0,0]}/>
+        <Rod a={[3.56,0,-.52]} b={[3.56,3.96,-.52]} r={.063} color="#405964"/>
+        <Rod a={[3.56,3.96,-.52]} b={[3.56,3.96,.5]} r={.063} color="#405964"/>
+        <group ref={lot} position={[3.56,3.96,.5]}>
+          <Rod a={[0,0,0]} b={[0,-3.45,0]} r={.021} color="#ffbc36"/>
+          <mesh position={[0,-3.63,0]} rotation={[Math.PI,0,0]}>
+            <coneGeometry args={[.145,.36,20]}/><Mat color="#31495a" struktur="stahl"/>
+          </mesh>
+        </group>
+        {[0,4].map(i=><Rod key={i} a={[BREITE/2+flucht(i),.32+i*SCHICHT,.35]}
+          b={[3.56,.32+i*SCHICHT,.35]} r={.018} color="#177e86"/>)}
+        <Label at={[3.56,4.35,.5]}>Lot ausschwingen lassen</Label>
+      </>}
+    </>}
+  </>;
 }
 function Beton(p: PraxisProps) {
   const s = p.variante.station,
@@ -1999,7 +1976,7 @@ function Feldnummern(p: PraxisProps) {
   return (
     <>
       {p.variante.felder
-        .filter((f) => f.steuerung === "maske" && f.id !== "bunde" && f.id !== "bauteile" && f.id !== "ziegel")
+        .filter((f) => f.steuerung === "maske" && f.id !== "bunde" && f.id !== "bauteile" && f.id !== "ziegel" && f.id !== "moertel")
         .map((f) => {
           const count = Math.round(Math.log2(f.max + 1)),
             cols = f.spalten;
@@ -2010,8 +1987,6 @@ function Feldnummern(p: PraxisProps) {
               const col = i % cols,
                 row = Math.floor(i / cols);
               switch (p.variante.modell) {
-                case "lf03":
-                  return [-1.7 + col * 1.7, 1.2, -0.85 + row * 0.85];
                 case "lf04":
                   return [-1.5 + col * 3, 1.45, -1 + row * 2];
                 case "lf06":

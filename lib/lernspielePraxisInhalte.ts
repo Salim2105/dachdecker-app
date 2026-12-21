@@ -455,7 +455,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
   },
   {
     "id": "lf03-praxis",
-    "version": 2,
+    "version": 3,
     "lfId": "lf03",
     "art": "praxis",
     "titel": "Mauerverband und frisches Mörtelbett",
@@ -622,7 +622,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf03-praxis-2-a",
             "art": "praxis",
             "titel": "Mörtelbett mit der Kelle herstellen",
-            "auftrag": "Tippe die neun Bereiche des Mörtelbetts an. Die Kelle zieht darüber und die Lücken werden gefüllt.",
+            "auftrag": "Verteile den Mörtel mit der Kelle oder wähle einzelne Bereiche. Kontrolliere beim Test die Auflage für die nächste Schicht.",
             "gegeben": [
               "Das vorgegebene Lager dieses Modells wird vollflächig vorbereitet."
             ],
@@ -691,7 +691,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf03-praxis-2-b",
             "art": "praxis",
             "titel": "Mörtelbett mit der Kelle herstellen",
-            "auftrag": "Tippe die neun Bereiche des Mörtelbetts an. Die Kelle zieht darüber und die Lücken werden gefüllt.",
+            "auftrag": "Verteile den Mörtel mit der Kelle oder wähle einzelne Bereiche. Kontrolliere beim Test die Auflage für die nächste Schicht.",
             "gegeben": [
               "Das vorgegebene Lager dieses Modells wird vollflächig vorbereitet."
             ],

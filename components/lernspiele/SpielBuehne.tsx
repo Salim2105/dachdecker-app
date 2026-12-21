@@ -164,6 +164,7 @@ export function SpielBuehne(props: SpielBuehneProps) {
   const diagnose = rinne && geometrie.darstellbar && laufSignal > 0 && fortschritt >= 0.99
     ? rinnenWasserweg(props.werkstueck ?? rinnenSituation(rinne, props.antwort)).fehler
     : null;
+  const mauer=props.variante.art==="praxis" && props.variante.modell==="lf03" ? props.variante.station:null;
   const dach=props.variante.art==="praxis" && props.variante.modell==="lf02" && props.variante.station===1;
   const ziegel=dach ? Number(profil.ziegel??0) : 0;
   const offen=ziegelprobe(ziegel).flatMap(w=>w.luecke===undefined ? [] : [w.luecke+1]);
@@ -185,7 +186,9 @@ export function SpielBuehne(props: SpielBuehneProps) {
   const aendern = (ansicht: SpielKamera) => { setKamera(ansicht);setKameraSignal(s=>s+1); };
   return <figure data-labels={beschriftungen} data-interacting={interaktion} data-werkbank={props.variante.art==="werkbank"} data-praxis={props.variante.art==="praxis"} className={styles.stage} aria-label={`${namen[props.variante.art]} · interaktive Lernspielbühne`}>
     <div className={styles.stageHead}><div><span className={styles.liveDot} /><strong>{namen[props.variante.art]}</strong><span className={styles.sceneTag}>{status === "ersatz" ? "Draufsicht" : "3D · interaktiv"}</span></div>
-      {status === "3d" && <div className={styles.cameraButtons} aria-label="Kamera"><button type="button" onClick={()=>aendern("perspektive")} aria-pressed={kamera==="perspektive"} title="Baustelle aus der Perspektive">◈ <span>Perspektive</span></button><button type="button" onClick={()=>aendern("plan")} aria-pressed={kamera==="plan"} title="Baustelle von oben">▦ <span>Von oben</span></button>{rinne && <button type="button" onClick={()=>aendern("traufseite")} aria-pressed={kamera==="traufseite"} title="Von der Traufe" aria-label="Von der Traufe">▤ <span>Traufe</span></button>}<button type="button" onClick={()=>aendern("perspektive")} title="Kamera zurücksetzen" aria-label="Kamera zurücksetzen">↺</button></div>}
+      {status === "3d" && <div className={styles.cameraButtons} aria-label="Kamera"><button type="button" onClick={()=>aendern("perspektive")} aria-pressed={kamera==="perspektive"} title="Baustelle aus der Perspektive">◈ <span>Perspektive</span></button><button type="button" onClick={()=>aendern("plan")} aria-pressed={kamera==="plan"} title="Baustelle von oben">▦ <span>Von oben</span></button>{rinne && <button type="button" onClick={()=>aendern("traufseite")} aria-pressed={kamera==="traufseite"} title="Von der Traufe" aria-label="Von der Traufe">▤ <span>Traufe</span></button>}
+        {(mauer===0||mauer===2) && <button type="button" aria-label="Wand von vorne" aria-pressed={kamera==="traufseite"} onClick={()=>aendern("traufseite")}>▤ <span>Vorne</span></button>}
+        <button type="button" onClick={()=>aendern("perspektive")} title="Kamera zurücksetzen" aria-label="Kamera zurücksetzen">↺</button></div>}
     </div>
     {status==="3d" && <div className={styles.blicke} role="group" aria-label="Ansicht anpassen">
       {([["seite","Seite"],["nah","Detail"],["zurueck","Zurück zur Ansicht"],["links","↶"],["rechts","↷"],["naeher","+"],["weiter","−"]] as const).map(([b,text])=>
@@ -202,6 +205,13 @@ export function SpielBuehne(props: SpielBuehneProps) {
     {status==="3d"&&<label className={styles.labelToggle}><input type="checkbox" checked={beschriftungen} onChange={e=>setBeschriftungen(e.target.checked)}/> {verkehr ? "Markierungen auch beim Einweisen anzeigen" : "Erklärschilder im Modell anzeigen"} <small>{verkehr ? "Zum Umsetzen kannst du jederzeit die Flächen unter „Meine Lösung“ verwenden." : "Beim Drehen und Zoomen ausgeblendet. Feldnummern stehen zusätzlich an den Werkzeugen."}</small></label>}
     <div className={styles.playback} aria-label="Funktionstest steuern">
       <p role="status">{wartet ? "Einweisen · zweite Freigabe steht aus" : pausiert ? "Pause · dein Ablauf bleibt an dieser Stelle" : props.variante.art==="praxis" ? props.variante.schritte[Math.min(3,Math.floor(fortschritt*4))].titel : spielAblaufPhase(fortschritt)}</p>
+      {mauer===0 && <p className={styles.verkehr}>Ziehe die zweite und vierte Schicht am Griff. Die Randstücke passen sich an. Prüfe, ob die Stoßfugen übereinanderliegen.</p>}
+      {mauer===1 && <p className={styles.verkehr} role="status">
+        {Number(profil.moertel??0).toString(2).replaceAll("0","").length} von 9 Feldern bedeckt · Ziehe vom Plus über die Fläche. Antippen wechselt zwischen Auftragen (+) und Abziehen (−). Einzelfelder kannst du direkt schalten.
+        {laufSignal>0 && fortschritt>=.5 && (profil.moertel==="511" ?
+          " Die Probeschicht kann im Modell aufliegen." : " Die Probeschicht bleibt angehoben. Prüfe die orange markierten Lücken.")}
+      </p>}
+      {mauer===2 && <p className={styles.verkehr}>Ziehe am oberen Griff. Vergleiche die beiden türkisen Abstände zur ruhenden Lotschnur in der Vorderansicht.</p>}
       {dach && <p className={styles.verkehr} role="status">
         {12-ziegel.toString(2).replaceAll("0","").length} Ziegel übrig · Die vier Wasserwege verlaufen vom First zur Traufe.
         {laufSignal>0 && fortschritt>=.99 && (offen.length ?

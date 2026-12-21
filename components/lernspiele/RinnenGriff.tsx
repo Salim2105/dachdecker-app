@@ -3,12 +3,12 @@
 import { Html } from "@react-three/drei";
 import { useThree } from "@react-three/fiber";
 import { Vector3, type Camera } from "three";
-import { useRef } from "react";
+import { useRef, useLayoutEffect } from "react";
 import type { PraxisProps } from "./PraxisSzenen";
 import type { SpielPosition } from "@/lib/lernspieleTypen";
 import styles from "./SpielBuehne.module.css";
 
-type Griff = "stutzen" | "rohr" | "gefaelle" | "halterachse";
+type Griff = "versatz" | "neigung" | "stutzen" | "rohr" | "gefaelle" | "halterachse";
 
 // Ein Bediengriff liegt auf dem Teil. Außerhalb des Griffs bleibt die Kamera frei.
 export function RinnenGriff({ p, feld, ort, wert, achse }: {
@@ -22,9 +22,12 @@ export function RinnenGriff({ p, feld, ort, wert, achse }: {
   const kamera = useThree(state => state.camera);
   const pfeil = useRef<HTMLSpanElement>(null);
   const zug = useRef<{ id: number; x: number; y: number; dx: number; dy: number; wert: number } | null>(null);
+  // Eingaben können schneller eintreffen, als der nächste 3D-Frame gerendert wird.
+  const eingabe = useRef(wert);
+  useLayoutEffect(() => { eingabe.current = wert; }, [wert]);
   const f = p.variante.felder.find(f => f.id === feld);
   if (!f) return null;
-  const quer = feld === "stutzen" || feld === "halterachse";
+  const quer = feld === "versatz" || feld === "neigung" || feld === "stutzen" || feld === "halterachse";
   // Richtung der realen Bauteilachse im aktuellen Kamerabild. Bei einem Blick
   // genau auf das Achsenende bleibt die übliche Bedienrichtung nutzbar.
   const richtung = (camera: Camera) => {
@@ -39,7 +42,9 @@ export function RinnenGriff({ p, feld, ort, wert, achse }: {
   };
   const setzen = (n: number) => {
     const ziel = Math.max(f.min, Math.min(f.max, Number(n.toFixed(3))));
-    if (ziel !== wert) p.onAktion({ typ: "wert", feld, wert: String(ziel) });
+    if (ziel === eingabe.current) return;
+    eingabe.current = ziel;
+    p.onAktion({ typ: "wert", feld, wert: String(ziel) });
   };
   return (
     <Html center position={ort} zIndexRange={[6, 5]}
@@ -64,7 +69,7 @@ export function RinnenGriff({ p, feld, ort, wert, achse }: {
           e.stopPropagation();
           if (!e.isPrimary || e.button !== 0) return;
           e.currentTarget.setPointerCapture(e.pointerId);
-          zug.current = { id: e.pointerId, x: e.clientX, y: e.clientY, wert, ...richtung(kamera) };
+          zug.current = { id: e.pointerId, x: e.clientX, y: e.clientY, wert: eingabe.current, ...richtung(kamera) };
         }}
         onLostPointerCapture={() => { zug.current = null; }}
         onPointerMove={e => {
@@ -72,13 +77,13 @@ export function RinnenGriff({ p, feld, ort, wert, achse }: {
           const z = zug.current;
           if (!z || z.id !== e.pointerId) return;
           const weg = (e.clientX - z.x) * z.dx + (e.clientY - z.y) * z.dy;
-          const schritte = Math.round(weg / (feld === "halterachse" ? 4 : feld === "gefaelle" ? 5 : 18));
+          const schritte = Math.round(weg / (feld === "halterachse" ? 4 : feld === "gefaelle" ? 5 : feld==="versatz" || feld==="neigung" ? 8 : 18));
           setzen(z.wert + schritte * f.schritt);
         }}
         onKeyDown={e => {
           const tasten: Record<string, number> = {
-            ArrowLeft: wert - f.schritt, ArrowRight: wert + f.schritt,
-            ArrowUp: wert - f.schritt, ArrowDown: wert + f.schritt,
+            ArrowLeft: eingabe.current - f.schritt, ArrowRight: eingabe.current + f.schritt,
+            ArrowUp: eingabe.current - f.schritt, ArrowDown: eingabe.current + f.schritt,
             Home: f.min, End: f.max,
           };
           if (Object.hasOwn(tasten, e.key)) {
