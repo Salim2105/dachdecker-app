@@ -8,6 +8,10 @@ Der [vollständige Auftrag ab 0.24.0-dev.1](docs/entwicklungsauftrag.md) enthäl
 
 Verbesserungen gelten ab dem ersten Schritt für alle fachlich passenden Bereiche. LF7 ist ein ausführliches Beispiel. Vor jeder Änderung die betroffenen Lerneinheiten, Filmtypen, Zeichnungen, Rechner und Prüfungsaufgaben betrachten. [Die Übersicht je Lernfeld](docs/lernfelder-ausbau.md) enthält konkrete Werkstücke, Handlungen, Fehler und Filmwünsche. Eine Verbindung braucht eine sachliche Begründung. Wo kein entsprechender Film existiert, die Lücke benennen.
 
+## Zwischenstand 0.24.0-dev.8
+
+Die [Holzwerkstatt](docs/holz-024-8.md) überträgt den eigenen Anriss auf das Sägeholz und berücksichtigt die Seite der Fuge. Die Abweichung vom Planmaß wird in Millimetern angezeigt. Offene Arbeiten sind die Zuordnung der Lernnachweise einzelner Aufträge, die Untergrundprüfung in LF6 und das Einteilen mehrerer Stücke in LF5.
+
 ## Zwischenstand 0.24.0-dev.7
 
 Die [Betonübung in LF4](docs/beton-024-7.md) trennt Stabachse und Betondeckung. Die Nadel fährt die gewählten Stellen an. Der nächste Arbeitsvorgang in LF5 soll Schnittseite und Schnittbreite in die nutzbare Restlänge einbeziehen. Für LF4 stehen die seitliche Betondeckung an einem geänderten Rand und eine freie Platzierung der Abstandhalter aus.

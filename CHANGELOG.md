@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.24.0-dev.8 · Anreißen und Sägen in LF5
+
+- Der Anschlagwinkel verwendet jetzt die tatsächliche Brettlänge der jeweiligen Variante.
+- Der Sägeplatz behält das übernommene Maß auch bei späteren Änderungen am Winkel. Ein neues Werkstück lässt sich übernehmen und der letzte Schritt rückgängig machen.
+- Vier Hübe, Schnittseite, vergrößerte Detailansicht und Längenkontrolle zeigen den Einfluss der Schnittfuge. Der dritte Auftrag erhält einen Griff für die Auflager. [Bedienung und Grenzen](docs/holz-024-8.md).
+
 ## 0.24.0-dev.7 · Stahlbeton in LF4
 
 - Ein Griff passt sechs Abstandhalter an. Der Schnitt zeigt getrennte Stablagen und die Messstrecke bis zur unteren Staboberfläche.
