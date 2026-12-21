@@ -268,8 +268,10 @@ function validVariante(value: unknown, art: unknown): value is SpielVariante {
 export function validSpielDefinition(value: unknown): value is LernspielDefinition {
   const kurs = isRecord(value) && value.id === "lf07-regen" && value.lfId === "lf07" && value.art === "praxis";
   if (!isRecord(value) || !nurFelder(value, ["id", "version", "lfId", "art", "titel", "kurz", "lernziel", "minuten", "einheitIds", "auftraege"]) || !sichereId(value.id) || !sichereId(value.lfId) || !["titel", "kurz", "lernziel"].every(k => text(value[k])) || !Number.isInteger(value.version) || (value.version as number) < 1 || !positiv(value.minuten) || !arten.includes(value.art as string) || !texte(value.einheitIds) || !eindeutig(value.einheitIds) || !value.einheitIds.every(id => sichereId(id) && id.startsWith(`${value.lfId}-`)) || !liste(value.auftraege) || value.auftraege.length !== (kurs ? 8 : 3)) return false;
-  if (!value.auftraege.every(a => isRecord(a) && nurFelder(a, ["id", "titel", "lernziel", "varianten"]) && sichereId(a.id) && ["titel", "lernziel"].every(k => text(a[k])) && liste(a.varianten) && a.varianten.length === (kurs ? 3 : 2) && a.varianten.every(v => validVariante(v, value.art)))) return false;
+  if (!value.auftraege.every(a => isRecord(a) && nurFelder(a, ["id", "titel", "lernziel", "einheitId", "varianten"]) && sichereId(a.id) && ["titel", "lernziel"].every(k => text(a[k])) && liste(a.varianten) && a.varianten.length === (kurs ? 3 : 2) && a.varianten.every(v => validVariante(v, value.art)))) return false;
   const spiel = value as unknown as LernspielDefinition;
+  if (spiel.auftraege.some(a => a.einheitId !== undefined &&
+    (spiel.art !== "praxis" || !spiel.einheitIds.includes(a.einheitId)))) return false;
   if(spiel.art==="praxis"&&!spiel.auftraege.every((a,i)=>a.varianten.every(v=>v.art==="praxis"&&v.modell===spiel.lfId&&v.station===i)))return false;
   return eindeutig(spiel.auftraege.map(a => a.id)) && eindeutig(spiel.auftraege.flatMap(a => a.varianten.map(v => v.id)));
 }

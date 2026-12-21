@@ -12,7 +12,8 @@ import { appStorage, flushStorage, refreshStorage, retryStorageWrites } from "@/
 import { Werkstueck } from "./Werkstueck";
 import { werkstueckFuer } from "@/lib/lf07Werkstueck";
 import { letzterSchrittZurueck, merkeKamera, wechsleAufbau, aendereSpielAntwort, ladeLernspielStand, naechsterSpielAuftrag, neuerLernspielStand, pruefeSpielAuftrag, rueckgaengigSpielAntwort, setzeSpielAuftrag, speichereLernspielStand, spielHilfe, wiederholeLernspiel } from "@/lib/lernspieleStand";
-import { syncLernspielNachweise } from "@/lib/lernspieleNachweise";
+import { getCurriculum } from "@/lib/curriculum";
+import { auftragsziel, syncLernspielNachweise } from "@/lib/lernspieleNachweise";
 import { leseDezimalzahl } from "@/lib/zahlen";
 import type { LernspielDefinition, LernspielStand, SpielAktion, SpielAntwort, SpielVariante } from "@/lib/lernspieleTypen";
 import { PraxisBedienung } from "./PraxisBedienung";
@@ -231,6 +232,8 @@ function AktivesSpiel({ definition, onKatalog, sperre }: { definition: Lernspiel
   if (!stand) return <section className={styles.problem}><h1>Dein Spielstand bleibt erhalten.</h1><p role="alert">{fehler}</p><LernLink href="/fortschritt">Lernstand und vollständige Sicherung öffnen</LernLink><button type="button" onClick={onKatalog}>Zur Spielauswahl</button></section>;
   if (sperre.status === "gesperrt") return <section className={styles.problem}><h1>In einem anderen Fenster geöffnet</h1><p role="alert">{sperre.fehler}</p><button type="button" onClick={onKatalog}>Zur Spielauswahl</button></section>;
   const d = stand.definition, auftrag = d.auftraege[stand.auftragIndex], v = auftrag.varianten[stand.variante];
+  const ziel = auftragsziel(d, stand.auftragIndex);
+  const einheit = getCurriculum(d.lfId)?.kapitel.flatMap(k => k.einheiten).find(e => e.id === ziel);
   const antwort = stand.antworten[auftrag.id] ?? neueSpielAntwort(v), abgaben = stand.abgaben[auftrag.id] ?? [], letzte = abgaben.at(-1);
   const geprueft = !!letzte && gleich(letzte.antwort, antwort), bewertung = geprueft ? letzte.ergebnis : null;
   const fertig = stand.abgeschlossenAm !== null && abschlussZeigen;
@@ -246,7 +249,7 @@ function AktivesSpiel({ definition, onKatalog, sperre }: { definition: Lernspiel
     <button type="button" className={styles.zurueck} onClick={onKatalog} disabled={busy}>← Alle Lernspiele in {lfName(d.lfId)}</button>
     <header className={styles.spielKopf}><div><span className={styles.kicker}>{lfName(d.lfId)} · DEIN LERNSPIEL</span><h1 ref={titelRef} tabIndex={-1}>{d.titel}</h1><p>{d.lernziel}</p></div><span className={styles.versuchBadge}>{d.id==="lf07-regen" ? "Bauplan " + (stand.variante+1) + " von 3" : stand.nachErklaerung ? "Wiederholungsvariante" : "Dein erster Durchgang"}</span></header>
     {fehler && <div role="alert" className={styles.fehler}><p>{fehler}</p><button type="button" onClick={() => void retryStorageWrites().then(() => { if (ref.current) syncLernspielNachweise(ref.current); setFehler(""); }).catch(() => setFehler("Noch nicht dauerhaft gespeichert. Bitte sichere deinen Stand unter Lernstand & Sicherungen."))}>Speichern erneut versuchen</button></div>}
-    {d.version<definition.version&&<section className={styles.hinweis}><strong>Eine überarbeitete Aufgabenfassung ist verfügbar.</strong><p>Dein bisheriger Versuch bleibt erhalten. Die neue Fassung ergänzt Erklärungen und eigenständige Entscheidungen.</p><button type="button" disabled={deaktiviert} onClick={()=>void wiederholen()}>Neue Aufgabenfassung starten</button></section>}
+    {d.version<definition.version&&<section className={styles.hinweis}><strong>Eine überarbeitete Aufgabenfassung ist verfügbar.</strong><p>Dein bisheriger Versuch bleibt erhalten. Die aktuellen Aufgaben und Lernziele gelten ab dem nächsten Versuch.</p><button type="button" disabled={deaktiviert} onClick={()=>void wiederholen()}>Neue Aufgabenfassung starten</button></section>}
     {fertig ? <section className={styles.abschluss}>
       <Image src="/lernspiele/v1/azubi.png" alt="" width={210} height={210} unoptimized/>
       <div><span className={styles.kicker}>AUFTRAG ERLEDIGT</span><h2>{d.id==="lf07-regen" ? "Regenprobe abgeschlossen" : "Drei Schritte weiter."}</h2><p>Du hast alle {d.auftraege.length} Aufträge bearbeitet. Schau, was schon passt und was du noch einmal ausprobieren möchtest.</p>
@@ -283,7 +286,7 @@ function AktivesSpiel({ definition, onKatalog, sperre }: { definition: Lernspiel
           gesperrt={deaktiviert} genutzt={!!stand.hilfen[auftrag.id]?.includes("begleitung")}
           dokumentieren={() => !!ref.current && speichern(spielHilfe(ref.current, "begleitung"))}/>
         <details className={styles.angaben} open><summary>Auftrag und Planangaben</summary><ul>{v.gegeben.map((g, i) => <li key={i}>{g}</li>)}</ul></details>
-        {v.art==="praxis"&&v.verstehen&&<details key={stand.id+":"+v.id} className={styles.angaben} onToggle={e=>{if(e.currentTarget.open&&ref.current&&ref.current.definition.auftraege[ref.current.auftragIndex].id===auftrag.id)speichern(spielHilfe(ref.current,"grundlagen"));}}><summary>Zusammenhang verstehen</summary><p>{v.verstehen}</p><LernLink href={"/lernen/"+d.lfId+"#"+d.einheitIds[Math.min(stand.auftragIndex,d.einheitIds.length-1)]}>Passende Erklärung im Lernfeld öffnen →</LernLink></details>}
+        {v.art==="praxis"&&v.verstehen&&<details key={stand.id+":"+v.id} className={styles.angaben} onToggle={e=>{if(e.currentTarget.open&&ref.current&&ref.current.definition.auftraege[ref.current.auftragIndex].id===auftrag.id)speichern(spielHilfe(ref.current,"grundlagen"));}}><summary>Zusammenhang verstehen</summary><p>{v.verstehen}</p><LernLink href={"/lernen/"+d.lfId+"#"+(d.version === definition.version ? ziel : d.einheitIds[Math.min(stand.auftragIndex,d.einheitIds.length-1)])}>Passende Erklärung im Lernfeld öffnen →</LernLink></details>}
         <fieldset className={styles.formular} disabled={deaktiviert}><legend>Meine Lösung</legend><SpielEingaben anriss={stand.antworten[d.auftraege[0].id]?.werte.anriss} aufbau={daten?.aufbau} variante={v} antwort={antwort} aktion={aktion} selected={selected} onSelect={setAusgewaehlt}/></fieldset>
         <div className={styles.werkzeuge}><button type="button" className={styles.sekundaer} disabled={deaktiviert || !verlauf.length} onClick={() => {
           if (ref.current) speichern(letzterSchrittZurueck(ref.current));
@@ -305,7 +308,10 @@ function AktivesSpiel({ definition, onKatalog, sperre }: { definition: Lernspiel
         {!spielAntwortVollstaendig(v, antwort) && <p className={styles.klein}>Vervollständige deine Auswahl und Eingaben, damit du prüfen kannst.</p>}
       </>}</aside></div>
       {!eigenprobe && bewertung && letzte && <section className={styles.rueckmeldung + (bewertung.richtig ? " " + styles.richtig : "")} aria-label="Rückmeldung zu deinem Auftrag" role="status">
-        <span className={styles.rueckmeldungSymbol} aria-hidden="true">{bewertung.richtig ? "✓" : "↻"}</span><div><h2>{bewertung.richtig ? "Das passt zusammen." : "Hier kannst du nachbessern."}</h2><p>{bewertung.erreicht} von {bewertung.moeglich} Kriterien erfüllt.</p><ul>{bewertung.kriterien.map(k => <li key={k.id}><strong>{k.richtig ? "✓ " : "↻ "}{k.titel}</strong><span>{k.erklaerung}</span></li>)}</ul><p>{v.erklaerung}</p><small>{letzte.hilfen.length || letzte.nachErklaerung ? "Mit Hinweis oder nach einer Erklärung bearbeitet." : "Vor dem Prüfen ohne geöffnete Hilfe bearbeitet."} Deine erste Abgabe bleibt erhalten.</small><div className={styles.ergebnisAktionen}><button type="button" className={styles.primaer} disabled={deaktiviert} onClick={weiter}>{stand.auftragIndex < d.auftraege.length - 1 ? "Nächster Auftrag →" : "Spiel abschließen"}</button><button type="button" className={styles.sekundaer} onClick={() => { document.querySelector<HTMLElement>("." + styles.bedienung)?.scrollIntoView({ block: "start", behavior: reduziert ? "instant" : "smooth" }); }}>Meine Lösung verbessern</button></div></div>
+        <span className={styles.rueckmeldungSymbol} aria-hidden="true">{bewertung.richtig ? "✓" : "↻"}</span><div><h2>{bewertung.richtig ? "Das passt zusammen." : "Hier kannst du nachbessern."}</h2><p>{bewertung.erreicht} von {bewertung.moeglich} Kriterien erfüllt.</p><ul>{bewertung.kriterien.map(k => <li key={k.id}><strong>{k.richtig ? "✓ " : "↻ "}{k.titel}</strong><span>{k.erklaerung}</span></li>)}</ul><p>{v.erklaerung}</p><small>{letzte.hilfen.length || letzte.nachErklaerung ? "Mit Hinweis oder nach einer Erklärung bearbeitet." : "Vor dem Prüfen ohne geöffnete Hilfe bearbeitet."} Deine erste Abgabe bleibt erhalten.</small>{einheit && <p><LernLink className={styles.lernziel} href={`/lernen/${d.lfId}#${ziel}`}>
+          {d.version < definition.version ? "Bisherige Zuordnung" : "Für dein Lernziel"} · {einheit.titel} →
+        </LernLink></p>}
+        <div className={styles.ergebnisAktionen}><button type="button" className={styles.primaer} disabled={deaktiviert} onClick={weiter}>{stand.auftragIndex < d.auftraege.length - 1 ? "Nächster Auftrag →" : "Spiel abschließen"}</button><button type="button" className={styles.sekundaer} onClick={() => { document.querySelector<HTMLElement>("." + styles.bedienung)?.scrollIntoView({ block: "start", behavior: reduziert ? "instant" : "smooth" }); }}>Meine Lösung verbessern</button></div></div>
       </section>}
       <details className={styles.modellhinweis}><summary>Was dieses Übungsmodell zeigt</summary><p>{v.modellgrenze}</p></details>
     </>}

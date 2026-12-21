@@ -193,3 +193,14 @@
 .schritte li+li { margin-top:.4rem; }
 .schritte li::marker { font-weight:700; }
 .schritte p { border-top:1px solid var(--border); padding-top:.6rem; }
+
+.lernziel {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+  overflow-wrap: anywhere;
+}

@@ -7,13 +7,42 @@ import { lernspielSignaleKey, leseLernsignale, parseLernspielSignalSpeicher, typ
 // Die Aufgabenfassungen 1 bis 3 speicherten acht feste Lernziel-IDs.
 // Bereits abgegebene Lösungen behalten genau diese Zuordnung.
 const historischeZiele = ["03-e02","03-e03","01-e01","05-e01","02-e02","05-e03","01-e02","06-e03"].map(k=>"lf07-k"+k);
+
+// Eingefrorene Praxisversuche bis dev.8 wurden vollständig der ersten Einheit
+// zugerechnet. Ein späterer Import darf ihre Diagnose nicht rückwirkend ändern.
+const frueherePraxis: Record<string, { bis: number; ids: string[] }> = {
+  "lf02-praxis": { bis: 2, ids: ["lf02-l06-e01", "lf02-l01-e01", "lf02-l08-e01"] },
+  "lf03-praxis": { bis: 3, ids: ["lf03-l03-e01", "lf03-l04-e01", "lf03-l11-e01"] },
+  "lf04-praxis": { bis: 3, ids: ["lf04-l04-e01", "lf04-l03-e01", "lf04-l11-e01"] },
+  "lf05-praxis": { bis: 3, ids: ["lf05-l08-e01", "lf05-l03-e01", "lf05-l04-e01"] },
+  "lf06-praxis": { bis: 2, ids: ["lf06-l06-e01", "lf06-l05-e01", "lf06-l12-e01"] },
+  "lf07-praxis": { bis: 2, ids: ["lf07-k01-e01", "lf07-k05-e01", "lf07-k01-e03"] },
+  "lf08-praxis": { bis: 2, ids: ["lf08-l01-e01", "lf08-l08-e01", "lf08-l04-e01"] },
+  "lf09-praxis": { bis: 2, ids: ["lf09-l03-e01", "lf09-l04-e01", "lf09-l11-e01"] },
+  "lf10-praxis": { bis: 2, ids: ["lf10-l03-e01", "lf10-l11-e01", "lf10-l10-e01"] },
+  "lf11-praxis": { bis: 2, ids: ["lf11-l01-e01", "lf11-l02-e01", "lf11-l03-e01"] },
+  "lf12-praxis": { bis: 2, ids: ["lf12-l01-e01", "lf12-l02-e01", "lf12-l03-e01"] },
+  "lf13a-praxis": { bis: 2, ids: ["lf13a-l01-e01", "lf13a-l03-e01", "lf13a-l09-e01"] },
+  "lf13b-praxis": { bis: 2, ids: ["lf13b-l06-e01", "lf13b-l08-e01", "lf13b-l11-e01"] },
+  "lf14-praxis": { bis: 2, ids: ["lf14-l01-e01", "lf14-l02-e01", "lf14-l07-e01"] },
+  "lf15-praxis": { bis: 2, ids: ["lf15-l03-e01", "lf15-l01-e01", "lf15-l02-e01"] },
+  "lf16-praxis": { bis: 2, ids: ["lf16-l01-e01", "lf16-l04-e01", "lf16-l03-e01"] },
+  "lf17-praxis": { bis: 2, ids: ["lf17-l01-e01", "lf17-l02-e01", "lf17-l04-e01"] },
+};
+
 function bekannteZiele(d: LernspielDefinition, aktuell: LernspielDefinition) {
-  const ziele = d.id==="lf07-regen" && d.version<=3 ? historischeZiele : aktuell.einheitIds;
-  return JSON.stringify(d.einheitIds)===JSON.stringify(ziele);
+  if (d.version > aktuell.version) return false;
+  const alt = frueherePraxis[d.id];
+  const bisher = alt && d.version <= alt.bis;
+  const ziele = bisher ? alt.ids : d.id === "lf07-regen" && d.version <= 3 ? historischeZiele : aktuell.einheitIds;
+  if (JSON.stringify(d.einheitIds) !== JSON.stringify(ziele)) return false;
+  if (!alt || bisher) return d.auftraege.every(a => a.einheitId === undefined);
+  return d.auftraege.every((a, i) => a.id === aktuell.auftraege[i].id &&
+    a.einheitId !== undefined && a.einheitId === aktuell.auftraege[i].einheitId);
 }
 
 export function auftragsziel(d: LernspielDefinition, index: number) {
-  return d.einheitIds[d.id==="lf07-regen" ? index : 0];
+  return d.auftraege[index].einheitId ?? d.einheitIds[d.id === "lf07-regen" ? index : 0];
 }
 
 export const LERNSPIEL_NACHWEISE_SYNC_KEY = "lernspiel-nachweise-verarbeitet-v1";

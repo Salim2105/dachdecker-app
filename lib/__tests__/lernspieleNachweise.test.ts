@@ -178,3 +178,47 @@ describe("Lernzielwechsel der Regenwerkstatt",()=>{
     expect(()=>syncLernspielNachweise(s)).toThrow();
   });
 });
+
+describe("Lernziele der Praxisaufträge", () => {
+  const spiele = LERNSPIELE.filter(s => s.art === "praxis");
+  it.each(spiele)("wertet bei $id beide Pläne je Auftrag genau einmal aus", spiel => {
+    for (const plan of [0, 1] as const) {
+      let s = neuerLernspielStand(spiel, plan, now);
+      for (const [i, a] of spiel.auftraege.entries()) {
+        expect(spiel.einheitIds).toContain(a.einheitId);
+        s = abgeben(ausfuellen(setzeSpielAuftrag(s, i, s.aktualisiertAm + 1)));
+        syncLernspielNachweise(s);
+        syncLernspielNachweise(s);
+        const signale = ladeLernsignale().filter(x => x.aufgabeId === a.varianten[plan].id);
+        expect(signale.map(x => x.lernzielId)).toEqual([a.einheitId]);
+      }
+    }
+  });
+
+  const holz = spiele.find(s => s.lfId === "lf05")!;
+  it("belässt einen alten Feuchteversuch bei der damaligen Zuordnung", () => {
+    const alt = structuredClone(holz);
+    alt.version = 3;
+    alt.einheitIds = ["lf05-l08-e01", "lf05-l03-e01", "lf05-l04-e01"];
+    for (const a of alt.auftraege) delete a.einheitId;
+    for (const d of [alt, holz]) {
+      const s = abgeben(ausfuellen(setzeSpielAuftrag(neuerLernspielStand(d, 0, now), 2, now + 1)));
+      syncLernspielNachweise(s);
+      syncLernspielNachweise(s);
+    }
+    expect(ladeLernsignale().map(x => x.lernzielId).sort()).toEqual(["lf05-l03-e01", "lf05-l08-e01"]);
+  });
+
+  it("weist vertauschte, fehlende und unbekannte Zuordnungen vor dem Schreiben zurück", () => {
+    const s = abgeben(ausfuellen(neuerLernspielStand(holz, 0, now)));
+    const a = s.definition.auftraege[0];
+    for (const id of ["lf05-l03-e01", "lf05-l22-e01", "lf04-l04-e01", undefined]) {
+      a.einheitId = id;
+      expect(() => syncLernspielNachweise(s)).toThrow();
+    }
+    a.einheitId = holz.auftraege[0].einheitId;
+    s.definition.version++;
+    expect(() => syncLernspielNachweise(s)).toThrow();
+    expect(ladeLernsignale()).toEqual([]);
+  });
+});

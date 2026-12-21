@@ -3,7 +3,7 @@ import type { LernspielDefinition } from "@/lib/lernspieleTypen";
 export const PRAXIS_SPIELE: LernspielDefinition[] = [
   {
     "id": "lf02-praxis",
-    "version": 2,
+    "version": 3,
     "lfId": "lf02",
     "art": "praxis",
     "titel": "Das Ziegeldach selbst eindecken",
@@ -12,14 +12,16 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
     "minuten": 15,
     "einheitIds": [
       "lf02-l06-e01",
-      "lf02-l01-e01",
-      "lf02-l08-e01"
+      "lf02-l13-e01",
+      "lf02-l08-e01",
+      "lf02-l01-e01"
     ],
     "auftraege": [
       {
         "id": "lf02-praxis-1",
         "titel": "Latten am Sparren einteilen",
         "lernziel": "Du übst den Arbeitsschritt „Latten am Sparren einteilen“ am Modell und kontrollierst seine sichtbare Wirkung.",
+        "einheitId": "lf02-l06-e01",
         "varianten": [
           {
             "id": "lf02-praxis-1-a",
@@ -165,6 +167,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
         "id": "lf02-praxis-2",
         "titel": "Ziegel tatsächlich einsetzen",
         "lernziel": "Du übst den Arbeitsschritt „Ziegel tatsächlich einsetzen“ am Modell und kontrollierst seine sichtbare Wirkung.",
+        "einheitId": "lf02-l13-e01",
         "varianten": [
           {
             "id": "lf02-praxis-2-a",
@@ -310,6 +313,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
         "id": "lf02-praxis-3",
         "titel": "Passstück anzeichnen und schneiden",
         "lernziel": "Du übst den Arbeitsschritt „Passstück anzeichnen und schneiden“ am Modell und kontrollierst seine sichtbare Wirkung.",
+        "einheitId": "lf02-l08-e01",
         "varianten": [
           {
             "id": "lf02-praxis-3-a",
@@ -455,7 +459,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
   },
   {
     "id": "lf03-praxis",
-    "version": 3,
+    "version": 4,
     "lfId": "lf03",
     "art": "praxis",
     "titel": "Mauerverband und frisches Mörtelbett",
@@ -472,6 +476,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
         "id": "lf03-praxis-1",
         "titel": "Stoßfugen versetzen",
         "lernziel": "Du übst den Arbeitsschritt „Stoßfugen versetzen“ am Modell und kontrollierst seine sichtbare Wirkung.",
+        "einheitId": "lf03-l03-e01",
         "varianten": [
           {
             "id": "lf03-praxis-1-a",
@@ -617,6 +622,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
         "id": "lf03-praxis-2",
         "titel": "Mörtelbett mit der Kelle herstellen",
         "lernziel": "Du übst den Arbeitsschritt „Mörtelbett mit der Kelle herstellen“ am Modell und kontrollierst seine sichtbare Wirkung.",
+        "einheitId": "lf03-l04-e01",
         "varianten": [
           {
             "id": "lf03-praxis-2-a",
@@ -762,6 +768,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
         "id": "lf03-praxis-3",
         "titel": "Wand mit dem Lot prüfen",
         "lernziel": "Du übst den Arbeitsschritt „Wand mit dem Lot prüfen“ am Modell und kontrollierst seine sichtbare Wirkung.",
+        "einheitId": "lf03-l11-e01",
         "varianten": [
           {
             "id": "lf03-praxis-3-a",
@@ -907,7 +914,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
   },
   {
     "id": "lf04-praxis",
-    "version": 3,
+    "version": 4,
     "lfId": "lf04",
     "art": "praxis",
     "titel": "Bewehrung, Beton und Nachbehandlung",
@@ -915,15 +922,16 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
     "lernziel": "Du ordnest Bewehrung und Abstandhalter an, bearbeitest Betonierbereiche und schützt den jungen Beton.",
     "minuten": 15,
     "einheitIds": [
+      "lf04-l11-e01",
       "lf04-l04-e01",
-      "lf04-l03-e01",
-      "lf04-l11-e01"
+      "lf04-l03-e01"
     ],
     "auftraege": [
       {
         "id": "lf04-praxis-1",
         "titel": "Betondeckung mit Abstandhaltern sichern",
         "lernziel": "Du übst den Arbeitsschritt „Betondeckung mit Abstandhaltern sichern“ am Modell und kontrollierst seine sichtbare Wirkung.",
+        "einheitId": "lf04-l11-e01",
         "varianten": [
           {
             "id": "lf04-praxis-1-a",
@@ -1069,6 +1077,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
         "id": "lf04-praxis-2",
         "titel": "Vier Betonierbereiche verdichten",
         "lernziel": "Du übst den Arbeitsschritt „Vier Betonierbereiche verdichten“ am Modell und kontrollierst seine sichtbare Wirkung.",
+        "einheitId": "lf04-l04-e01",
         "varianten": [
           {
             "id": "lf04-praxis-2-a",
@@ -1214,6 +1223,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
         "id": "lf04-praxis-3",
         "titel": "Jungen Beton schützen",
         "lernziel": "Du übst den Arbeitsschritt „Jungen Beton schützen“ am Modell und kontrollierst seine sichtbare Wirkung.",
+        "einheitId": "lf04-l04-e01",
         "varianten": [
           {
             "id": "lf04-praxis-3-a",
@@ -1387,7 +1397,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
   },
   {
     "id": "lf05-praxis",
-    "version": 3,
+    "version": 4,
     "lfId": "lf05",
     "art": "praxis",
     "titel": "Anreißen und Sägen am Holzmodell",
@@ -1397,13 +1407,14 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
     "einheitIds": [
       "lf05-l08-e01",
       "lf05-l03-e01",
-      "lf05-l04-e01"
+      "lf05-l22-e01"
     ],
     "auftraege": [
       {
         "id": "lf05-praxis-1",
         "titel": "Längenmaß am Balken anreißen",
         "lernziel": "Du übst den Arbeitsschritt „Längenmaß am Balken anreißen“ am Modell und kontrollierst seine sichtbare Wirkung.",
+        "einheitId": "lf05-l08-e01",
         "varianten": [
           {
             "id": "lf05-praxis-1-a",
@@ -1551,6 +1562,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
         "id": "lf05-praxis-2",
         "titel": "Gespanntes Musterstück virtuell sägen",
         "lernziel": "Du übst den Arbeitsschritt „Gespanntes Musterstück virtuell sägen“ am Modell und kontrollierst seine sichtbare Wirkung.",
+        "einheitId": "lf05-l08-e01",
         "varianten": [
           {
             "id": "lf05-praxis-2-a",
@@ -1790,6 +1802,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
         "id": "lf05-praxis-3",
         "titel": "Holz von nasser Fläche abrücken",
         "lernziel": "Du übst den Arbeitsschritt „Holz von nasser Fläche abrücken“ am Modell und kontrollierst seine sichtbare Wirkung.",
+        "einheitId": "lf05-l03-e01",
         "varianten": [
           {
             "id": "lf05-praxis-3-a",
@@ -1935,7 +1948,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
   },
   {
     "id": "lf06-praxis",
-    "version": 2,
+    "version": 3,
     "lfId": "lf06",
     "art": "praxis",
     "titel": "Untergrund und Putz mit der Kelle",
@@ -1944,14 +1957,14 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
     "minuten": 15,
     "einheitIds": [
       "lf06-l06-e01",
-      "lf06-l05-e01",
-      "lf06-l12-e01"
+      "lf06-l05-e01"
     ],
     "auftraege": [
       {
         "id": "lf06-praxis-1",
         "titel": "Lose Stellen am Untergrund entfernen",
         "lernziel": "Du übst den Arbeitsschritt „Lose Stellen am Untergrund entfernen“ am Modell und kontrollierst seine sichtbare Wirkung.",
+        "einheitId": "lf06-l06-e01",
         "varianten": [
           {
             "id": "lf06-praxis-1-a",
@@ -2097,6 +2110,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
         "id": "lf06-praxis-2",
         "titel": "Putzfläche bearbeiten",
         "lernziel": "Du übst den Arbeitsschritt „Putzfläche bearbeiten“ am Modell und kontrollierst seine sichtbare Wirkung.",
+        "einheitId": "lf06-l05-e01",
         "varianten": [
           {
             "id": "lf06-praxis-2-a",
@@ -2242,6 +2256,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
         "id": "lf06-praxis-3",
         "titel": "Schichtdicke am Schnitt einstellen",
         "lernziel": "Du übst den Arbeitsschritt „Schichtdicke am Schnitt einstellen“ am Modell und kontrollierst seine sichtbare Wirkung.",
+        "einheitId": "lf06-l05-e01",
         "varianten": [
           {
             "id": "lf06-praxis-3-a",
@@ -2387,7 +2402,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
   },
   {
     "id": "lf07-praxis",
-    "version": 2,
+    "version": 3,
     "lfId": "lf07",
     "art": "praxis",
     "titel": "Rinne montieren und Wasser laufen lassen",
@@ -2395,15 +2410,16 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
     "lernziel": "Du leitest Maße aus dem Plan ab, unterscheidest Halter und Stutzen und montierst einen durchgängigen Wasserweg.",
     "minuten": 15,
     "einheitIds": [
-      "lf07-k01-e01",
       "lf07-k05-e01",
-      "lf07-k01-e03"
+      "lf07-k05-e03",
+      "lf07-k01-e01"
     ],
     "auftraege": [
       {
         "id": "lf07-praxis-1",
         "titel": "Rinnenenden nach Plan ausrichten",
         "lernziel": "Du übst den Arbeitsschritt „Rinnenenden nach Plan ausrichten“ am Modell und kontrollierst seine sichtbare Wirkung.",
+        "einheitId": "lf07-k05-e01",
         "varianten": [
           {
             "id": "lf07-praxis-1-a",
@@ -2549,6 +2565,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
         "id": "lf07-praxis-2",
         "titel": "Fallrohr unter dem Stutzen ausrichten",
         "lernziel": "Du übst den Arbeitsschritt „Fallrohr unter dem Stutzen ausrichten“ am Modell und kontrollierst seine sichtbare Wirkung.",
+        "einheitId": "lf07-k05-e03",
         "varianten": [
           {
             "id": "lf07-praxis-2-a",
@@ -2722,6 +2739,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
         "id": "lf07-praxis-3",
         "titel": "Entwässerung am Übungsdach montieren",
         "lernziel": "Du unterscheidest Montagefolge, tragende Teile und Wasserweg.",
+        "einheitId": "lf07-k01-e01",
         "varianten": [
           {
             "id": "lf07-praxis-3-a",
@@ -2879,7 +2897,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
   },
   {
     "id": "lf08-praxis",
-    "version": 2,
+    "version": 3,
     "lfId": "lf08",
     "art": "praxis",
     "titel": "Dämmung und Luftdichtheit im Dach",
@@ -2888,7 +2906,6 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
     "minuten": 15,
     "einheitIds": [
       "lf08-l01-e01",
-      "lf08-l08-e01",
       "lf08-l04-e01"
     ],
     "auftraege": [
@@ -2896,6 +2913,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
         "id": "lf08-praxis-1",
         "titel": "Sparrengefache dämmen",
         "lernziel": "Du übst den Arbeitsschritt „Sparrengefache dämmen“ am Modell und kontrollierst seine sichtbare Wirkung.",
+        "einheitId": "lf08-l01-e01",
         "varianten": [
           {
             "id": "lf08-praxis-1-a",
@@ -3041,6 +3059,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
         "id": "lf08-praxis-2",
         "titel": "Luftdichtheitsfugen schließen",
         "lernziel": "Du übst den Arbeitsschritt „Luftdichtheitsfugen schließen“ am Modell und kontrollierst seine sichtbare Wirkung.",
+        "einheitId": "lf08-l04-e01",
         "varianten": [
           {
             "id": "lf08-praxis-2-a",
@@ -3186,6 +3205,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
         "id": "lf08-praxis-3",
         "titel": "Dämmstärke im Schnitt verändern",
         "lernziel": "Du übst den Arbeitsschritt „Dämmstärke im Schnitt verändern“ am Modell und kontrollierst seine sichtbare Wirkung.",
+        "einheitId": "lf08-l01-e01",
         "varianten": [
           {
             "id": "lf08-praxis-3-a",
@@ -3331,7 +3351,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
   },
   {
     "id": "lf09-praxis",
-    "version": 2,
+    "version": 3,
     "lfId": "lf09",
     "art": "praxis",
     "titel": "Schiefer decken und richtig befestigen",
@@ -3339,15 +3359,17 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
     "lernziel": "Du veränderst Deckrichtung und Gebindesteigung und setzt eine Befestigung im geschützten Bereich.",
     "minuten": 15,
     "einheitIds": [
-      "lf09-l03-e01",
       "lf09-l04-e01",
-      "lf09-l11-e01"
+      "lf09-l18-e01",
+      "lf09-l17-e01",
+      "lf09-l03-e01"
     ],
     "auftraege": [
       {
         "id": "lf09-praxis-1",
         "titel": "Deckrichtung am Schieferfeld wählen",
         "lernziel": "Du übst den Arbeitsschritt „Deckrichtung am Schieferfeld wählen“ am Modell und kontrollierst seine sichtbare Wirkung.",
+        "einheitId": "lf09-l04-e01",
         "varianten": [
           {
             "id": "lf09-praxis-1-a",
@@ -3493,6 +3515,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
         "id": "lf09-praxis-2",
         "titel": "Gebindesteigung einstellen",
         "lernziel": "Du übst den Arbeitsschritt „Gebindesteigung einstellen“ am Modell und kontrollierst seine sichtbare Wirkung.",
+        "einheitId": "lf09-l18-e01",
         "varianten": [
           {
             "id": "lf09-praxis-2-a",
@@ -3638,6 +3661,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
         "id": "lf09-praxis-3",
         "titel": "Befestigungspunkt im geschützten Bereich setzen",
         "lernziel": "Du übst den Arbeitsschritt „Befestigungspunkt im geschützten Bereich setzen“ am Modell und kontrollierst seine sichtbare Wirkung.",
+        "einheitId": "lf09-l17-e01",
         "varianten": [
           {
             "id": "lf09-praxis-3-a",
@@ -3811,7 +3835,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
   },
   {
     "id": "lf10-praxis",
-    "version": 2,
+    "version": 3,
     "lfId": "lf10",
     "art": "praxis",
     "titel": "Flüssigabdichtung wirklich auftragen",
@@ -3819,15 +3843,14 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
     "lernziel": "Du bereitest einen Anschlussgrund vor, bettest Vlies in Harz ein und beseitigst trockene Stellen und Blasen.",
     "minuten": 15,
     "einheitIds": [
-      "lf10-l03-e01",
-      "lf10-l11-e01",
-      "lf10-l10-e01"
+      "lf10-l11-e01"
     ],
     "auftraege": [
       {
         "id": "lf10-praxis-1",
         "titel": "Anschlussgrund vorbereiten",
         "lernziel": "Du übst den Arbeitsschritt „Anschlussgrund vorbereiten“ am Modell und kontrollierst seine sichtbare Wirkung.",
+        "einheitId": "lf10-l11-e01",
         "varianten": [
           {
             "id": "lf10-praxis-1-a",
@@ -3973,6 +3996,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
         "id": "lf10-praxis-2",
         "titel": "Vlies auslegen und mit Harz sättigen",
         "lernziel": "Du übst den Arbeitsschritt „Vlies auslegen und mit Harz sättigen“ am Modell und kontrollierst seine sichtbare Wirkung.",
+        "einheitId": "lf10-l11-e01",
         "varianten": [
           {
             "id": "lf10-praxis-2-a",
@@ -4146,6 +4170,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
         "id": "lf10-praxis-3",
         "titel": "Blasen und trockene Decklage verbessern",
         "lernziel": "Du übst den Arbeitsschritt „Blasen und trockene Decklage verbessern“ am Modell und kontrollierst seine sichtbare Wirkung.",
+        "einheitId": "lf10-l11-e01",
         "varianten": [
           {
             "id": "lf10-praxis-3-a",
@@ -4319,7 +4344,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
   },
   {
     "id": "lf11-praxis",
-    "version": 2,
+    "version": 3,
     "lfId": "lf11",
     "art": "praxis",
     "titel": "Hinterlüftete Fassade aufbauen",
@@ -4327,15 +4352,16 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
     "lernziel": "Du befestigst Konsolen am Untergrund und untersuchst den durchgängigen Luftweg hinter der Bekleidung.",
     "minuten": 15,
     "einheitIds": [
-      "lf11-l01-e01",
+      "lf11-l03-e01",
       "lf11-l02-e01",
-      "lf11-l03-e01"
+      "lf11-l01-e01"
     ],
     "auftraege": [
       {
         "id": "lf11-praxis-1",
         "titel": "Konsolen am tragenden Grund befestigen",
         "lernziel": "Du übst den Arbeitsschritt „Konsolen am tragenden Grund befestigen“ am Modell und kontrollierst seine sichtbare Wirkung.",
+        "einheitId": "lf11-l03-e01",
         "varianten": [
           {
             "id": "lf11-praxis-1-a",
@@ -4481,6 +4507,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
         "id": "lf11-praxis-2",
         "titel": "Hinterlüftungsraum einstellen",
         "lernziel": "Du übst den Arbeitsschritt „Hinterlüftungsraum einstellen“ am Modell und kontrollierst seine sichtbare Wirkung.",
+        "einheitId": "lf11-l02-e01",
         "varianten": [
           {
             "id": "lf11-praxis-2-a",
@@ -4626,6 +4653,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
         "id": "lf11-praxis-3",
         "titel": "Zuluft und Abluft öffnen",
         "lernziel": "Du übst den Arbeitsschritt „Zuluft und Abluft öffnen“ am Modell und kontrollierst seine sichtbare Wirkung.",
+        "einheitId": "lf11-l02-e01",
         "varianten": [
           {
             "id": "lf11-praxis-3-a",
@@ -4799,7 +4827,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
   },
   {
     "id": "lf12-praxis",
-    "version": 2,
+    "version": 3,
     "lfId": "lf12",
     "art": "praxis",
     "titel": "Metallfalz und Wärmedehnung",
@@ -4808,14 +4836,14 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
     "minuten": 15,
     "einheitIds": [
       "lf12-l01-e01",
-      "lf12-l02-e01",
-      "lf12-l03-e01"
+      "lf12-l02-e01"
     ],
     "auftraege": [
       {
         "id": "lf12-praxis-1",
         "titel": "Scharenkante aufstellen",
         "lernziel": "Du übst den Arbeitsschritt „Scharenkante aufstellen“ am Modell und kontrollierst seine sichtbare Wirkung.",
+        "einheitId": "lf12-l01-e01",
         "varianten": [
           {
             "id": "lf12-praxis-1-a",
@@ -4961,6 +4989,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
         "id": "lf12-praxis-2",
         "titel": "Festbereich am Haftplan setzen",
         "lernziel": "Du übst den Arbeitsschritt „Festbereich am Haftplan setzen“ am Modell und kontrollierst seine sichtbare Wirkung.",
+        "einheitId": "lf12-l02-e01",
         "varianten": [
           {
             "id": "lf12-praxis-2-a",
@@ -5106,6 +5135,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
         "id": "lf12-praxis-3",
         "titel": "Dehnweg am warmen Blech freihalten",
         "lernziel": "Du übst den Arbeitsschritt „Dehnweg am warmen Blech freihalten“ am Modell und kontrollierst seine sichtbare Wirkung.",
+        "einheitId": "lf12-l02-e01",
         "varianten": [
           {
             "id": "lf12-praxis-3-a",
@@ -5251,7 +5281,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
   },
   {
     "id": "lf13a-praxis",
-    "version": 2,
+    "version": 3,
     "lfId": "lf13a",
     "art": "praxis",
     "titel": "Wasser um den Schornstein führen",
@@ -5259,15 +5289,15 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
     "lernziel": "Du baust Schürze, seitliche Nocken und rückseitige Wasserführung am Schornsteinmodell auf.",
     "minuten": 15,
     "einheitIds": [
-      "lf13a-l01-e01",
-      "lf13a-l03-e01",
-      "lf13a-l09-e01"
+      "lf13a-l09-e01",
+      "lf13a-l03-e01"
     ],
     "auftraege": [
       {
         "id": "lf13a-praxis-1",
         "titel": "Traufseitige Schürze auslegen",
         "lernziel": "Du übst den Arbeitsschritt „Traufseitige Schürze auslegen“ am Modell und kontrollierst seine sichtbare Wirkung.",
+        "einheitId": "lf13a-l09-e01",
         "varianten": [
           {
             "id": "lf13a-praxis-1-a",
@@ -5413,6 +5443,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
         "id": "lf13a-praxis-2",
         "titel": "Seitliche Nocken einsetzen",
         "lernziel": "Du übst den Arbeitsschritt „Seitliche Nocken einsetzen“ am Modell und kontrollierst seine sichtbare Wirkung.",
+        "einheitId": "lf13a-l09-e01",
         "varianten": [
           {
             "id": "lf13a-praxis-2-a",
@@ -5558,6 +5589,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
         "id": "lf13a-praxis-3",
         "titel": "Wasser hinter dem Schornstein ableiten",
         "lernziel": "Du übst den Arbeitsschritt „Wasser hinter dem Schornstein ableiten“ am Modell und kontrollierst seine sichtbare Wirkung.",
+        "einheitId": "lf13a-l03-e01",
         "varianten": [
           {
             "id": "lf13a-praxis-3-a",
@@ -5703,7 +5735,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
   },
   {
     "id": "lf13b-praxis",
-    "version": 2,
+    "version": 3,
     "lfId": "lf13b",
     "art": "praxis",
     "titel": "Reetbunde prüfen und die Fläche formen",
@@ -5712,14 +5744,15 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
     "minuten": 15,
     "einheitIds": [
       "lf13b-l06-e01",
-      "lf13b-l08-e01",
-      "lf13b-l11-e01"
+      "lf13b-l11-e01",
+      "lf13b-l08-e01"
     ],
     "auftraege": [
       {
         "id": "lf13b-praxis-1",
         "titel": "Reetbunde nach sichtbarem Zustand sortieren",
         "lernziel": "Du übst den Arbeitsschritt „Reetbunde nach sichtbarem Zustand sortieren“ am Modell und kontrollierst seine sichtbare Wirkung.",
+        "einheitId": "lf13b-l06-e01",
         "varianten": [
           {
             "id": "lf13b-praxis-1-a",
@@ -5865,6 +5898,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
         "id": "lf13b-praxis-2",
         "titel": "Decklage mit Reet füllen",
         "lernziel": "Du übst den Arbeitsschritt „Decklage mit Reet füllen“ am Modell und kontrollierst seine sichtbare Wirkung.",
+        "einheitId": "lf13b-l11-e01",
         "varianten": [
           {
             "id": "lf13b-praxis-2-a",
@@ -6038,6 +6072,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
         "id": "lf13b-praxis-3",
         "titel": "Ausrichtung und Befestigung kontrollieren",
         "lernziel": "Du übst den Arbeitsschritt „Ausrichtung und Befestigung kontrollieren“ am Modell und kontrollierst seine sichtbare Wirkung.",
+        "einheitId": "lf13b-l08-e01",
         "varianten": [
           {
             "id": "lf13b-praxis-3-a",
@@ -6211,7 +6246,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
   },
   {
     "id": "lf14-praxis",
-    "version": 2,
+    "version": 3,
     "lfId": "lf14",
     "art": "praxis",
     "titel": "Dachablauf und Notentwässerung bauen",
@@ -6219,15 +6254,16 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
     "lernziel": "Du setzt einen Ablauf am Tiefpunkt, schließt die Manschette an und hältst den Notwasserweg offen.",
     "minuten": 15,
     "einheitIds": [
-      "lf14-l01-e01",
+      "lf14-l05-e01",
       "lf14-l02-e01",
-      "lf14-l07-e01"
+      "lf14-l15-e01"
     ],
     "auftraege": [
       {
         "id": "lf14-praxis-1",
         "titel": "Dachablauf am Tiefpunkt setzen",
         "lernziel": "Du übst den Arbeitsschritt „Dachablauf am Tiefpunkt setzen“ am Modell und kontrollierst seine sichtbare Wirkung.",
+        "einheitId": "lf14-l05-e01",
         "varianten": [
           {
             "id": "lf14-praxis-1-a",
@@ -6373,6 +6409,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
         "id": "lf14-praxis-2",
         "titel": "Manschette umlaufend anschließen",
         "lernziel": "Du übst den Arbeitsschritt „Manschette umlaufend anschließen“ am Modell und kontrollierst seine sichtbare Wirkung.",
+        "einheitId": "lf14-l02-e01",
         "varianten": [
           {
             "id": "lf14-praxis-2-a",
@@ -6546,6 +6583,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
         "id": "lf14-praxis-3",
         "titel": "Notwasserweg freihalten",
         "lernziel": "Du übst den Arbeitsschritt „Notwasserweg freihalten“ am Modell und kontrollierst seine sichtbare Wirkung.",
+        "einheitId": "lf14-l05-e01",
         "varianten": [
           {
             "id": "lf14-praxis-3-a",
@@ -6719,7 +6757,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
   },
   {
     "id": "lf15-praxis",
-    "version": 2,
+    "version": 3,
     "lfId": "lf15",
     "art": "praxis",
     "titel": "Fensterbank und Fassadenanschluss",
@@ -6728,14 +6766,14 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
     "minuten": 15,
     "einheitIds": [
       "lf15-l03-e01",
-      "lf15-l01-e01",
-      "lf15-l02-e01"
+      "lf15-l01-e01"
     ],
     "auftraege": [
       {
         "id": "lf15-praxis-1",
         "titel": "Fensterbank nach außen neigen",
         "lernziel": "Du übst den Arbeitsschritt „Fensterbank nach außen neigen“ am Modell und kontrollierst seine sichtbare Wirkung.",
+        "einheitId": "lf15-l03-e01",
         "varianten": [
           {
             "id": "lf15-praxis-1-a",
@@ -6881,6 +6919,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
         "id": "lf15-praxis-2",
         "titel": "Seitliche Endstücke einsetzen",
         "lernziel": "Du übst den Arbeitsschritt „Seitliche Endstücke einsetzen“ am Modell und kontrollierst seine sichtbare Wirkung.",
+        "einheitId": "lf15-l03-e01",
         "varianten": [
           {
             "id": "lf15-praxis-2-a",
@@ -7026,6 +7065,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
         "id": "lf15-praxis-3",
         "titel": "Tropfkante von der Fassade abrücken",
         "lernziel": "Du übst den Arbeitsschritt „Tropfkante von der Fassade abrücken“ am Modell und kontrollierst seine sichtbare Wirkung.",
+        "einheitId": "lf15-l01-e01",
         "varianten": [
           {
             "id": "lf15-praxis-3-a",
@@ -7171,7 +7211,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
   },
   {
     "id": "lf16-praxis",
-    "version": 2,
+    "version": 3,
     "lfId": "lf16",
     "art": "praxis",
     "titel": "PV auf Tragpunkten statt auf Ziegeln",
@@ -7179,15 +7219,16 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
     "lernziel": "Du setzt Dachhaken nach Tragplan, hältst Schienen von der Deckung frei und untersuchst die Modulneigung.",
     "minuten": 15,
     "einheitIds": [
-      "lf16-l01-e01",
       "lf16-l04-e01",
-      "lf16-l03-e01"
+      "lf16-l16-e01",
+      "lf16-l01-e01"
     ],
     "auftraege": [
       {
         "id": "lf16-praxis-1",
         "titel": "Dachhaken am Tragplan setzen",
         "lernziel": "Du übst den Arbeitsschritt „Dachhaken am Tragplan setzen“ am Modell und kontrollierst seine sichtbare Wirkung.",
+        "einheitId": "lf16-l04-e01",
         "varianten": [
           {
             "id": "lf16-praxis-1-a",
@@ -7333,6 +7374,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
         "id": "lf16-praxis-2",
         "titel": "Montageschienen von der Deckung freihalten",
         "lernziel": "Du übst den Arbeitsschritt „Montageschienen von der Deckung freihalten“ am Modell und kontrollierst seine sichtbare Wirkung.",
+        "einheitId": "lf16-l16-e01",
         "varianten": [
           {
             "id": "lf16-praxis-2-a",
@@ -7478,6 +7520,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
         "id": "lf16-praxis-3",
         "titel": "Modulneigung im Sonnenmodell untersuchen",
         "lernziel": "Du übst den Arbeitsschritt „Modulneigung im Sonnenmodell untersuchen“ am Modell und kontrollierst seine sichtbare Wirkung.",
+        "einheitId": "lf16-l01-e01",
         "varianten": [
           {
             "id": "lf16-praxis-3-a",
@@ -7623,7 +7666,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
   },
   {
     "id": "lf17-praxis",
-    "version": 2,
+    "version": 3,
     "lfId": "lf17",
     "art": "praxis",
     "titel": "Schäden finden, ersetzen und nachprüfen",
@@ -7631,8 +7674,8 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
     "lernziel": "Du findest schadhafte Ziegel, ersetzt die betroffenen Teile und prüfst den Wasserweg nach der Reinigung.",
     "minuten": 15,
     "einheitIds": [
-      "lf17-l01-e01",
       "lf17-l02-e01",
+      "lf17-l01-e01",
       "lf17-l04-e01"
     ],
     "auftraege": [
@@ -7640,6 +7683,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
         "id": "lf17-praxis-1",
         "titel": "Schadhafte Ziegel am Dach finden",
         "lernziel": "Du übst den Arbeitsschritt „Schadhafte Ziegel am Dach finden“ am Modell und kontrollierst seine sichtbare Wirkung.",
+        "einheitId": "lf17-l02-e01",
         "varianten": [
           {
             "id": "lf17-praxis-1-a",
@@ -7785,6 +7829,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
         "id": "lf17-praxis-2",
         "titel": "Defekte Teile im Modell ersetzen",
         "lernziel": "Du übst den Arbeitsschritt „Defekte Teile im Modell ersetzen“ am Modell und kontrollierst seine sichtbare Wirkung.",
+        "einheitId": "lf17-l01-e01",
         "varianten": [
           {
             "id": "lf17-praxis-2-a",
@@ -7930,6 +7975,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
         "id": "lf17-praxis-3",
         "titel": "Rinne reinigen und Regen nachprüfen",
         "lernziel": "Du übst den Arbeitsschritt „Rinne reinigen und Regen nachprüfen“ am Modell und kontrollierst seine sichtbare Wirkung.",
+        "einheitId": "lf17-l01-e01",
         "varianten": [
           {
             "id": "lf17-praxis-3-a",

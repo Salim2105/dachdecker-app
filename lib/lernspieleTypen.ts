@@ -51,7 +51,7 @@ export interface PraxisVariante extends SpielVarianteBasis {
   verstehen?:string; felder:PraxisFeld[]; schritte:{titel:string;erklaerung:string}[];
 }
 export type SpielVariante = BaustellenVariante | SicherheitsVariante | PlanVariante | WinkelVariante | KranVariante | WerkbankVariante | PraxisVariante;
-export interface SpielAuftrag { id: string; titel: string; lernziel: string; varianten: SpielVariante[] }
+export interface SpielAuftrag { id: string; einheitId?: string; titel: string; lernziel: string; varianten: SpielVariante[] }
 export interface LernspielDefinition {
   id: string; version: number; lfId: string; art: SpielArt; titel: string; kurz: string;
   lernziel: string; minuten: number; einheitIds: string[]; auftraege: SpielAuftrag[];
