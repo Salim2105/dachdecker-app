@@ -1,0 +1,18 @@
+.punkt {
+  cursor: pointer;
+  touch-action: manipulation;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid white;
+  font: 700 14px/1 system-ui;
+  background: #803814;
+  color: white;
+  box-shadow: 0 2px 6px #19374666;
+}
+.punkt[aria-pressed=true] { background: #075647 }
+.punkt:focus-visible { outline: 3px solid #fe9122 }
+:global(figure[data-interacting=true]) .punkt,
+:global(div[data-lauf=true]) .punkt { visibility: hidden }

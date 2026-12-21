@@ -4,6 +4,8 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { Html, Edges, RoundedBox } from "@react-three/drei";
 import { useRef, type MutableRefObject } from "react";
 import * as T from "three";
+import { bewehrung, BODEN, OBERKANTE, RADIUS, STAEBE, QUER, STUETZEN, EINSTICHE, nadelweg, rampenwert } from "@/lib/lf04Beton";
+import betonStyles from "./Beton.module.css";
 import { Moertelbett } from "./Moertelbett";
 import { RinnenGriff as ModellGriff } from "./RinnenGriff";
 import { BREITE, FUGE, SCHICHT, lotpendel, schichtlage, steinreihe } from "@/lib/lf03Mauer";
@@ -682,127 +684,106 @@ function Mauerwerk(p: PraxisProps) {
   </>;
 }
 function Beton(p: PraxisProps) {
-  const s = p.variante.station,
-    d = n(p, "deckung", 30) / 100,
-    fill = useRef<T.Group>(null);
-  useFrame(() => {
-    if (fill.current)
-      fill.current.scale.y =
-        p.testSignal > 0 ? Math.max(0.05, Math.min(1, zeit(p) * 4)) : 1;
+  const s=p.variante.station;
+  const mm=n(p,"deckung",10);
+  const lage=bewehrung(s===0?mm:30);
+  const maske=n(p,"verdichtet");
+  const folie=n(p,"folie")===1, feucht=n(p,"feuchte")===1;
+  const guss=useRef<T.Group>(null), nadel=useRef<T.Group>(null);
+  const luft=useRef<(T.Group|null)[]>([]);
+  const bahn=useRef<T.Group>(null), rolle=useRef<T.Group>(null);
+  const pflege=useRef<T.Group>(null);
+  const canvas=useThree(state=>state.gl.domElement);
+  useFrame(()=>{
+    const t=p.testSignal ? (p.reduziert?Math.floor(p.uhr.current*16)/16:p.uhr.current) : 1;
+    if(guss.current){
+      const h=s===0?rampenwert(t,.64,.98):1;
+      guss.current.visible=h>0;
+      guss.current.scale.y=Math.max(.001,h);
+    }
+    if(nadel.current){
+      const weg=nadelweg(maske, t);
+      nadel.current.position.set(weg.x,weg.y,weg.z);
+      for(const [i,g] of luft.current.entries()){
+        if(!g)continue;
+        const rest=weg.luft[i];
+        g.visible=rest>0;
+        g.scale.setScalar(Math.max(.001,rest));
+        g.position.y=OBERKANTE+(1-rest)*.13;
+      }
+    }
+    if(bahn.current && rolle.current){
+      const f=folie?rampenwert(t,.2,.62):0;
+      bahn.current.scale.x=Math.max(.001,f);
+      bahn.current.visible=f>0;
+      rolle.current.visible=f<1;
+      rolle.current.position.x=-3.13+6.26*f;
+      rolle.current.rotation.z=-f*34;
+    }
+    if(pflege.current)pflege.current.visible=feucht&&t>=.66;
   });
-  return (
-    <>
-      <Base />
-      {[-1, 1].map((k) => (
-        <Block
-          key={k}
-          at={[k * 3, 0.65, 0]}
-          size={[0.15, 1.3, 4]}
-          color={C.holz}
-        />
-      ))}
-      {[-1, 1].map((k) => (
-        <Block
-          key={k}
-          at={[0, 0.65, k * 2]}
-          size={[6.2, 1.3, 0.15]}
-          color={C.holz}
-        />
-      ))}
-      <group ref={fill}>
-        <Block
-          at={[0, 0.38, 0]}
-          size={[5.85, 0.75, 3.85]}
-          color={C.beton} struktur="moertel"
-          alpha={s === 0 ? 0.48 : 1}
-        />
+  return <>
+    <Base/>
+    <Block at={[0,BODEN/2,0]} size={[6.3,BODEN,4.3]} color={C.holz}/>
+    {[-1,1].map(k=><group key={k}>
+      <Block at={[k*3.075,.68,0]} size={[.15,1.12,4]} color={C.holz}/>
+      {(s!==0||k<0)&&<Block at={[0,.68,k*2.075]} size={[6.3,1.12,.15]} color={C.holzhell}/>}
+    </group>)}
+    {s===0 && <>
+      {STUETZEN.flatMap(x=>[-1.28,1.28].map(z=>
+        <Block key={x+":"+z} at={[x,BODEN+lage.hoehe/2,z]} size={[.35,lage.hoehe,.28]} color="#22897f"/>))}
+      {STAEBE.map(x=><Rod key={x} a={[x,lage.achse,-1.82]} b={[x,lage.achse,1.82]} r={RADIUS} color="#324c63" struktur="stahl"/>)}
+      {QUER.map(z=><Rod key={z} a={[-2.8,lage.quer,z]} b={[2.8,lage.quer,z]} r={RADIUS} color="#667a88" struktur="stahl"/>)}
+      <Rod a={[0,BODEN,1.94]} b={[0,lage.unten,1.94]} r={.024} color="#ffac29"/>
+      {[BODEN,lage.unten].map(y=><Rod key={y} a={[-.19,y,1.94]} b={[.19,y,1.94]} r={.022} color="#ffac29"/>)}
+      <ModellGriff p={p} feld="deckung" ort={[-1.8,lage.achse,1.4]} wert={mm} achse={[0,1,0]}/>
+    </>}
+    <group ref={guss} position={[0,BODEN,0]}>
+      <Block at={[0,.56,0]} size={[6,1.12,4]} color={C.beton} struktur="moertel" alpha={s===0?.25:1}/>
+    </group>
+    {s===1 && <>
+      {EINSTICHE.map(([x,z],i)=>{
+        const aktiv=!!(maske&(1<<i));
+        return <group key={i} position={[x,0,z]}>
+          <group ref={g=>{luft.current[i]=g;}} position={[0,OBERKANTE,0]}>
+            {[-1.03,-.89,.91,1.05].map((u,j)=><Ball key={j} at={[u,.015,j%2?.29:-.24]} r={j%2?.11:.08} color="#47555e"/>)}
+          </group>
+          <mesh rotation={[-Math.PI/2,0,0]} position={[0,OBERKANTE+.012,0]} onClick={e=>{e.stopPropagation();bit(p,"verdichtet",i);}}>
+            <ringGeometry args={[.45,.52,40]}/><meshBasicMaterial color={aktiv?"#136053":"#aa481a"}/>
+          </mesh>
+          <Html center position={[0,OBERKANTE+.03,0]} zIndexRange={[5,4]} calculatePosition={(o,c)=>{
+            const v=new T.Vector3().setFromMatrixPosition(o.matrixWorld).project(c);
+            return [(1+v.x)*canvas.clientWidth/2,(1-v.y)*canvas.clientHeight/2];
+          }}>
+            <button type="button" className={betonStyles.punkt} aria-label={"Rüttelnadel an Stelle "+(i+1)}
+              aria-pressed={aktiv} onClick={e=>{e.stopPropagation();bit(p,"verdichtet",i);}}>{i+1}{aktiv?" ✓":""}</button>
+          </Html>
+        </group>;
+      })}
+      <Block at={[3.77,.09,0]} size={[.91,.18,1]} color={C.holz}/>
+      <Rod a={[3.77,.18,0]} b={[3.77,1.58,0]} r={.13} color="#455e6d"/>
+      <Rod a={[3.77,1.58,0]} b={[3.77,1.64,0]} r={.19} color="#dd9137"/>
+      <group ref={nadel}>
+        <Rod a={[0,0,0]} b={[0,1.42,0]} r={.092} struktur="stahl"/>
+        <Rod a={[0,1.42,0]} b={[0,2.1,0]} r={.068} color="#293b44"/>
+        <Rod a={[0,1.58,0]} b={[0,1.93,0]} r={.125} color="#ff982e"/>
       </group>
-      {Array.from({ length: 7 }, (_, i) => (
-        <Rod
-          key={i}
-          a={[-2.7 + i * 0.9, 0.055 + d, -1.8]}
-          b={[-2.7 + i * 0.9, 0.055 + d, 1.8]}
-          r={0.045}
-          color="#496b7e" struktur="stahl"
-        />
-      ))}
-      {[-1, 0, 1].map((z) => (
-        <Rod
-          key={z}
-          a={[-2.7, 0.055 + d, z]}
-          b={[2.7, 0.055 + d, z]}
-          r={0.045}
-          color="#496b7e" struktur="stahl"
-        />
-      ))}
-      {s === 0 && (
-        <>
-          <Block
-            at={[-1, 0.1 + d / 2, 0]}
-            size={[0.35, d, 0.35]}
-            color="#749a9c"
-          />
-          <Label at={[2, 1.8, 0]}>
-            Betondeckung {n(p, "deckung", 30)} mm · überhöht
-          </Label>
-        </>
-      )}
-      {s === 1 && (
-        <>
-          {Array.from({ length: 4 }, (_, i) => (
-            <group
-              key={i}
-              position={[-1.5 + (i % 2) * 3, 1, -1 + Math.floor(i / 2) * 2]}
-            >
-              <Block
-                size={[2.7, 0.06, 1.7]}
-                color={has(p, "verdichtet", i) ? "#b7c3bf" : "#a6b1b4"} struktur="moertel"
-                click={() => bit(p, "verdichtet", i)}
-              />
-              {!has(p, "verdichtet", i) &&
-                [0, 1, 2].map((j) => (
-                  <Ball
-                    key={j}
-                    at={[-0.7 + j * 0.6, 0.12, (j % 2) * 0.4]}
-                    r={0.17}
-                    color="#758b9b"
-                  />
-                ))}
-            </group>
-          ))}
-          <Tool p={p} kind="ruettler" a={[-1.5, 1.2, -1]} b={[1.5, 1.2, 1]} />
-        </>
-      )}
-      {s === 2 && (
-        <>
-          {n(p, "folie") === 1 && (
-            <Build p={p}>
-              <Block
-                at={[0, 1.1, 0]}
-                size={[6, 0.055, 4]}
-                color="#9dcfe2"
-                alpha={0.65}
-              />
-            </Build>
-          )}
-          {n(p, "feuchte") === 1 && (
-            <Flow
-              p={p}
-              points={[
-                [-2, 1.4, 0],
-                [0, 1.2, 0],
-                [2, 1.2, 0],
-              ]}
-            />
-          )}
-          <Label at={[0, 2.1, 0]}>
-            Abdeckung {n(p, "folie") === 1 ? "aufgelegt" : "fehlt"} ·
-            Feuchthaltung {n(p, "feuchte") === 1 ? "vorgesehen" : "fehlt"}
-          </Label>
-        </>
-      )}
-    </>
-  );
+    </>}
+    {s===2 && <>
+      <group ref={pflege}>
+        <Block at={[0,1.247,0]} size={[5.98,.012,3.98]} color="#528295" struktur="moertel"/>
+      </group>
+      <group ref={bahn} position={[-3.13,1.27,0]}>
+        <Block at={[3.13,0,0]} size={[6.26,.025,4.25]} color="#8ad6ec" alpha={.49}/>
+        {[-2.05,2.05].map(z=><Block key={z} at={[3.13,.015,z]} size={[6.26,.025,.085]} color="#1e8497"/>)}
+      </group>
+      <group ref={rolle} position={[-3.13,1.46,0]}>
+        <Rod a={[0,0,-2.14]} b={[0,0,2.14]} r={.18} color="#91c6cf"/>
+        <Rod a={[0,0,-2.26]} b={[0,0,2.26]} r={.075} color={C.holz}/>
+        <Rod a={[.18,0,-2.1]} b={[.18,0,2.1]} r={.018} color="#18769b"/>
+      </group>
+    </>}
+  </>;
 }
 function Holz(p: PraxisProps) {
   const s = p.variante.station,
@@ -1976,7 +1957,7 @@ function Feldnummern(p: PraxisProps) {
   return (
     <>
       {p.variante.felder
-        .filter((f) => f.steuerung === "maske" && f.id !== "bunde" && f.id !== "bauteile" && f.id !== "ziegel" && f.id !== "moertel")
+        .filter((f) => f.steuerung === "maske" && f.id !== "bunde" && f.id !== "bauteile" && f.id !== "ziegel" && f.id !== "moertel" && f.id !== "verdichtet")
         .map((f) => {
           const count = Math.round(Math.log2(f.max + 1)),
             cols = f.spalten;
@@ -1987,8 +1968,6 @@ function Feldnummern(p: PraxisProps) {
               const col = i % cols,
                 row = Math.floor(i / cols);
               switch (p.variante.modell) {
-                case "lf04":
-                  return [-1.5 + col * 3, 1.45, -1 + row * 2];
                 case "lf06":
                   return f.id === "sauber"
                     ? [-1.4 + col * 2.8, 1 + row * 2, 0.5]

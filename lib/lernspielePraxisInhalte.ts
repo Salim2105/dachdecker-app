@@ -907,7 +907,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
   },
   {
     "id": "lf04-praxis",
-    "version": 2,
+    "version": 3,
     "lfId": "lf04",
     "art": "praxis",
     "titel": "Bewehrung, Beton und Nachbehandlung",
@@ -1074,7 +1074,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf04-praxis-2-a",
             "art": "praxis",
             "titel": "Vier Betonierbereiche verdichten",
-            "auftrag": "Wähle die vier gezeigten Einbaubereiche nacheinander an. Die virtuelle Rüttelnadel taucht ein und Lufteinschlüsse verschwinden.",
+            "auftrag": "Wähle die Einsatzstellen auf der Oberfläche. Starte die Probe und kontrolliere, wo nach dem Herausziehen der Rüttelnadel noch Lufteinschlüsse zu sehen sind.",
             "gegeben": [
               "Alle vier vorgegebenen Bereiche des Schulbauteils werden mit dem dargestellten geeigneten Verfahren erfasst."
             ],
@@ -1143,7 +1143,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf04-praxis-2-b",
             "art": "praxis",
             "titel": "Vier Betonierbereiche verdichten",
-            "auftrag": "Wähle die vier gezeigten Einbaubereiche nacheinander an. Die virtuelle Rüttelnadel taucht ein und Lufteinschlüsse verschwinden.",
+            "auftrag": "Wähle die Einsatzstellen auf der Oberfläche. Starte die Probe und kontrolliere, wo nach dem Herausziehen der Rüttelnadel noch Lufteinschlüsse zu sehen sind.",
             "gegeben": [
               "Alle vier vorgegebenen Bereiche des Schulbauteils werden mit dem dargestellten geeigneten Verfahren erfasst."
             ],

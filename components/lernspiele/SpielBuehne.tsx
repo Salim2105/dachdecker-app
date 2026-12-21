@@ -164,6 +164,8 @@ export function SpielBuehne(props: SpielBuehneProps) {
   const diagnose = rinne && geometrie.darstellbar && laufSignal > 0 && fortschritt >= 0.99
     ? rinnenWasserweg(props.werkstueck ?? rinnenSituation(rinne, props.antwort)).fehler
     : null;
+  const beton=props.variante.art==="praxis" && props.variante.modell==="lf04" ? props.variante.station:null;
+  const verdichtung=Number(profil.verdichtet??0);
   const mauer=props.variante.art==="praxis" && props.variante.modell==="lf03" ? props.variante.station:null;
   const dach=props.variante.art==="praxis" && props.variante.modell==="lf02" && props.variante.station===1;
   const ziegel=dach ? Number(profil.ziegel??0) : 0;
@@ -187,6 +189,7 @@ export function SpielBuehne(props: SpielBuehneProps) {
   return <figure data-labels={beschriftungen} data-interacting={interaktion} data-werkbank={props.variante.art==="werkbank"} data-praxis={props.variante.art==="praxis"} className={styles.stage} aria-label={`${namen[props.variante.art]} · interaktive Lernspielbühne`}>
     <div className={styles.stageHead}><div><span className={styles.liveDot} /><strong>{namen[props.variante.art]}</strong><span className={styles.sceneTag}>{status === "ersatz" ? "Draufsicht" : "3D · interaktiv"}</span></div>
       {status === "3d" && <div className={styles.cameraButtons} aria-label="Kamera"><button type="button" onClick={()=>aendern("perspektive")} aria-pressed={kamera==="perspektive"} title="Baustelle aus der Perspektive">◈ <span>Perspektive</span></button><button type="button" onClick={()=>aendern("plan")} aria-pressed={kamera==="plan"} title="Baustelle von oben">▦ <span>Von oben</span></button>{rinne && <button type="button" onClick={()=>aendern("traufseite")} aria-pressed={kamera==="traufseite"} title="Von der Traufe" aria-label="Von der Traufe">▤ <span>Traufe</span></button>}
+        {beton===0 && <button type="button" aria-label="Betonschnitt von vorne" aria-pressed={kamera==="traufseite"} onClick={()=>aendern("traufseite")}>▤ <span>Schnitt</span></button>}
         {(mauer===0||mauer===2) && <button type="button" aria-label="Wand von vorne" aria-pressed={kamera==="traufseite"} onClick={()=>aendern("traufseite")}>▤ <span>Vorne</span></button>}
         <button type="button" onClick={()=>aendern("perspektive")} title="Kamera zurücksetzen" aria-label="Kamera zurücksetzen">↺</button></div>}
     </div>
@@ -205,6 +208,10 @@ export function SpielBuehne(props: SpielBuehneProps) {
     {status==="3d"&&<label className={styles.labelToggle}><input type="checkbox" checked={beschriftungen} onChange={e=>setBeschriftungen(e.target.checked)}/> {verkehr ? "Markierungen auch beim Einweisen anzeigen" : "Erklärschilder im Modell anzeigen"} <small>{verkehr ? "Zum Umsetzen kannst du jederzeit die Flächen unter „Meine Lösung“ verwenden." : "Beim Drehen und Zoomen ausgeblendet. Feldnummern stehen zusätzlich an den Werkzeugen."}</small></label>}
     <div className={styles.playback} aria-label="Funktionstest steuern">
       <p role="status">{wartet ? "Einweisen · zweite Freigabe steht aus" : pausiert ? "Pause · dein Ablauf bleibt an dieser Stelle" : props.variante.art==="praxis" ? props.variante.schritte[Math.min(3,Math.floor(fortschritt*4))].titel : spielAblaufPhase(fortschritt)}</p>
+      {beton===0 && <p className={styles.verkehr} role="status">Ziehe den Griff an der Bewehrung nach oben. Der gelbe Strich im Schnitt misst von der Schalung bis zur Unterkante des unteren Stabs. Eingestellt sind {profil.deckung || "10"} mm. Die Höhe ist vergrößert.</p>}
+      {beton===1 && <p className={styles.verkehr} role="status">Wähle die nummerierten Stellen für die Rüttelnadel. Beim Test fährt sie die Auswahl in Zahlenfolge an.
+        {laufSignal>0 && fortschritt>=.99 && (verdichtung===15?" Alle vier Stellen wurden angefahren.":" Luft bleibt im Modell an folgenden Stellen sichtbar – "+[1,2,3,4].filter(i=>!(verdichtung&(1<<(i-1)))).join(", ")+".")}</p>}
+      {beton===2 && <p className={styles.verkehr} role="status">Schutzfolie {profil.folie==="1"?"aufgelegt":"auf der Rolle"} · Feuchthaltung {profil.feuchte==="1"?"vorgesehen":"fehlt"}. Die dunklere Oberfläche kennzeichnet die geplante Feuchthaltung im Schulfall.</p>}
       {mauer===0 && <p className={styles.verkehr}>Ziehe die zweite und vierte Schicht am Griff. Die Randstücke passen sich an. Prüfe, ob die Stoßfugen übereinanderliegen.</p>}
       {mauer===1 && <p className={styles.verkehr} role="status">
         {Number(profil.moertel??0).toString(2).replaceAll("0","").length} von 9 Feldern bedeckt · Ziehe vom Plus über die Fläche. Antippen wechselt zwischen Auftragen (+) und Abziehen (−). Einzelfelder kannst du direkt schalten.
@@ -241,7 +248,7 @@ export function SpielBuehne(props: SpielBuehneProps) {
         </button>}
       </section>}
       <progress max={1} value={fortschritt} aria-label="Fortschritt des sichtbaren Funktionstests"/>
-      <div><button type="button" onClick={()=>starten()}>▶ {verkehr?"Automatischer Durchlauf":status==="ersatz"?"Erklärungsschritte ansehen":fortschritt>0 ? "Test wiederholen" : prueflauf ? "Regenprobe starten" : "Ausprobieren"}</button><button type="button" disabled={!laufSignal||fortschritt>=1||wartet} onClick={()=>{setPosition(null);setPausiert(p=>!p);}}>{pausiert ? "▶ Weiter" : "Ⅱ Pause"}</button><label>Tempo<select aria-label="Ablauftempo" value={tempo} onChange={e=>setTempo(Number(e.target.value))}><option value={.5}>Langsam</option><option value={1}>Normal</option><option value={1.5}>Schneller</option></select></label></div>
+      <div><button type="button" onClick={()=>starten()}>▶ {verkehr?"Automatischer Durchlauf":status==="ersatz"?"Erklärungsschritte ansehen":fortschritt>0 ? "Test wiederholen" : prueflauf ? "Regenprobe starten" : "Ausprobieren"}</button><button type="button" disabled={!laufSignal||fortschritt>=1||wartet} onClick={()=>{setPosition(null);if(pausiert)zeigeModell();setPausiert(p=>!p);}}>{pausiert ? "▶ Weiter" : "Ⅱ Pause"}</button><label>Tempo<select aria-label="Ablauftempo" value={tempo} onChange={e=>setTempo(Number(e.target.value))}><option value={.5}>Langsam</option><option value={1}>Normal</option><option value={1.5}>Schneller</option></select></label></div>
       {props.variante.art==="praxis"&&<><div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:10}}><button type="button" onClick={()=>einzelSchritt(-1)}>← Schritt zurück</button><button type="button" onClick={()=>einzelSchritt(1)}>Einzelschritt →</button></div><p style={{marginTop:8,fontWeight:400}}>{props.variante.schritte[Math.min(3,Math.floor(fortschritt*4))].erklaerung}</p>{props.reduziert&&<small>Bewegung reduziert: ruhige Einzelbilder im zeitlichen Ablauf. Der Ablauf wird vollständig gezeigt.</small>}</>}
       {!props.bewertung && !prueflauf && <small>Teste deine Anordnung schon vor der Abgabe. Das gilt als genutzte Hilfe und vergibt keine Punkte.</small>}
       {status==="ersatz"&&props.bewertung&&<button type="button" onClick={()=>einzelSchritt(1)}>Nächsten Kontrollschritt anzeigen</button>}
