@@ -8,6 +8,10 @@ Der [vollständige Auftrag ab 0.24.0-dev.1](docs/entwicklungsauftrag.md) enthäl
 
 Verbesserungen gelten ab dem ersten Schritt für alle fachlich passenden Bereiche. LF7 ist ein ausführliches Beispiel. Vor jeder Änderung die betroffenen Lerneinheiten, Filmtypen, Zeichnungen, Rechner und Prüfungsaufgaben betrachten. [Die Übersicht je Lernfeld](docs/lernfelder-ausbau.md) enthält konkrete Werkstücke, Handlungen, Fehler und Filmwünsche. Eine Verbindung braucht eine sachliche Begründung. Wo kein entsprechender Film existiert, die Lücke benennen.
 
+## Zwischenstand 0.24.0-dev.6
+
+Der [Mauerverband in LF3](docs/mauerwerk-024-6.md) behält beide Wandenden bei. Kellenzüge bearbeiten das Lager, das Lot ist vom Wandwinkel unabhängig. Mauerecken und Richtschnur bleiben offen. In LF4 sollen die Abstandhalter die Bewehrung tatsächlich tragen. Zu prüfen sind vor allem die Kreuzungspunkte der Stäbe, die Unterkante des äußeren Stahls und die Verdichtung der vier Bereiche.
+
 ## Zwischenstand 0.24.0-dev.5
 
 Das [LF2-Deckfeld](docs/deckung-024-5.md) hat zwölf bewegliche Ziegel. Für alle 4.096 Belegungen ist der erste unbedeckte Platz je Spalte geprüft. Die Wahl der Randteile und weiterer Verbände ist offen. Der nächste eigenständige Arbeitsvorgang in LF3 ist der Mauerverband mit Mörtelbett und Lot.

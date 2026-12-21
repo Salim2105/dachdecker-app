@@ -87,6 +87,10 @@ Das Programm prüft Quelle, freien Platz und Kopie und verwendet je Lauf einen n
 3. Für eine Wiederherstellungsprobe einen leeren privaten Ordner verwenden. Die geprüften Originale dort einlesen, Dateianzahl und Einzelprüfsummen mit den jeweiligen Paketkatalogen abgleichen und Bild, Ton, Untertitel, Vorschaubild und Kapitelzuordnung stichprobenartig je Serie prüfen. Vor einem Import den persönlichen Lernstand exportieren.
 4. Rechte je Quelle dokumentieren. Für die Schriften liegt die SIL OFL 1.1 in public/fonts vor, für das HDR-Licht nennt scripts/dach3d/STUDIO.md CC0. Diese Hinweise treffen keine Aussage über die Freigabe der übrigen Medien. Private Pakete gehören außerhalb von public und des Web-Exports.
 
+## Stand 0.24.0-dev.6
+
+In LF3 berechnet die App Steinreihen, Kelle und Lot auf dem Gerät. Alle 3.399 registrierten Projektmedien stimmen überein. Die fünf externen Archive mit 864 Filmen lagen zur Prüfung weiterhin nicht vor.
+
 ## Stand 0.24.0-dev.5
 
 Das Deckfeld in LF2 nutzt lokal berechnete Ziegelprofile und die bereits vorhandenen Materialoberflächen. Alle 3.399 Mediendateien stimmen mit dem Register überein. Der Abgleich der 864 externen Videos bleibt offen.

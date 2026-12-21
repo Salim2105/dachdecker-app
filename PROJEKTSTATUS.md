@@ -2,6 +2,8 @@
 
 ## Aktueller Stand
 
+**0.24.0-dev.6** erweitert [Mauerverband, Mörtelbett und Lot in LF3](docs/mauerwerk-024-6.md). Die drei Aufträge bleiben getrennt. Geprüfte Basis ist `v0.24.0-dev.5` mit `0916109cfb757da65555e896a29bda80a62fe0af`. Alle 4.140 Dateien stimmen mit dem GitHub-Klon, der Projekt-ZIP und der Wiederherstellung aus dem Delta überein. Die GitHub-Prüfung der Basis ist erfolgreich abgeschlossen.
+
 **0.24.0-dev.5** erweitert in [LF2 das Deckfeld](docs/deckung-024-5.md). Die erste offene Stelle jeder Spalte bestimmt den Wasserweg. Geprüfte Basis ist `v0.24.0-dev.4` mit `86b617300a67e2e66c567e4ef44c8221cdb16e05`. Alle 4.134 Dateien stimmten mit dem GitHub-Klon, der Projekt-ZIP und der Wiederherstellung aus dem Delta überein.
 
 **0.24.0-dev.4** ergänzt [Einweisen in LF1 und die Abdeckungsmatrix](docs/baustelle-024-4.md), präzisiert die LF7-Nachweise und findet umbenannte Originalarchive. Letzte separat von GitHub zurückgelesene Basis ist `v0.24.0-dev.3` mit `7ea1c6296dec2124a2d8302c10ecd8139ec68943`. 4.129 Dateien stimmen mit ZIP und Wiederherstellung aus dem Delta überein.

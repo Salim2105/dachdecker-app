@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.24.0-dev.6 · Mauerwerk in LF3
+
+- Der Griff verschiebt zwei Steinreihen gemeinsam. In der Vorderansicht lassen sich Fugen und Wandenden direkt vergleichen.
+- Die Kelle trägt Mörtel auf und zieht ihn wieder ab. Die Probereihe hält vor offenen Stellen an. Ein ganzer Zug lässt sich zurücknehmen.
+- Das Lot schwingt unabhängig von der Wand aus. Tastendrücke am Griff werden auch zwischen zwei Bildern gezählt. [Anleitung und Grenzen](docs/mauerwerk-024-6.md).
+
 ## 0.24.0-dev.5 · Deckfeld in LF2
 
 - Im vorhandenen Ziegelauftrag zwölf profilierte Teile mit überdeckenden Rändern von der Palette einsetzen. Griff und Kamera reagieren getrennt. Die nummerierten Felder folgen der Dachansicht.
