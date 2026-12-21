@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.24.0-dev.5 · Deckfeld in LF2
+
+- Im vorhandenen Ziegelauftrag zwölf profilierte Teile mit überdeckenden Rändern von der Palette einsetzen. Griff und Kamera reagieren getrennt. Die nummerierten Felder folgen der Dachansicht.
+- Vier Wasserwege zeigen jeweils die erste offene Stelle in Fließrichtung. Die frühere Anzeige berücksichtigte nur einen Ziegel.
+- Die Einteilungsstrecke hat eine Bezugslinie. Das Reststück löst sich erst nach dem Durchgang des Werkzeugs. [Bedienung und Grenzen](docs/deckung-024-5.md).
+
 ## 0.24.0-dev.4 · Baustellenverkehr und Lernnachweise
 
 - In LF1 lässt sich der Verkehrsablauf für sechs bestehende Varianten in zwei Schritten steuern. Der Lieferwagen stoppt vor der Kreuzung. Materialien behindern beide Wege sichtbar. Die Draufsicht funktioniert auch ohne WebGL.

@@ -2,6 +2,8 @@
 
 ## Aktueller Stand
 
+**0.24.0-dev.5** erweitert in [LF2 das Deckfeld](docs/deckung-024-5.md). Die erste offene Stelle jeder Spalte bestimmt den Wasserweg. Geprüfte Basis ist `v0.24.0-dev.4` mit `86b617300a67e2e66c567e4ef44c8221cdb16e05`. Alle 4.134 Dateien stimmten mit dem GitHub-Klon, der Projekt-ZIP und der Wiederherstellung aus dem Delta überein.
+
 **0.24.0-dev.4** ergänzt [Einweisen in LF1 und die Abdeckungsmatrix](docs/baustelle-024-4.md), präzisiert die LF7-Nachweise und findet umbenannte Originalarchive. Letzte separat von GitHub zurückgelesene Basis ist `v0.24.0-dev.3` mit `7ea1c6296dec2124a2d8302c10ecd8139ec68943`. 4.129 Dateien stimmen mit ZIP und Wiederherstellung aus dem Delta überein.
 
 **0.24.0-dev.3** erweitert die [LF7-Werkstatt](docs/werkstatt-024-3.md) um das Maßband, die geführte Montage von Stutzen, Bögen, Rohr und Schellen sowie einen veränderbaren Laubversuch. Der [Gesamtauftrag](docs/entwicklungsauftrag.md) bleibt aktiv. Vor dem Weiterarbeiten den Stand von Zweig und Tag nach [Anleitung](WIEDERHERSTELLUNG.md) abgleichen.
@@ -24,6 +26,6 @@ Version 0.23.0 ist bei GitHub mit Tag `v0.23.0` und Commit `6e4e4f4e21f7e06235e9
 
 ## Nächster konkreter Schritt
 
-Als Nächstes in LF2 die Überdeckung, das Setzen einzelner Ziegel und den Wasserweg über alle vier Spalten untersuchen. Bisher prüft die 3D-Darstellung nur ein einzelnes Feld auf Wassereintritt. LF1 behält offene Aufgaben zur Einweisung während der Fahrt und zur direkten Handhabung von Material. Siehe [Zuordnung der Lernfelder](docs/lernfelder-ausbau.md). Für LF7 bleiben freie räumliche Montage, weitergehende Kollisionsprüfung, Fachabnahme und Tests auf echten Geräten offen.
+In LF3 als Nächstes den Mauerverband mit geschlossenen Enden, Mörtelauftrag und lotrechter Kontrolle ausbauen. In LF2 fehlen unter anderem Randteile, die Wahl unterschiedlicher Verbände und die Übergabe der selbst ermittelten Einteilung an ein vollständiges Übungsdach. LF1 behält offene Aufgaben zur Einweisung während der Fahrt und zur direkten Handhabung von Material. Siehe [Zuordnung der Lernfelder](docs/lernfelder-ausbau.md). Für LF7 bleiben freie räumliche Montage, weitergehende Kollisionsprüfung, Fachabnahme und Tests auf echten Geräten offen.
 
 254 Einheiten haben keinen direkten Praxisfilm. Zuerst die privaten Kataloge abgleichen. Geeignete Demonstrationen für die verbleibenden Lücken planen. Offene Schritte sind auch die Langzeitauswertung der Filmübungen, Kompetenzen und freiwillige Zusatzaufgaben, die Erprobung auf einem echten Mac mit Trackpad und Lernstandsimport sowie Unterrichtstests. Der [Entwicklungsplan](ENTWICKLUNGSPLAN.md) bleibt gültig.

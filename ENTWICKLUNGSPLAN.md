@@ -8,6 +8,10 @@ Der [vollständige Auftrag ab 0.24.0-dev.1](docs/entwicklungsauftrag.md) enthäl
 
 Verbesserungen gelten ab dem ersten Schritt für alle fachlich passenden Bereiche. LF7 ist ein ausführliches Beispiel. Vor jeder Änderung die betroffenen Lerneinheiten, Filmtypen, Zeichnungen, Rechner und Prüfungsaufgaben betrachten. [Die Übersicht je Lernfeld](docs/lernfelder-ausbau.md) enthält konkrete Werkstücke, Handlungen, Fehler und Filmwünsche. Eine Verbindung braucht eine sachliche Begründung. Wo kein entsprechender Film existiert, die Lücke benennen.
 
+## Zwischenstand 0.24.0-dev.5
+
+Das [LF2-Deckfeld](docs/deckung-024-5.md) hat zwölf bewegliche Ziegel. Für alle 4.096 Belegungen ist der erste unbedeckte Platz je Spalte geprüft. Die Wahl der Randteile und weiterer Verbände ist offen. Der nächste eigenständige Arbeitsvorgang in LF3 ist der Mauerverband mit Mörtelbett und Lot.
+
 ## Zwischenstand 0.24.0-dev.4
 
 Die [Verkehrsprobe](docs/baustelle-024-4.md) stellt die beiden Wege in LF1 mit getrennter Freigabe dar. LF2 braucht als Nächstes überdeckende Reihen, räumliche Fehlerfolgen und ein selbst zusammengesetztes Deckfeld. Die Abdeckungsmatrix unterscheidet 66 Einheiten mit Lernspielzugang von 29 mit direktem Nachweisziel.
