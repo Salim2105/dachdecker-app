@@ -2,6 +2,10 @@
 
 ## Aktueller Stand
 
+**0.24.0-dev.9** ordnet [die 74 Aufträge den Lernzielen zu](docs/lernziele-024-9.md). 60 Einheiten öffnen mindestens ein Lernspiel. In 49 davon liegen zugeordnete Aufträge, elf dienen der Vertiefung. Die übrigen 342 haben keinen direkten Verweis auf eines der 23 Spiele. Basis ist `v0.24.0-dev.8` mit `a9f53c026dbe0e356b9860b7e6b247df1d16a16a`. Die 4.157 Dateien der frischen GitHub-Kopie und des entpackten Änderungsstands wurden gegen die Sicherung geprüft.
+
+**Speicherprobe für dev.9** · Je 156 mit den Fassungen dev.1 bis dev.9 erzeugte Testspielstände. Alle 1.404 ließen sich unverändert einlesen und zweimal ohne doppelte Auswertung verarbeiten. Keine Prüfung mit privaten Lernständen oder auf echter Apple-Hardware.
+
 **0.24.0-dev.8** verbindet [Anriss und Schnitt in LF5](docs/holz-024-8.md). Die Betätigung des Sägegriffs erfordert die Auswahl der Schnittseite und das Einspannen. Die beiden Planlängen sind 80 und 86 cm. Geprüfte Basis ist `v0.24.0-dev.7` mit `b054a812854c6a58d5a6c533865304c53afb90b8`. Alle 4.151 Dateien stimmen mit den gesicherten Prüfsummen überein. 1.248 Testspielstände aus dev.1 bis dev.8 wurden unverändert eingelesen und je zweimal ohne doppelte Einträge ausgewertet.
 
 **0.24.0-dev.7** erweitert [Betondeckung, Verdichtung und Nachbehandlung in LF4](docs/beton-024-7.md). „Weiter“ holt das Werkstück nach einer Pause wieder in den sichtbaren Bereich. Geprüfte Basis ist `v0.24.0-dev.6` mit `3fc9128a7fc740d35059d6b469a7d4cd289091ec`. Alle 4.146 Dateien stimmen mit dem GitHub-Klon, der Projekt-ZIP und der Wiederherstellung aus dem Delta überein. Die GitHub-Prüfung der Basis war erfolgreich.
@@ -34,6 +38,6 @@ Version 0.23.0 ist bei GitHub mit Tag `v0.23.0` und Commit `6e4e4f4e21f7e06235e9
 
 ## Nächster konkreter Schritt
 
-Die Zuordnung der Werkstattaufträge zu den Lernzielen prüfen. Zum Beispiel landet die Feuchteübung in LF5 bislang bei der Werkzeugwahl. In LF6 den Untergrund und die Haftung einer Putzschicht sichtbar machen. In LF5 fehlen mehrere Stücke auf einem Brett und die Berücksichtigung von Holzfehlern. LF4 braucht ein Randdetail mit seitlicher Betondeckung. In LF3 fehlen noch Mauerecken und Richtschnur. In LF2 fehlen unter anderem Randteile, die Wahl unterschiedlicher Verbände und die Übergabe der selbst ermittelten Einteilung an ein vollständiges Übungsdach. LF1 behält offene Aufgaben zur Einweisung während der Fahrt und zur direkten Handhabung von Material. Siehe [Zuordnung der Lernfelder](docs/lernfelder-ausbau.md). Für LF7 bleiben freie räumliche Montage, weitergehende Kollisionsprüfung, Fachabnahme und Tests auf echten Geräten offen.
+In LF6 den Untergrund und die Haftung einer Putzschicht sichtbar machen. In LF5 fehlen mehrere Stücke auf einem Brett und die Berücksichtigung von Holzfehlern. LF4 braucht ein Randdetail mit seitlicher Betondeckung. In LF3 fehlen noch Mauerecken und Richtschnur. In LF2 fehlen unter anderem Randteile, die Wahl unterschiedlicher Verbände und die Übergabe der selbst ermittelten Einteilung an ein vollständiges Übungsdach. LF1 behält offene Aufgaben zur Einweisung während der Fahrt und zur direkten Handhabung von Material. Siehe [Zuordnung der Lernfelder](docs/lernfelder-ausbau.md). Für LF7 bleiben freie räumliche Montage, weitergehende Kollisionsprüfung, Fachabnahme und Tests auf echten Geräten offen.
 
 254 Einheiten haben keinen direkten Praxisfilm. Zuerst die privaten Kataloge abgleichen. Geeignete Demonstrationen für die verbleibenden Lücken planen. Offene Schritte sind auch die Langzeitauswertung der Filmübungen, Kompetenzen und freiwillige Zusatzaufgaben, die Erprobung auf einem echten Mac mit Trackpad und Lernstandsimport sowie Unterrichtstests. Der [Entwicklungsplan](ENTWICKLUNGSPLAN.md) bleibt gültig.

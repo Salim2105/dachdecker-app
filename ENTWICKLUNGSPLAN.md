@@ -8,6 +8,10 @@ Der [vollständige Auftrag ab 0.24.0-dev.1](docs/entwicklungsauftrag.md) enthäl
 
 Verbesserungen gelten ab dem ersten Schritt für alle fachlich passenden Bereiche. LF7 ist ein ausführliches Beispiel. Vor jeder Änderung die betroffenen Lerneinheiten, Filmtypen, Zeichnungen, Rechner und Prüfungsaufgaben betrachten. [Die Übersicht je Lernfeld](docs/lernfelder-ausbau.md) enthält konkrete Werkstücke, Handlungen, Fehler und Filmwünsche. Eine Verbindung braucht eine sachliche Begründung. Wo kein entsprechender Film existiert, die Lücke benennen.
 
+## Zwischenstand 0.24.0-dev.9
+
+Die [Zuordnungen für Kurs und Lernspiel](docs/lernziele-024-9.md) sind für alle 23 Spiele abgeglichen. In LF6 soll der Zustand des Untergrunds nach dem Wechsel zur Kelle erhalten bleiben. Prüfen, ob ein überdeckter loser Bereich nach der Haftprobe wieder sichtbar wird und ob eine erneute Vorbereitung mit anschließendem Auftrag den Fehler beseitigt. In allen weiteren Werkstätten die fachliche Eignung solcher Übergaben am jeweiligen Bauteil prüfen.
+
 ## Zwischenstand 0.24.0-dev.8
 
 Die [Holzwerkstatt](docs/holz-024-8.md) überträgt den eigenen Anriss auf das Sägeholz und berücksichtigt die Seite der Fuge. Die Abweichung vom Planmaß wird in Millimetern angezeigt. Offene Arbeiten sind die Zuordnung der Lernnachweise einzelner Aufträge, die Untergrundprüfung in LF6 und das Einteilen mehrerer Stücke in LF5.

@@ -149,12 +149,15 @@ describe("persistenter Lernspielstand", () => {
 
 describe("Lernspiel wiederholen", () => {
   it("archiviert die alte Fassung vor dem ausdrücklichen Wechsel auf neue Aufgaben", async () => {
-    const alteDefinition=clone(LERNSPIELE.find(s=>s.art==="praxis")!);
-    alteDefinition.version=1;
+    const aktuell = LERNSPIELE.find(s => s.id === "lf02-praxis")!;
+    const alteDefinition = clone(aktuell);
+    alteDefinition.version = 1;
+    alteDefinition.einheitIds = ["lf02-l06-e01", "lf02-l01-e01", "lf02-l08-e01"];
+    for (const a of alteDefinition.auftraege) delete a.einheitId;
     const s=neuerLernspielStand(alteDefinition,0,1000);
     speichereLernspielStand(s);
-    const neu=await wiederholeLernspiel(s,LERNSPIELE.find(s=>s.art==="praxis")!);
-    expect(neu.definition.version).toBe(2);
+    const neu = await wiederholeLernspiel(s, aktuell);
+    expect(neu.definition).toEqual(aktuell);
     expect(appStorage.getItem(spielArchivKey(s))).toBe(JSON.stringify(s));
     expect(parseLernspielStand(JSON.stringify(neu))).toEqual(neu);
     expect(neu.nachErklaerung).toBe(true);

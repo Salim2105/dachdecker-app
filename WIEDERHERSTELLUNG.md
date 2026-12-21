@@ -6,13 +6,15 @@ Git, Node.js 24 mit npm und für die Inventur Python ab 3.10 verwenden. Ein neue
 git clone --branch codex/lernverbesserungen https://github.com/Salim2105/dachdecker-app.git Academy-Neu && cd Academy-Neu && git status -sb && git log -1 --format=%H
 ```
 
-Für den Entwicklungsstand 0.24.0-dev.8 eine separate Arbeitskopie anlegen und den ausgegebenen Commit mit der aufgelösten GitHub-Referenz vergleichen.
+Für den Entwicklungsstand 0.24.0-dev.9 eine separate Arbeitskopie anlegen und den ausgegebenen Commit mit der aufgelösten GitHub-Referenz vergleichen.
 
 ```sh
-git fetch origin --tags && git worktree add --detach ../Academy-0248 v0.24.0-dev.8
-git -C ../Academy-0248 rev-parse HEAD
-git ls-remote origin 'refs/tags/v0.24.0-dev.8^{}'
+git fetch origin --tags && git worktree add --detach ../Academy-0249 v0.24.0-dev.9
+git -C ../Academy-0249 rev-parse HEAD
+git ls-remote origin 'refs/tags/v0.24.0-dev.9^{}'
 ```
+
+Der gesicherte Vorgänger mit der Holzwerkstatt ist `v0.24.0-dev.8` mit `a9f53c026dbe0e356b9860b7e6b247df1d16a16a`. Vor dem Wechsel die persönliche Sicherung lokal aufbewahren. Alte Versuche behalten ihre Aufgabenfassung. In dev.9 erstellte Versuche enthalten zusätzliche Lernziele, die dev.8 noch nicht lesen kann.
 
 Die Verkehrsübung in LF1 ist unter `v0.24.0-dev.4` mit Commit `86b617300a67e2e66c567e4ef44c8221cdb16e05` gesichert. Die vorherige LF7-Werkstatt bleibt unter `v0.24.0-dev.3` mit Commit `7ea1c6296dec2124a2d8302c10ecd8139ec68943` abrufbar.
 

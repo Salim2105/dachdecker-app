@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.24.0-dev.9 · Lernziele der Werkstattaufträge
+
+- Jeder der 51 Praxisaufträge verweist auf eine eigene festgelegte Einheit. Mehrere Aufträge können dasselbe Ziel üben. Die 15 Aufgaben in LF1 und acht Aufträge der Regenwerkstatt behalten ihre jeweilige Zuordnung.
+- Unter „Passend zu diesem Thema“ erscheinen Spielkarten mit den zugehörigen Aufgaben oder dem Vermerk „Vertiefung“. Die Rückmeldung im Spiel führt zum Lernziel. In LF2 und LF5 sind Bezugskante, Überdeckung und Schnittseite in den Kurserklärungen präzisiert.
+- Früher begonnene Versuche behalten ihre bisherigen Zuordnungen. Die neue Auswertung gilt für neue Versuche. Die Abdeckungsmatrix und die [Prüfanleitung](docs/lernziele-024-9.md) erläutern die Änderungen.
+
 ## 0.24.0-dev.8 · Anreißen und Sägen in LF5
 
 - Der Anschlagwinkel verwendet jetzt die tatsächliche Brettlänge der jeweiligen Variante.
