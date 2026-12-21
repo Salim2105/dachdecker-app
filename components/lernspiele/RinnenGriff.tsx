@@ -8,7 +8,7 @@ import type { PraxisProps } from "./PraxisSzenen";
 import type { SpielPosition } from "@/lib/lernspieleTypen";
 import styles from "./SpielBuehne.module.css";
 
-type Griff = "abstand" | "anriss" | "deckung" | "versatz" | "neigung" | "stutzen" | "rohr" | "gefaelle" | "halterachse";
+type Griff = "dicke" | "abstand" | "anriss" | "deckung" | "versatz" | "neigung" | "stutzen" | "rohr" | "gefaelle" | "halterachse";
 
 // Ein Bediengriff liegt auf dem Teil. Außerhalb des Griffs bleibt die Kamera frei.
 export function RinnenGriff({ p, feld, ort, wert, achse }: {
@@ -27,7 +27,7 @@ export function RinnenGriff({ p, feld, ort, wert, achse }: {
   useLayoutEffect(() => { eingabe.current = wert; }, [wert]);
   const f = p.variante.felder.find(f => f.id === feld);
   if (!f) return null;
-  const quer = feld === "anriss" || feld === "versatz" || feld === "neigung" || feld === "stutzen" || feld === "halterachse";
+  const quer = feld === "dicke" || feld === "anriss" || feld === "versatz" || feld === "neigung" || feld === "stutzen" || feld === "halterachse";
   // Richtung der realen Bauteilachse im aktuellen Kamerabild. Bei einem Blick
   // genau auf das Achsenende bleibt die übliche Bedienrichtung nutzbar.
   const richtung = (camera: Camera) => {

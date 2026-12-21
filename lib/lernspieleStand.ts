@@ -1,3 +1,4 @@
+import { putzAktion } from "@/lib/lf06Putz";
 import { holzAktion } from "@/lib/lf05Holz";
 import { appStorage, flushStorage } from "@/lib/lernSpeicher";
 import { bewerteSpielAntwort, neueSpielAntwort, spielAktion, spielAntwortVollstaendig, validSpielAntwort, validSpielDefinition } from "@/lib/lernspieleLogik";
@@ -174,6 +175,10 @@ export function aendereSpielAntwort(s: LernspielStand, aktion: SpielAktion, now 
   if (variante.art === "praxis" && variante.modell === "lf05" && variante.station === 1 &&
       "schnittmass" in alt.werte && aktion.typ === "wert") {
     antwort = holzAktion(variante, alt, antwort, aktion.feld, s.antworten[s.definition.auftraege[0].id].werte.anriss);
+  }
+  if (variante.art === "praxis" && variante.modell === "lf06" && variante.station === 1 &&
+      "haftprobe" in alt.werte && aktion.typ === "wert") {
+    antwort = putzAktion(alt, antwort, aktion.feld, Number(s.antworten[s.definition.auftraege[0].id].werte.sauber));
   }
   return rueckgaengigSpielAntwort(s, antwort, now);
 }

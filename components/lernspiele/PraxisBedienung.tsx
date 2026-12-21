@@ -1,4 +1,5 @@
 "use client";
+import { feldnummern, GANZE_WAND, losenPutzEntfernen } from "@/lib/lf06Putz";
 import { anrissMm, brettlaenge, schnitt } from "@/lib/lf05Holz";
 import { RohrBedienung } from "./RohrBedienung";
 import type { RinnenSituation } from "@/lib/lernspieleRinne";
@@ -46,7 +47,20 @@ export function PraxisBedienung({
             <h3 id={uid + f.id} style={{ fontWeight: 750, marginBottom: 9 }}>
               {f.label}
             </h3>
-            {holz && f.id==="schnittmass" ?
+            {f.id==="haftgrund" ? <p>Die vier Stellen aus Auftrag 1 liegen in den Ecken der Wand. Der Zustand beim Aufziehen bleibt unter der Putzschicht erhalten.</p>
+              : f.id==="haftprobe" ? <div>
+                <p role="status">{Number(w.putz)!==GANZE_WAND ? "Schließe alle zwölf Felder vor der Haftprobe." :
+                  !value ? "Die Fläche ist geschlossen. Prüfe, ob sie auch hält." :
+                  w.haftgrund==="15" ? "Alle vier Eckstellen halten im Modell." :
+                  "Lose Schicht in Feld "+feldnummern(15 ^ Number(w.haftgrund)).join(", ")+". Nimm sie ab und bereite die dunklen Stellen in Auftrag 1 vor."}</p>
+                {value===1 && w.haftgrund!=="15" ?
+                  <button type="button" style={{minHeight:44,padding:8,borderRadius:8,border:"1px solid var(--border)"}}
+                    onClick={()=>aktion({typ:"wert",feld:"putz",wert:String(losenPutzEntfernen(Number(w.putz),Number(w.haftgrund)))})}>
+                    Lose Schicht abnehmen
+                  </button> :
+                  <button type="button" disabled={Number(w.putz)!==GANZE_WAND || value===1} onClick={()=>set(1)}
+                    style={{minHeight:44,padding:8,borderRadius:8,border:"1px solid var(--border)"}}>Haftung prüfen</button>}
+              </div> : holz && f.id==="schnittmass" ?
               <div>
                 <p>{marke===null ? "Prüfe in Auftrag 1 den Anriss. Gib das Maß auf höchstens einen Millimeter genau ein." :
                   "Am Winkel eingestellt · "+marke+" mm"}</p>

@@ -1948,7 +1948,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
   },
   {
     "id": "lf06-praxis",
-    "version": 3,
+    "version": 4,
     "lfId": "lf06",
     "art": "praxis",
     "titel": "Untergrund und Putz mit der Kelle",
@@ -1970,7 +1970,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf06-praxis-1-a",
             "art": "praxis",
             "titel": "Lose Stellen am Untergrund entfernen",
-            "auftrag": "Tippe die vier losen, dunklen Stellen an der Wand an. Die Oberfläche wird dort vorbereitet.",
+            "auftrag": "Entferne die vier dunklen, losen Stellen. Nur dort, wo du den Untergrund vorbereitet hast, hält später die Putzschicht im Modell.",
             "gegeben": [
               "Im Schulfall sind diese vier markierten Stellen nicht tragfähig und müssen vor dem Auftrag bearbeitet werden."
             ],
@@ -1991,7 +1991,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
                 "start": 0,
                 "zielVon": 15,
                 "zielBis": 15,
-                "erklaerung": "Die losen Bestandteile an allen vier markierten Stellen wurden entfernt.",
+                "erklaerung": "Alle vier markierten Stellen müssen vor dem Aufziehen tragfähig sein.",
                 "steuerung": "maske",
                 "spalten": 2
               },
@@ -2039,7 +2039,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf06-praxis-1-b",
             "art": "praxis",
             "titel": "Lose Stellen am Untergrund entfernen",
-            "auftrag": "Tippe die vier losen, dunklen Stellen an der Wand an. Die Oberfläche wird dort vorbereitet.",
+            "auftrag": "Entferne die vier dunklen, losen Stellen. Nur dort, wo du den Untergrund vorbereitet hast, hält später die Putzschicht im Modell.",
             "gegeben": [
               "Im Schulfall sind diese vier markierten Stellen nicht tragfähig und müssen vor dem Auftrag bearbeitet werden."
             ],
@@ -2060,7 +2060,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
                 "start": 0,
                 "zielVon": 15,
                 "zielBis": 15,
-                "erklaerung": "Die losen Bestandteile an allen vier markierten Stellen wurden entfernt.",
+                "erklaerung": "Alle vier markierten Stellen müssen vor dem Aufziehen tragfähig sein.",
                 "steuerung": "maske",
                 "spalten": 2
               },
@@ -2116,13 +2116,13 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf06-praxis-2-a",
             "art": "praxis",
             "titel": "Putzfläche bearbeiten",
-            "auftrag": "Fahre die zwölf Wandfelder mit der virtuellen Kelle ab. Jede bearbeitete Stelle bekommt eine sichtbare Putzlage.",
+            "auftrag": "Ziehe die Kelle am Plus über die Wand. Prüfe danach die Haftung. Entferne lose Bereiche, bereite den Grund in Auftrag 1 nach und verputze die offenen Felder erneut.",
             "gegeben": [
               "Die ausgewiesene Übungsfläche wird vollständig bearbeitet."
             ],
-            "hinweis": "Die gesamte vorgegebene Übungsfläche ist ohne offene Fehlstelle bearbeitet.",
-            "erklaerung": "Die gesamte vorgegebene Übungsfläche ist ohne offene Fehlstelle bearbeitet.",
-            "modellgrenze": "Eigenes Schulmodell mit vorgegebenen Beispielmaßen. Schichtdicken und Bewegungen können zur Sichtbarkeit überhöht sein. Es ersetzt keine Montagezeichnung, Produktschulung, Arbeitsschutzmaßnahme oder praktische Ausführung.",
+            "hinweis": "Mit dem Plus trägst du auf. Antippen wechselt zum Abnehmen. Die vier Eckfelder übernehmen den Untergrund beim Aufziehen. Eine geschlossene Fläche kann sich bei der Probe lösen.",
+            "erklaerung": "Eine geschlossene Fläche kann auf losem Grund versagen. Nimm die betroffene Schicht ab, bereite den Untergrund vor und stelle die Schicht erneut her.",
+            "modellgrenze": "Vereinfachte Haftprobe am Schulmodell. Die Ablösung zeigt die Folge eines losen Untergrunds. Reale Untergrundbeurteilung, Materialwahl, Standzeiten und Prüfverfahren sind gesondert zu klären.",
             "modell": "lf06",
             "station": 1,
             "dauer": 12,
@@ -2137,9 +2137,37 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
                 "start": 0,
                 "zielVon": 4095,
                 "zielBis": 4095,
-                "erklaerung": "Die gesamte vorgegebene Übungsfläche ist ohne offene Fehlstelle bearbeitet.",
+                "erklaerung": "Die Kelle muss alle zwölf Felder erreichen.",
                 "steuerung": "maske",
                 "spalten": 4
+              },
+              {
+                "id": "haftgrund",
+                "label": "Untergrund beim Aufziehen",
+                "einheit": "",
+                "min": 0,
+                "max": 15,
+                "schritt": 1,
+                "start": 0,
+                "zielVon": 15,
+                "zielBis": 15,
+                "erklaerung": "Die vier Eckstellen müssen beim Auftragen frei von losen Teilen sein.",
+                "steuerung": "maske",
+                "spalten": 2
+              },
+              {
+                "id": "haftprobe",
+                "label": "Haftprobe am Modell",
+                "einheit": "",
+                "min": 0,
+                "max": 1,
+                "schritt": 1,
+                "start": 0,
+                "zielVon": 1,
+                "zielBis": 1,
+                "erklaerung": "Prüfe die geschlossene Fläche nach jeder Ausbesserung erneut.",
+                "steuerung": "schalter",
+                "spalten": 2
               },
               {
                 "id": "begruendung",
@@ -2185,13 +2213,13 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf06-praxis-2-b",
             "art": "praxis",
             "titel": "Putzfläche bearbeiten",
-            "auftrag": "Fahre die zwölf Wandfelder mit der virtuellen Kelle ab. Jede bearbeitete Stelle bekommt eine sichtbare Putzlage.",
+            "auftrag": "Ziehe die Kelle am Plus über die Wand. Prüfe danach die Haftung. Entferne lose Bereiche, bereite den Grund in Auftrag 1 nach und verputze die offenen Felder erneut.",
             "gegeben": [
               "Die ausgewiesene Übungsfläche wird vollständig bearbeitet."
             ],
-            "hinweis": "Die gesamte vorgegebene Übungsfläche ist ohne offene Fehlstelle bearbeitet.",
-            "erklaerung": "Die gesamte vorgegebene Übungsfläche ist ohne offene Fehlstelle bearbeitet.",
-            "modellgrenze": "Eigenes Schulmodell mit vorgegebenen Beispielmaßen. Schichtdicken und Bewegungen können zur Sichtbarkeit überhöht sein. Es ersetzt keine Montagezeichnung, Produktschulung, Arbeitsschutzmaßnahme oder praktische Ausführung.",
+            "hinweis": "Mit dem Plus trägst du auf. Antippen wechselt zum Abnehmen. Die vier Eckfelder übernehmen den Untergrund beim Aufziehen. Eine geschlossene Fläche kann sich bei der Probe lösen.",
+            "erklaerung": "Eine geschlossene Fläche kann auf losem Grund versagen. Nimm die betroffene Schicht ab, bereite den Untergrund vor und stelle die Schicht erneut her.",
+            "modellgrenze": "Vereinfachte Haftprobe am Schulmodell. Die Ablösung zeigt die Folge eines losen Untergrunds. Reale Untergrundbeurteilung, Materialwahl, Standzeiten und Prüfverfahren sind gesondert zu klären.",
             "modell": "lf06",
             "station": 1,
             "dauer": 12,
@@ -2206,9 +2234,37 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
                 "start": 0,
                 "zielVon": 4095,
                 "zielBis": 4095,
-                "erklaerung": "Die gesamte vorgegebene Übungsfläche ist ohne offene Fehlstelle bearbeitet.",
+                "erklaerung": "Die Kelle muss alle zwölf Felder erreichen.",
                 "steuerung": "maske",
                 "spalten": 4
+              },
+              {
+                "id": "haftgrund",
+                "label": "Untergrund beim Aufziehen",
+                "einheit": "",
+                "min": 0,
+                "max": 15,
+                "schritt": 1,
+                "start": 0,
+                "zielVon": 15,
+                "zielBis": 15,
+                "erklaerung": "Die vier Eckstellen müssen beim Auftragen frei von losen Teilen sein.",
+                "steuerung": "maske",
+                "spalten": 2
+              },
+              {
+                "id": "haftprobe",
+                "label": "Haftprobe am Modell",
+                "einheit": "",
+                "min": 0,
+                "max": 1,
+                "schritt": 1,
+                "start": 0,
+                "zielVon": 1,
+                "zielBis": 1,
+                "erklaerung": "Prüfe die geschlossene Fläche nach jeder Ausbesserung erneut.",
+                "steuerung": "schalter",
+                "spalten": 2
               },
               {
                 "id": "begruendung",

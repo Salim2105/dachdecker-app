@@ -271,6 +271,7 @@ function AktivesSpiel({ definition, onKatalog, sperre }: { definition: Lernspiel
               const aktuell=ref.current;
               if(aktiv.current && aktuell && aktuell.id===stand.id && aktuell.auftragIndex===stand.auftragIndex && !beschaeftigt.current && !deaktiviert) speichern(merkeKamera(aktuell,k));
             }}
+            putzgrund={Number(stand.antworten[d.auftraege[0].id]?.werte.sauber ?? 0)}
             key={stand.id + ":" + auftrag.id + ":" + neustart} variante={v} antwort={antwort} ausgewaehlt={selected} onAuswahl={id => { if (!deaktiviert) setAusgewaehlt(id); }} onAktion={aktion} bewertung={eigenprobe ? null : bewertung} testSignal={testSignal} reduziert={reduziert} onVorschau={() => !!ref.current && !deaktiviert && (d.id==="lf07-regen" && stand.auftragIndex===7 || speichern(spielHilfe(ref.current, "funktionstest")))}/>
         </div>
         {d.id==="lf07-regen" && <p className={styles.klein}>Plan {stand.variante + 1} von 3 · Dein Werkstück bleibt beim Wechsel erhalten. Für Berechnungen gelten die Planmaße. Die Darstellung ist verkürzt.</p>}

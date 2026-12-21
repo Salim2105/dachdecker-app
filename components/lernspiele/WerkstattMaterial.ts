@@ -57,6 +57,8 @@ export const musterKarten = {
   laengsholz: struktur((u, v, korn) => maserung(v, u, korn), 0.58),
   ton: struktur((u, v, korn) =>
     0.8 + 0.17 * korn + 0.05 * welle(v + welle(u)) - (korn < 0.028 ? 0.23 : 0)),
+  putz: struktur((u,v,korn) =>
+    .82 + .16*korn + .019*welle(5*v + .21*welle(u)) + .014*welle(19*v - u) - (korn < .045 ? .28 : 0)),
   moertel: struktur((u, v, korn) =>
     0.73 + 0.23 * korn + 0.06 * welle(3 * u - welle(2 * v)) - (korn < 0.06 ? 0.33 : 0)),
   schiefer: struktur((u, v, korn) => {

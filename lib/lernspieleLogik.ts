@@ -107,6 +107,7 @@ export function spielAntwortVollstaendig(v: SpielVariante, antwort: SpielAntwort
   if (!validSpielAntwort(v, antwort)) return false;
   switch (v.art) {
     case "praxis":
+      if (v.modell === "lf06" && "haftprobe" in antwort.werte && antwort.werte.haftprobe !== "1") return false;
       if (v.modell==="lf05" && v.station===0 && v.felder[0].max!==85 &&
           anrissMm(antwort.werte.anriss,brettlaenge(v))===null) return false;
       if (v.modell==="lf05" && "schnittmass" in antwort.werte && !Number(antwort.werte.schnittmass)) return false;

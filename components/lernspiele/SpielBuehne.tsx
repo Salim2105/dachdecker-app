@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { SpielBuehneProps } from "@/lib/lernspieleTypen";
+import { feldnummern } from "@/lib/lf06Putz";
 import { anrissMm, brettlaenge, schnitt, FUGE_MM } from "@/lib/lf05Holz";
 import { ziegelprobe } from "@/lib/lf02Deckfeld";
 import { HALTELINIE, verkehrsstand, type Vorrang } from "@/lib/lf01Einweisen";
@@ -196,7 +197,7 @@ export function SpielBuehne(props: SpielBuehneProps) {
       {status === "3d" && <div className={styles.cameraButtons} aria-label="Kamera"><button type="button" onClick={()=>aendern("perspektive")} aria-pressed={kamera==="perspektive"} title="Baustelle aus der Perspektive">◈ <span>Perspektive</span></button><button type="button" onClick={()=>aendern("plan")} aria-pressed={kamera==="plan"} title="Baustelle von oben">▦ <span>Von oben</span></button>{rinne && <button type="button" onClick={()=>aendern("traufseite")} aria-pressed={kamera==="traufseite"} title="Von der Traufe" aria-label="Von der Traufe">▤ <span>Traufe</span></button>}
         {holz?.station===2 && <button type="button" aria-label="Auflager von vorne" aria-pressed={kamera==="traufseite"} onClick={()=>aendern("traufseite")}>▤ <span>Vorne</span></button>}
         {beton===0 && <button type="button" aria-label="Betonschnitt von vorne" aria-pressed={kamera==="traufseite"} onClick={()=>aendern("traufseite")}>▤ <span>Schnitt</span></button>}
-        {(mauer===0||mauer===2) && <button type="button" aria-label="Wand von vorne" aria-pressed={kamera==="traufseite"} onClick={()=>aendern("traufseite")}>▤ <span>Vorne</span></button>}
+        {(mauer===0||mauer===2||(props.variante.art==="praxis" && props.variante.modell==="lf06" && props.variante.station<2)) && <button type="button" aria-label="Wand von vorne" aria-pressed={kamera==="traufseite"} onClick={()=>aendern("traufseite")}>▤ <span>Vorne</span></button>}
         <button type="button" onClick={()=>aendern("perspektive")} title="Kamera zurücksetzen" aria-label="Kamera zurücksetzen">↺</button></div>}
     </div>
     {status==="3d" && <div className={styles.blicke} role="group" aria-label="Ansicht anpassen">
@@ -214,6 +215,13 @@ export function SpielBuehne(props: SpielBuehneProps) {
     {status==="3d"&&<label className={styles.labelToggle}><input type="checkbox" checked={beschriftungen} onChange={e=>setBeschriftungen(e.target.checked)}/> {verkehr ? "Markierungen auch beim Einweisen anzeigen" : "Erklärschilder im Modell anzeigen"} <small>{verkehr ? "Zum Umsetzen kannst du jederzeit die Flächen unter „Meine Lösung“ verwenden." : "Beim Drehen und Zoomen ausgeblendet. Feldnummern stehen zusätzlich an den Werkzeugen."}</small></label>}
     <div className={styles.playback} aria-label="Funktionstest steuern">
       <p role="status">{wartet ? "Einweisen · zweite Freigabe steht aus" : pausiert ? "Pause · dein Ablauf bleibt an dieser Stelle" : props.variante.art==="praxis" ? props.variante.schritte[Math.min(3,Math.floor(fortschritt*4))].titel : spielAblaufPhase(fortschritt)}</p>
+      {props.variante.art==="praxis" && props.variante.modell==="lf06" && props.variante.station===2 &&
+        <p className={styles.verkehr} role="status">Putzdicke {profil.dicke} mm · Der Schnitt ist überhöht. Verschiebe die grüne Messbacke. Die schwarzen Teilstriche stehen für je 1 mm.</p>}
+      {"haftprobe" in profil && <p className={styles.verkehr} role="status">
+        {Number(profil.putz).toString(2).replaceAll("0", "").length} von 12 Feldern · {profil.haftprobe==="1" ?
+          profil.haftgrund==="15" ? "Alle vier Eckstellen halten im Modell." : "Schicht löst sich in Feld "+feldnummern(15 ^ Number(profil.haftgrund)).join(", ")+"." :
+          profil.putz==="4095" ? "Fläche geschlossen. Prüfe unten die Haftung." : "Ziehe das Plus über die Wand. Antippen wechselt zum Abnehmen."}
+      </p>}
       {holz?.station===0 && holz.felder[0]?.max!==85 && <p className={styles.verkehr} role="status">
         Brett {brettlaenge(holz)/10} cm · {marke===null ? "Prüfe deine Eingabe am Winkel." : "Anriss "+zahlText(marke/10)+" cm ab linker Kante · rechts bleiben vor dem Schnitt "+zahlText((brettlaenge(holz)-marke)/10)+" cm."}
       </p>}

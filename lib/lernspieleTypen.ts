@@ -85,6 +85,7 @@ export interface LernspielStand {
   nachErklaerung: boolean;
 }
 export interface SpielBuehneProps {
+  putzgrund?: number;
   kameraStand?: KameraStand;
   onKameraStand?: (k: KameraStand) => void;
   werkstueck?: import("./lernspieleRinne").RinnenSituation;

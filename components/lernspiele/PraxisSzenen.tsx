@@ -6,6 +6,7 @@ import { useRef, type MutableRefObject } from "react";
 import * as T from "three";
 import { bewehrung, BODEN, OBERKANTE, RADIUS, STAEBE, QUER, STUETZEN, EINSTICHE, nadelweg, rampenwert } from "@/lib/lf04Beton";
 import betonStyles from "./Beton.module.css";
+import { Putzwand } from "./Putzwand";
 import { Holzwerkstatt } from "./Holzwerkstatt";
 import { Moertelbett } from "./Moertelbett";
 import { RinnenGriff as ModellGriff } from "./RinnenGriff";
@@ -917,20 +918,30 @@ function HolzArchiv(p: PraxisProps) {
   );
 }
 function Putz(p: PraxisProps) {
+  const {gl}=useThree();
+  const dicke = n(p,"dicke",10);
+  const tiefe = .048*dicke;
   const s = p.variante.station;
   return (
     <>
       <Base />
-      <Block at={[0, 2, 0]} size={[5.7, 4, 0.4]} color="#9c9e93" struktur="moertel" />
-      {s === 0 ? (
+      <Block at={[0, 2, 0]} size={[5.7, 4, 0.4]} color="#9c9e93" struktur="putz" />
+      {"haftprobe" in p.antwort.werte ? <Putzwand p={p}/> : s === 0 ? (
         Array.from({ length: 4 }, (_, i) => (
+          <group key={i} position={[-1.98 + (i % 2) * 3.96, 3.28 - Math.floor(i / 2) * 2.56, 0]}>
           <Block
-            key={i}
-            at={[-1.4 + (i % 2) * 2.8, 1 + Math.floor(i / 2) * 2, 0.25]}
-            size={[1.7, 1.3, 0.1]}
-            color={has(p, "sauber", i) ? "#bdbbb0" : "#67685e"} struktur="moertel"
+            at={[0,0,.25]}
+            size={[1.30,1.26,.1]}
+            color={has(p, "sauber", i) ? "#bdbbb0" : "#554b41"} struktur="putz"
             click={() => bit(p, "sauber", i)}
           />
+          <Html center calculatePosition={(o,c)=>{
+            const v=new T.Vector3().setFromMatrixPosition(o.matrixWorld).project(c);
+            return [(v.x+1)*gl.domElement.clientWidth/2,(1-v.y)*gl.domElement.clientHeight/2];
+          }} position={[0,0,.32]} zIndexRange={[4,3]} style={{pointerEvents:"none"}}>
+            <span style={{display:"inline-block",whiteSpace:"nowrap",fontWeight:700,fontSize:13,color:"white",background:has(p,"sauber",i)?"#07614b":"#472b1f",borderRadius:6,padding:4}}>{i+1}{has(p,"sauber",i)?" ✓":""}</span>
+          </Html>
+          </group>
         ))
       ) : s === 1 ? (
         Array.from({ length: 12 }, (_, i) => (
@@ -946,18 +957,19 @@ function Putz(p: PraxisProps) {
       ) : (
         <>
           <Block
-            at={[0, 2, 0.35 + n(p, "dicke", 10) / 100]}
-            size={[5.7, 4, n(p, "dicke", 10) / 50]}
-            color="#e8d8bb" struktur="moertel"
+            at={[0,2,.2+tiefe/2]}
+            size={[5.7,4,tiefe]}
+            color="#f0d7b3" struktur="putz"
           />
-          <Rod a={[3.1, 0.3, 0.15]} b={[3.1, 3.7, 0.15]} color="#f6c84d" />
-          <Label at={[2.6, 4.5, 0.2]}>
-            Putz {n(p, "dicke")} mm · Schnitt überhöht
-          </Label>
-          <Tool p={p} kind="mass" a={[3, 1, 0.4]} b={[3, 3, 0.4]} />
+          <Block at={[3.04,1.7,.8]} size={[.09,.16,1.52]} color="#e8ac36"/>
+          {Array.from({length:26},(_,i)=><Block key={i} at={[3.1,1.79,.2+i*.048]}
+            size={[.02,i%5===0?.19:.09,.013]} color="#283441"/>)}
+          <Block at={[3,2,.18]} size={[.24,.55,.04]} color="#27333d"/>
+          <Block at={[3,2,.22+tiefe]} size={[.24,.55,.04]} color="#00786c"/>
+          <ModellGriff p={p} feld="dicke" ort={[3.12,2.26,.22+tiefe]} wert={dicke} achse={[0,0,1]}/>
         </>
       )}
-      {s < 2 && (
+      {s < 2 && !("haftprobe" in p.antwort.werte) && (
         <Tool p={p} kind="kelle" a={[-2, 1, 0.65]} b={[2, 3.4, 0.65]} />
       )}
     </>
@@ -1961,6 +1973,7 @@ function Wartung(p: PraxisProps) {
 }
 
 function Feldnummern(p: PraxisProps) {
+  if (p.variante.modell==="lf06" && (p.variante.station===0 || "haftprobe" in p.antwort.werte)) return null;
   return (
     <>
       {p.variante.felder
