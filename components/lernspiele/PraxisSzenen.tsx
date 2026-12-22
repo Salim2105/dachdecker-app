@@ -6,6 +6,7 @@ import { useRef, type MutableRefObject } from "react";
 import * as T from "three";
 import { bewehrung, BODEN, OBERKANTE, RADIUS, STAEBE, QUER, STUETZEN, EINSTICHE, nadelweg, rampenwert } from "@/lib/lf04Beton";
 import betonStyles from "./Beton.module.css";
+import { Daemmdach } from "./Daemmdach";
 import { Putzwand } from "./Putzwand";
 import { Holzwerkstatt } from "./Holzwerkstatt";
 import { Moertelbett } from "./Moertelbett";
@@ -996,6 +997,7 @@ function Channel({
   );
 }
 function Daemmung(p: PraxisProps) {
+  if (p.daemmplan) return <><Base/><Daemmdach p={p} plan={p.daemmplan}/></>;
   const s = p.variante.station,
     thick = n(p, "daemmstaerke", 18) / 100;
   return (
@@ -1973,6 +1975,7 @@ function Wartung(p: PraxisProps) {
 }
 
 function Feldnummern(p: PraxisProps) {
+  if (p.daemmplan) return null;
   if (p.variante.modell==="lf06" && (p.variante.station===0 || "haftprobe" in p.antwort.werte)) return null;
   return (
     <>

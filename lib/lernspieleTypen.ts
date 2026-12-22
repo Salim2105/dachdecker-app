@@ -85,6 +85,7 @@ export interface LernspielStand {
   nachErklaerung: boolean;
 }
 export interface SpielBuehneProps {
+  daemmplan?: { matten:number; band:number };
   putzgrund?: number;
   kameraStand?: KameraStand;
   onKameraStand?: (k: KameraStand) => void;

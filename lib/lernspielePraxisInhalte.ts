@@ -2953,11 +2953,11 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
   },
   {
     "id": "lf08-praxis",
-    "version": 3,
+    "version": 4,
     "lfId": "lf08",
     "art": "praxis",
     "titel": "Dämmung und Luftdichtheit im Dach",
-    "kurz": "Sparrengefache dämmen · Luftdichtheitsfugen schließen · Dämmstärke im Schnitt verändern",
+    "kurz": "Dämmmatten einpassen · Luftdichte Ebene abkleben · Eigenes Dach im Schnitt prüfen",
     "lernziel": "Du füllst Sparrengefache, schließt Luftdichtheitsfugen und vergleichst die Wirkung verschiedener Dämmstärken.",
     "minuten": 15,
     "einheitIds": [
@@ -2975,7 +2975,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf08-praxis-1-a",
             "art": "praxis",
             "titel": "Sparrengefache dämmen",
-            "auftrag": "Fülle die sechs offenen Gefache. Nicht gedämmte Stellen bleiben im Wärmetest als rote Wärmewege sichtbar.",
+            "auftrag": "Ziehe eine Matte am Plus in ein freies Gefach. Du kannst jedes Feld auch antippen. Prüfe, welche Lücken im Wärmetest auffallen.",
             "gegeben": [
               "Im vereinbarten Beispielaufbau werden alle sechs Gefache ohne ungeplante Lücken gedämmt."
             ],
@@ -2996,7 +2996,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
                 "start": 0,
                 "zielVon": 63,
                 "zielBis": 63,
-                "erklaerung": "Die sechs vorgesehenen Bereiche sind ohne ungeplante Dämmstofflücke geschlossen.",
+                "erklaerung": "Ein fehlendes Stück kann den Wärmestrom örtlich erhöhen. Prüfe alle sechs Bereiche des Modells.",
                 "steuerung": "maske",
                 "spalten": 3
               },
@@ -3044,7 +3044,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf08-praxis-1-b",
             "art": "praxis",
             "titel": "Sparrengefache dämmen",
-            "auftrag": "Fülle die sechs offenen Gefache. Nicht gedämmte Stellen bleiben im Wärmetest als rote Wärmewege sichtbar.",
+            "auftrag": "Ziehe eine Matte am Plus in ein freies Gefach. Du kannst jedes Feld auch antippen. Prüfe, welche Lücken im Wärmetest auffallen.",
             "gegeben": [
               "Im vereinbarten Beispielaufbau werden alle sechs Gefache ohne ungeplante Lücken gedämmt."
             ],
@@ -3065,7 +3065,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
                 "start": 0,
                 "zielVon": 63,
                 "zielBis": 63,
-                "erklaerung": "Die sechs vorgesehenen Bereiche sind ohne ungeplante Dämmstofflücke geschlossen.",
+                "erklaerung": "Ein fehlendes Stück kann den Wärmestrom örtlich erhöhen. Prüfe alle sechs Bereiche des Modells.",
                 "steuerung": "maske",
                 "spalten": 3
               },
@@ -3121,12 +3121,12 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf08-praxis-2-a",
             "art": "praxis",
             "titel": "Luftdichtheitsfugen schließen",
-            "auftrag": "Klebe die vier markierten Fugen ab. Die Luftströmungen gehen nur an geschlossenen Fugen zurück.",
+            "auftrag": "Führe die Rolle am Plus längs einer Fuge. Prüfe danach mit dem Lufttest, an welchen Abschnitten die Ebene noch offen ist. Die Dämmung aus Auftrag 1 bleibt im Dach.",
             "gegeben": [
-              "Die gezeigten vier Fugen sind im Schuldetail Teil der durchgehenden Luftdichtheitsschicht."
+              "Du blickst von der Raumseite auf eine eigene Luftdichtheitsebene. Die vier Fugen werden je in drei Abschnitten geprüft. Im Modell herrscht innen ein höherer Luftdruck als außen."
             ],
-            "hinweis": "Alle vier markierten Übergänge sind im Schuldetail geschlossen.",
-            "erklaerung": "Alle vier markierten Übergänge sind im Schuldetail geschlossen.",
+            "hinweis": "Pro Fuge gehören drei Abschnitte zusammen. Ziehe ohne Unterbrechung von einem Ende zum anderen. Die nummerierten Felder lassen sich einzeln ein- und ausschalten.",
+            "erklaerung": "Luft kann bei Druckunterschieden durch eine offene Fuge strömen, auch wenn dahinter Dämmstoff liegt. Eine geschlossene Fuge ersetzt ihrerseits keinen fehlenden Dämmstoff.",
             "modellgrenze": "Eigenes Schulmodell mit vorgegebenen Beispielmaßen. Schichtdicken und Bewegungen können zur Sichtbarkeit überhöht sein. Es ersetzt keine Montagezeichnung, Produktschulung, Arbeitsschutzmaßnahme oder praktische Ausführung.",
             "modell": "lf08",
             "station": 1,
@@ -3137,12 +3137,12 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
                 "label": "Fugen abkleben",
                 "einheit": "Felder",
                 "min": 0,
-                "max": 15,
+                "max": 4095,
                 "schritt": 1,
                 "start": 0,
-                "zielVon": 15,
-                "zielBis": 15,
-                "erklaerung": "Alle vier markierten Übergänge sind im Schuldetail geschlossen.",
+                "zielVon": 4095,
+                "zielBis": 4095,
+                "erklaerung": "Prüfe bei jeder der vier Fugen den oberen, mittleren und unteren Abschnitt. Die dritte Reihe liegt an der unteren Kante.",
                 "steuerung": "maske",
                 "spalten": 4
               },
@@ -3190,12 +3190,12 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf08-praxis-2-b",
             "art": "praxis",
             "titel": "Luftdichtheitsfugen schließen",
-            "auftrag": "Klebe die vier markierten Fugen ab. Die Luftströmungen gehen nur an geschlossenen Fugen zurück.",
+            "auftrag": "Führe die Rolle am Plus längs einer Fuge. Prüfe danach mit dem Lufttest, an welchen Abschnitten die Ebene noch offen ist. Die Dämmung aus Auftrag 1 bleibt im Dach.",
             "gegeben": [
-              "Die gezeigten vier Fugen sind im Schuldetail Teil der durchgehenden Luftdichtheitsschicht."
+              "Du blickst von der Raumseite auf eine eigene Luftdichtheitsebene. Die vier Fugen werden je in drei Abschnitten geprüft. Im Modell herrscht innen ein höherer Luftdruck als außen."
             ],
-            "hinweis": "Alle vier markierten Übergänge sind im Schuldetail geschlossen.",
-            "erklaerung": "Alle vier markierten Übergänge sind im Schuldetail geschlossen.",
+            "hinweis": "Pro Fuge gehören drei Abschnitte zusammen. Ziehe ohne Unterbrechung von einem Ende zum anderen. Die nummerierten Felder lassen sich einzeln ein- und ausschalten.",
+            "erklaerung": "Luft kann bei Druckunterschieden durch eine offene Fuge strömen, auch wenn dahinter Dämmstoff liegt. Eine geschlossene Fuge ersetzt ihrerseits keinen fehlenden Dämmstoff.",
             "modellgrenze": "Eigenes Schulmodell mit vorgegebenen Beispielmaßen. Schichtdicken und Bewegungen können zur Sichtbarkeit überhöht sein. Es ersetzt keine Montagezeichnung, Produktschulung, Arbeitsschutzmaßnahme oder praktische Ausführung.",
             "modell": "lf08",
             "station": 1,
@@ -3206,12 +3206,12 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
                 "label": "Fugen abkleben",
                 "einheit": "Felder",
                 "min": 0,
-                "max": 15,
+                "max": 4095,
                 "schritt": 1,
                 "start": 0,
-                "zielVon": 15,
-                "zielBis": 15,
-                "erklaerung": "Alle vier markierten Übergänge sind im Schuldetail geschlossen.",
+                "zielVon": 4095,
+                "zielBis": 4095,
+                "erklaerung": "Prüfe bei jeder der vier Fugen den oberen, mittleren und unteren Abschnitt. Die dritte Reihe liegt an der unteren Kante.",
                 "steuerung": "maske",
                 "spalten": 4
               },
@@ -3267,13 +3267,13 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf08-praxis-3-a",
             "art": "praxis",
             "titel": "Dämmstärke im Schnitt verändern",
-            "auftrag": "Verändere die Dämmstärke und beobachte den eingeblendeten U-Wert des vereinfachten Rechenmodells.",
+            "auftrag": "Verschiebe die Messmarke am Schnitt auf die berechnete Dicke. Vergleiche den Rechenwert der ungestörten Schicht mit den offenen Stellen in deinem Dach.",
             "gegeben": [
               "Gesamte Modellhöhe im Schnitt: 22 cm; davon entfallen 4 cm auf die hier nicht gerechnete Hilfsebene. Bestimme die Dämmstärke. Für den vereinfachten U-Wert gelten λ = 0,035 W/(m·K) und Rsi + Rse = 0,17 m²K/W."
             ],
             "hinweis": "Die eingegebene Dicke folgt dem Beispielplan. U = 1 / (0,17 + d/0,035) im ausdrücklich vereinfachten Modell.",
             "erklaerung": "Die eingegebene Dicke folgt dem Beispielplan. U = 1 / (0,17 + d/0,035) im ausdrücklich vereinfachten Modell.",
-            "modellgrenze": "Eigenes Schulmodell mit vorgegebenen Beispielmaßen. Schichtdicken und Bewegungen können zur Sichtbarkeit überhöht sein. Es ersetzt keine Montagezeichnung, Produktschulung, Arbeitsschutzmaßnahme oder praktische Ausführung.",
+            "modellgrenze": "Eindimensionales Schulmodell einer homogenen Dämmschicht. Der angezeigte U-Wert gilt nur für diese Rechenschicht mit den vorgegebenen Übergangswiderständen. Holzanteile, Fehlstellen und Luftströmungen werden nicht eingerechnet. Kein Nachweis des gesamten Dachs.",
             "modell": "lf08",
             "station": 2,
             "dauer": 12,
@@ -3336,13 +3336,13 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf08-praxis-3-b",
             "art": "praxis",
             "titel": "Dämmstärke im Schnitt verändern",
-            "auftrag": "Verändere die Dämmstärke und beobachte den eingeblendeten U-Wert des vereinfachten Rechenmodells.",
+            "auftrag": "Verschiebe die Messmarke am Schnitt auf die berechnete Dicke. Vergleiche den Rechenwert der ungestörten Schicht mit den offenen Stellen in deinem Dach.",
             "gegeben": [
               "Gesamte Modellhöhe im Schnitt: 24 cm; davon entfallen 4 cm auf die hier nicht gerechnete Hilfsebene. Bestimme die Dämmstärke. Für den vereinfachten U-Wert gelten λ = 0,035 W/(m·K) und Rsi + Rse = 0,17 m²K/W."
             ],
             "hinweis": "Die eingegebene Dicke folgt dem Beispielplan. U = 1 / (0,17 + d/0,035) im ausdrücklich vereinfachten Modell.",
             "erklaerung": "Die eingegebene Dicke folgt dem Beispielplan. U = 1 / (0,17 + d/0,035) im ausdrücklich vereinfachten Modell.",
-            "modellgrenze": "Eigenes Schulmodell mit vorgegebenen Beispielmaßen. Schichtdicken und Bewegungen können zur Sichtbarkeit überhöht sein. Es ersetzt keine Montagezeichnung, Produktschulung, Arbeitsschutzmaßnahme oder praktische Ausführung.",
+            "modellgrenze": "Eindimensionales Schulmodell einer homogenen Dämmschicht. Der angezeigte U-Wert gilt nur für diese Rechenschicht mit den vorgegebenen Übergangswiderständen. Holzanteile, Fehlstellen und Luftströmungen werden nicht eingerechnet. Kein Nachweis des gesamten Dachs.",
             "modell": "lf08",
             "station": 2,
             "dauer": 12,

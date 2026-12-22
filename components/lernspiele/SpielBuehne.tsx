@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { SpielBuehneProps } from "@/lib/lernspieleTypen";
+import { daemmprobe, modellU } from "@/lib/lf08Daemmung";
 import { feldnummern } from "@/lib/lf06Putz";
 import { anrissMm, brettlaenge, schnitt, FUGE_MM } from "@/lib/lf05Holz";
 import { ziegelprobe } from "@/lib/lf02Deckfeld";
@@ -150,6 +151,8 @@ export function SpielBuehne(props: SpielBuehneProps) {
   const plan = rinne && schulplan(rinne);
   const prueflauf = plan && rinne?.station === 7;
   const profil = props.antwort.werte;
+  const daemmstatus = props.daemmplan && daemmprobe(props.daemmplan.matten, props.daemmplan.band);
+  const uWert = modellU(Number(profil.daemmstaerke?.replace(",", ".")));
   const montageHinweis = profil.profil==="1" || profil.profil==="3" ? "Das Profil bleibt auf dem Bock. Vergleiche Form und Länge mit den Haltern."
     : Number(profil.winkel?.replace(",", ".")) !== 0 || !profil.winkel?.trim()
     ? "Profil mit ← und → am Griff oder mit dem Regler drehen. Beim Drehen löst du die Montage."
@@ -222,6 +225,16 @@ export function SpielBuehne(props: SpielBuehneProps) {
           profil.haftgrund==="15" ? "Alle vier Eckstellen halten im Modell." : "Schicht löst sich in Feld "+feldnummern(15 ^ Number(profil.haftgrund)).join(", ")+"." :
           profil.putz==="4095" ? "Fläche geschlossen. Prüfe unten die Haftung." : "Ziehe das Plus über die Wand. Antippen wechselt zum Abnehmen."}
       </p>}
+      {daemmstatus && props.variante.art==="praxis" && <div role="status" className={styles.verkehr}>
+        {props.variante.station===0 ? <strong>Matten am Plus ins Gefach ziehen · {6-daemmstatus.luecken.length} von 6 eingesetzt</strong>
+          : props.variante.station===1 ? <strong>Klebeband längs der Fuge ziehen · {12-daemmstatus.lecks.length} von 12 Abschnitten geschlossen</strong>
+          : <strong>{uWert===null ? "Prüfe die Dämmstärke." : "U-Wert der ungestörten Schicht · "+uWert.toFixed(3).replace(".",",")+" W/(m²·K)"}</strong>}
+        <br/>{daemmstatus.luecken.length ? "Dämmstoff fehlt in Feld "+daemmstatus.luecken.join(", ")+".":"Alle Dämmfelder sind gefüllt."}
+        {props.variante.station>0 && <><br/>{daemmstatus.lecks.length ? "Offene Fugenabschnitte · "+daemmstatus.lecks.join(", ") : "Alle vier Fugen sind im Modell geschlossen."}</>}
+        {props.variante.station===2 && <><br/>Die Folie ist zur Ansicht abgerückt. Orange zeigt fehlenden Dämmstoff, Blau offene Luftwege.
+          {daemmstatus.offen.length>0 && <span> Prüfe Fuge {daemmstatus.offen.join(", ")} in Auftrag 2.</span>}
+          {daemmstatus.luecken.length>0 && <span> Ergänze die Matten in Auftrag 1.</span>}</>}
+      </div>}
       {holz?.station===0 && holz.felder[0]?.max!==85 && <p className={styles.verkehr} role="status">
         Brett {brettlaenge(holz)/10} cm · {marke===null ? "Prüfe deine Eingabe am Winkel." : "Anriss "+zahlText(marke/10)+" cm ab linker Kante · rechts bleiben vor dem Schnitt "+zahlText((brettlaenge(holz)-marke)/10)+" cm."}
       </p>}
