@@ -225,6 +225,13 @@ export function SpielBuehne(props: SpielBuehneProps) {
           profil.haftgrund==="15" ? "Alle vier Eckstellen halten im Modell." : "Schicht löst sich in Feld "+feldnummern(15 ^ Number(profil.haftgrund)).join(", ")+"." :
           profil.putz==="4095" ? "Fläche geschlossen. Prüfe unten die Haftung." : "Ziehe das Plus über die Wand. Antippen wechselt zum Abnehmen."}
       </p>}
+      {props.schieferplan && props.variante.art==="praxis" && <div role="status" className={styles.verkehr}>
+        <strong>{props.schieferplan.richtung===1 ? "Deckrichtung rechts" : props.schieferplan.richtung===-1 ? "Deckrichtung links" : "Wähle die Deckrichtung in Auftrag 1."}</strong>
+        {props.variante.station>0 && <span> · Gebinde {props.schieferplan.winkel}° zur Bezugslinie</span>}
+        {props.variante.station===0 ? <><br/>Der Pfeil gibt die Reihenfolge der Steine an. Blau zeigt den Wasserlauf im Modell.</> :
+          props.variante.station===1 ? <><br/>Die helle Linie entspricht den 4° im Plan. Ziehe den gelben Arm zur gewünschten Steigung.</> :
+          <><br/>Markierung · x {profil.nagelx} von links · y {profil.nagely} von unten. Der obere Bereich wird beim Test überdeckt.</>}
+      </div>}
       {daemmstatus && props.variante.art==="praxis" && <div role="status" className={styles.verkehr}>
         {props.variante.station===0 ? <strong>Matten am Plus ins Gefach ziehen · {6-daemmstatus.luecken.length} von 6 eingesetzt</strong>
           : props.variante.station===1 ? <strong>Klebeband längs der Fuge ziehen · {12-daemmstatus.lecks.length} von 12 Abschnitten geschlossen</strong>

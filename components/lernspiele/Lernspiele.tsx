@@ -1,5 +1,6 @@
 "use client";
 
+import { richtungImPlan } from "@/lib/lf09Schiefer";
 import { gueltigerEinstieg } from "@/lib/spielpfad";
 import { SpielEingang, Spielpfad } from "./Spielpfad";
 import Image from "next/image";
@@ -271,6 +272,10 @@ function AktivesSpiel({ definition, onKatalog, sperre }: { definition: Lernspiel
               const aktuell=ref.current;
               if(aktiv.current && aktuell && aktuell.id===stand.id && aktuell.auftragIndex===stand.auftragIndex && !beschaeftigt.current && !deaktiviert) speichern(merkeKamera(aktuell,k));
             }}
+            schieferplan={d.id==="lf09-praxis" && d.version>=4 ? {
+              richtung:richtungImPlan(stand.antworten[d.auftraege[0].id]?.werte.richtung ?? ""),
+              winkel:Number(stand.antworten[d.auftraege[1].id]?.werte.steigung?.replace(",", ".") ?? 0),
+            } : undefined}
             daemmplan={d.id==="lf08-praxis" && d.version>=4 ? {
               matten:Number(stand.antworten[d.auftraege[0].id]?.werte.daemmung ?? 0),
               band:Number(stand.antworten[d.auftraege[1].id]?.werte.luftdicht ?? 0),

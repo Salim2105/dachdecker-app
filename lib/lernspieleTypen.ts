@@ -58,6 +58,7 @@ export interface LernspielDefinition {
 }
 export interface SpielAntwort { platzierung: Record<string, string>; auswahl: string[]; werte: Record<string, string> }
 export type SpielAktion =
+  | { typ: "schieferTaste"; taste: string }
   | { typ: "rinneDrehen"; schritt: -45 | 45 }
   | { typ: "platzieren"; objektId: string; zielId: string }
   | { typ: "auswahl"; id: string }
@@ -85,6 +86,7 @@ export interface LernspielStand {
   nachErklaerung: boolean;
 }
 export interface SpielBuehneProps {
+  schieferplan?: { richtung:number; winkel:number };
   daemmplan?: { matten:number; band:number };
   putzgrund?: number;
   kameraStand?: KameraStand;

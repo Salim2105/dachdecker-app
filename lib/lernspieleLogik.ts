@@ -1,3 +1,4 @@
+import { nagelpunkt } from "@/lib/lf09Schiefer";
 import { anrissMm, brettlaenge } from "@/lib/lf05Holz";
 import { PRAXIS_MODELLE } from "@/lib/lernspieleTypen";
 import type {
@@ -91,6 +92,27 @@ export function spielAktion(v: SpielVariante, antwort: SpielAntwort, aktion: Spi
     } else r.auswahl.push(aktion.id);
   } else if (aktion.typ === "wert" && felder(v).includes(aktion.feld) && typeof aktion.wert === "string" && aktion.wert.length <= 200) {
     r.werte[aktion.feld] = aktion.wert;
+  } else if (aktion.typ === "schieferTaste" && v.art === "praxis" && v.modell === "lf09") {
+    // Tastendrücke können vor dem nächsten Frame eintreffen. Der gespeicherte
+    // Entwurf ist die gemeinsame Grundlage für Modell und Eingabefelder.
+    const t = aktion.taste;
+    const dx = t==="ArrowRight" ? 1 : t==="ArrowLeft" ? -1 : 0;
+    const dy = t==="ArrowUp" ? 1 : t==="ArrowDown" ? -1 : 0;
+    if (v.station === 1 && (dx || dy || t==="Home" || t==="End")) {
+      const wert = dezimal(r.werte.steigung) ?? 0;
+      r.werte.steigung = String(t==="Home" ? 0 : t==="End" ? 25 : Math.max(0, Math.min(25, wert+dx+dy)));
+    } else if (v.station === 2 && (dx || dy)) {
+      const x = (dezimal(r.werte.nagelx) ?? 50) + dx*5;
+      const y = (dezimal(r.werte.nagely) ?? 30) + dy*5;
+      if (nagelpunkt(x,y)) {
+        r.werte.nagelx = String(x);
+        r.werte.nagely = String(y);
+      }
+    }
+  } else if (aktion.typ === "punkt" && v.art === "praxis" && v.modell === "lf09" &&
+      v.station === 2 && nagelpunkt(aktion.x, aktion.y)) {
+    r.werte.nagelx = String(aktion.x);
+    r.werte.nagely = String(aktion.y);
   } else if (aktion.typ === "punkt" && v.art === "winkel" && endlich(aktion.x) && endlich(aktion.y)) {
     r.werte.x = String(aktion.x); r.werte.y = String(aktion.y);
   }

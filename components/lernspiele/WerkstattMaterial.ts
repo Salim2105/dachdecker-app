@@ -61,6 +61,8 @@ export const musterKarten = {
     .82 + .16*korn + .019*welle(5*v + .21*welle(u)) + .014*welle(19*v - u) - (korn < .045 ? .28 : 0)),
   moertel: struktur((u, v, korn) =>
     0.73 + 0.23 * korn + 0.06 * welle(3 * u - welle(2 * v)) - (korn < 0.06 ? 0.33 : 0)),
+  schieferplatte: struktur((u,v,korn) =>
+    .78 + .16*korn + .035*welle(6*v+2*u + .14*welle(2*u)) + .045*welle(27*v+8*u+.3*welle(3*u))),
   schiefer: struktur((u, v, korn) => {
     const schicht = 6 * v + 2 * u + 0.13 * welle(3 * u) + 0.31 * welle(u - 2 * v);
     return 0.77 + 0.07 * welle(schicht) + 0.13 * korn + 0.12 * welle(4 * schicht);

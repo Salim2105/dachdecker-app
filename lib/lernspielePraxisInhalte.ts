@@ -3407,11 +3407,11 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
   },
   {
     "id": "lf09-praxis",
-    "version": 3,
+    "version": 4,
     "lfId": "lf09",
     "art": "praxis",
     "titel": "Schiefer decken und richtig befestigen",
-    "kurz": "Deckrichtung am Schieferfeld wählen · Gebindesteigung einstellen · Befestigungspunkt im geschützten Bereich setzen",
+    "kurz": "Seitendeckung wechseln · Gebinde nach Plan drehen · Befestigung auf der Schablone setzen",
     "lernziel": "Du veränderst Deckrichtung und Gebindesteigung und setzt eine Befestigung im geschützten Bereich.",
     "minuten": 15,
     "einheitIds": [
@@ -3431,13 +3431,13 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf09-praxis-1-a",
             "art": "praxis",
             "titel": "Deckrichtung am Schieferfeld wählen",
-            "auftrag": "Wechsle die Deckrichtung. Die seitlichen Überdeckungen drehen sich sichtbar mit.",
+            "auftrag": "Tippe den Richtungspfeil an. Vergleiche an den Kanten, welcher Stein auf seinem Nachbarn liegt. Folge der Deckrichtung aus dem Plan.",
             "gegeben": [
               "Der Deckplan dieses Schulmodells verlangt die Richtung nach rechts."
             ],
             "hinweis": "Die Elemente folgen der ausdrücklich vorgegebenen Deckrichtung.",
             "erklaerung": "Die Elemente folgen der ausdrücklich vorgegebenen Deckrichtung.",
-            "modellgrenze": "Eigenes Schulmodell mit vorgegebenen Beispielmaßen. Schichtdicken und Bewegungen können zur Sichtbarkeit überhöht sein. Es ersetzt keine Montagezeichnung, Produktschulung, Arbeitsschutzmaßnahme oder praktische Ausführung.",
+            "modellgrenze": "Vereinfachte Übung an einem rechteckigen Deckschema. Richtung, Winkel und die normierte Lage eines einzelnen Punkts stammen aus dem Schulplan. Die Überdeckung im Modell ist keine Vorgabe für eine reale Deckart oder die Zahl und Lage der Befestiger.",
             "modell": "lf09",
             "station": 0,
             "dauer": 12,
@@ -3452,7 +3452,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
                 "start": -1,
                 "zielVon": 1,
                 "zielBis": 1,
-                "erklaerung": "Die Elemente folgen der ausdrücklich vorgegebenen Deckrichtung.",
+                "erklaerung": "Die Deckrichtung ergibt sich hier aus dem Plan. Die folgende Platte liegt im Schulmodell jeweils auf dem Rand der vorigen.",
                 "steuerung": "regler",
                 "spalten": 3
               },
@@ -3491,7 +3491,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
               },
               {
                 "titel": "Wasserweg verfolgen",
-                "erklaerung": ""
+                "erklaerung": "Die blauen Tropfen folgen dem Gefälle zur unteren Kante. Die Verlegerichtung ist kein Pfeil für den Wasserlauf."
               }
             ],
             "verstehen": "Deckrichtung und Überdeckungen gehören zur gewählten Deckart und zum konkreten Deckschema."
@@ -3500,13 +3500,13 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf09-praxis-1-b",
             "art": "praxis",
             "titel": "Deckrichtung am Schieferfeld wählen",
-            "auftrag": "Wechsle die Deckrichtung. Die seitlichen Überdeckungen drehen sich sichtbar mit.",
+            "auftrag": "Tippe den Richtungspfeil an. Vergleiche an den Kanten, welcher Stein auf seinem Nachbarn liegt. Folge der Deckrichtung aus dem Plan.",
             "gegeben": [
               "Der Deckplan dieses Schulmodells verlangt die Richtung nach links."
             ],
             "hinweis": "Die Elemente folgen der ausdrücklich vorgegebenen Deckrichtung.",
             "erklaerung": "Die Elemente folgen der ausdrücklich vorgegebenen Deckrichtung.",
-            "modellgrenze": "Eigenes Schulmodell mit vorgegebenen Beispielmaßen. Schichtdicken und Bewegungen können zur Sichtbarkeit überhöht sein. Es ersetzt keine Montagezeichnung, Produktschulung, Arbeitsschutzmaßnahme oder praktische Ausführung.",
+            "modellgrenze": "Vereinfachte Übung an einem rechteckigen Deckschema. Richtung, Winkel und die normierte Lage eines einzelnen Punkts stammen aus dem Schulplan. Die Überdeckung im Modell ist keine Vorgabe für eine reale Deckart oder die Zahl und Lage der Befestiger.",
             "modell": "lf09",
             "station": 0,
             "dauer": 12,
@@ -3521,7 +3521,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
                 "start": 1,
                 "zielVon": -1,
                 "zielBis": -1,
-                "erklaerung": "Die Elemente folgen der ausdrücklich vorgegebenen Deckrichtung.",
+                "erklaerung": "Die Deckrichtung ergibt sich hier aus dem Plan. Die folgende Platte liegt im Schulmodell jeweils auf dem Rand der vorigen.",
                 "steuerung": "regler",
                 "spalten": 3
               },
@@ -3560,7 +3560,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
               },
               {
                 "titel": "Wasserweg verfolgen",
-                "erklaerung": ""
+                "erklaerung": "Die blauen Tropfen folgen dem Gefälle zur unteren Kante. Die Verlegerichtung ist kein Pfeil für den Wasserlauf."
               }
             ],
             "verstehen": "Deckrichtung und Überdeckungen gehören zur gewählten Deckart und zum konkreten Deckschema."
@@ -3577,13 +3577,13 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf09-praxis-2-a",
             "art": "praxis",
             "titel": "Gebindesteigung einstellen",
-            "auftrag": "Verändere die Gebindesteigung und verfolge die Reihenlinie über die Dachfläche.",
+            "auftrag": "Ziehe den Griff am Ende der gelben Linie. Die Bezugslinie des Plans liegt auf dem Tisch waagerecht. Stelle die Differenz der Planwinkel ein.",
             "gegeben": [
               "Die Bezugslinie im Deckplan steht bei 4°, die Gebindelinie bei 14°. Stelle die Winkeldifferenz ein."
             ],
-            "hinweis": "Die Reihen folgen dem vorgegebenen Deckschema; das Maß ist keine allgemeine Vorgabe für jede Deckart.",
+            "hinweis": "Die helle Linie ist dein Nullpunkt. Ziehe den gelben Arm nach oben oder nutze die Pfeiltasten. Die Deckrichtung stammt aus Auftrag 1.",
             "erklaerung": "Die Reihen folgen dem vorgegebenen Deckschema; das Maß ist keine allgemeine Vorgabe für jede Deckart.",
-            "modellgrenze": "Eigenes Schulmodell mit vorgegebenen Beispielmaßen. Schichtdicken und Bewegungen können zur Sichtbarkeit überhöht sein. Es ersetzt keine Montagezeichnung, Produktschulung, Arbeitsschutzmaßnahme oder praktische Ausführung.",
+            "modellgrenze": "Vereinfachte Übung an einem rechteckigen Deckschema. Richtung, Winkel und die normierte Lage eines einzelnen Punkts stammen aus dem Schulplan. Die Überdeckung im Modell ist keine Vorgabe für eine reale Deckart oder die Zahl und Lage der Befestiger.",
             "modell": "lf09",
             "station": 1,
             "dauer": 12,
@@ -3598,7 +3598,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
                 "start": 0,
                 "zielVon": 10,
                 "zielBis": 10,
-                "erklaerung": "Die Reihen folgen dem vorgegebenen Deckschema; das Maß ist keine allgemeine Vorgabe für jede Deckart.",
+                "erklaerung": "Entscheidend ist der Unterschied beider Planwinkel. Die Werte gelten für dieses Rechenbeispiel.",
                 "steuerung": "regler",
                 "spalten": 3
               },
@@ -3646,13 +3646,13 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf09-praxis-2-b",
             "art": "praxis",
             "titel": "Gebindesteigung einstellen",
-            "auftrag": "Verändere die Gebindesteigung und verfolge die Reihenlinie über die Dachfläche.",
+            "auftrag": "Ziehe den Griff am Ende der gelben Linie. Die Bezugslinie des Plans liegt auf dem Tisch waagerecht. Stelle die Differenz der Planwinkel ein.",
             "gegeben": [
               "Die Bezugslinie im Deckplan steht bei 4°, die Gebindelinie bei 19°. Stelle die Winkeldifferenz ein."
             ],
-            "hinweis": "Die Reihen folgen dem vorgegebenen Deckschema; das Maß ist keine allgemeine Vorgabe für jede Deckart.",
+            "hinweis": "Die helle Linie ist dein Nullpunkt. Ziehe den gelben Arm nach oben oder nutze die Pfeiltasten. Die Deckrichtung stammt aus Auftrag 1.",
             "erklaerung": "Die Reihen folgen dem vorgegebenen Deckschema; das Maß ist keine allgemeine Vorgabe für jede Deckart.",
-            "modellgrenze": "Eigenes Schulmodell mit vorgegebenen Beispielmaßen. Schichtdicken und Bewegungen können zur Sichtbarkeit überhöht sein. Es ersetzt keine Montagezeichnung, Produktschulung, Arbeitsschutzmaßnahme oder praktische Ausführung.",
+            "modellgrenze": "Vereinfachte Übung an einem rechteckigen Deckschema. Richtung, Winkel und die normierte Lage eines einzelnen Punkts stammen aus dem Schulplan. Die Überdeckung im Modell ist keine Vorgabe für eine reale Deckart oder die Zahl und Lage der Befestiger.",
             "modell": "lf09",
             "station": 1,
             "dauer": 12,
@@ -3667,7 +3667,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
                 "start": 0,
                 "zielVon": 15,
                 "zielBis": 15,
-                "erklaerung": "Die Reihen folgen dem vorgegebenen Deckschema; das Maß ist keine allgemeine Vorgabe für jede Deckart.",
+                "erklaerung": "Entscheidend ist der Unterschied beider Planwinkel. Die Werte gelten für dieses Rechenbeispiel.",
                 "steuerung": "regler",
                 "spalten": 3
               },
@@ -3723,13 +3723,13 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf09-praxis-3-a",
             "art": "praxis",
             "titel": "Befestigungspunkt im geschützten Bereich setzen",
-            "auftrag": "Verschiebe den Befestigungspunkt am Einzelstein. Die Schablone zeigt die im Schuldetail vorgesehene Lage.",
+            "auftrag": "Ziehe die Markierung auf dem vergrößerten Stein an die Planposition. Beachte die mitgedrehten Achsen. Prüfe mit der Deckschablone, ob die nächste Lage den Punkt schützt.",
             "gegeben": [
               "Die Schablone misst 100 Teile in beiden Richtungen. Der Befestigungspunkt liegt 65 Teile vom rechten Rand und 25 Teile von oben. Bestimme x von links und y von unten."
             ],
-            "hinweis": "Der Punkt liegt auf der eingezeichneten Schablonenmarke.",
+            "hinweis": "Die Skala zählt von der linken unteren Ecke aus. Ziehe die Abstände von rechts und von oben jeweils von 100 ab.",
             "erklaerung": "Der Punkt liegt auf der eingezeichneten Schablonenmarke. Die Befestigung liegt im vorgegebenen geschützten Bereich; die echte Deckart und Befestigung sind gesondert festzulegen.",
-            "modellgrenze": "Eigenes Schulmodell mit vorgegebenen Beispielmaßen. Schichtdicken und Bewegungen können zur Sichtbarkeit überhöht sein. Es ersetzt keine Montagezeichnung, Produktschulung, Arbeitsschutzmaßnahme oder praktische Ausführung.",
+            "modellgrenze": "Vereinfachte Übung an einem rechteckigen Deckschema. Richtung, Winkel und die normierte Lage eines einzelnen Punkts stammen aus dem Schulplan. Die Überdeckung im Modell ist keine Vorgabe für eine reale Deckart oder die Zahl und Lage der Befestiger.",
             "modell": "lf09",
             "station": 2,
             "dauer": 12,
@@ -3744,7 +3744,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
                 "start": 50,
                 "zielVon": 35,
                 "zielBis": 35,
-                "erklaerung": "Der Punkt liegt auf der eingezeichneten Schablonenmarke.",
+                "erklaerung": "Die x-Koordinate wird von links gemessen. Die Vorgabe von rechts musst du umrechnen.",
                 "steuerung": "regler",
                 "spalten": 3
               },
@@ -3758,7 +3758,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
                 "start": 30,
                 "zielVon": 75,
                 "zielBis": 75,
-                "erklaerung": "Die Befestigung liegt im vorgegebenen geschützten Bereich; die echte Deckart und Befestigung sind gesondert festzulegen.",
+                "erklaerung": "Die y-Koordinate wird von unten gemessen. Ein Punkt unter der Überdeckung kann trotzdem vom Planmaß abweichen.",
                 "steuerung": "regler",
                 "spalten": 3
               },
@@ -3806,13 +3806,13 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf09-praxis-3-b",
             "art": "praxis",
             "titel": "Befestigungspunkt im geschützten Bereich setzen",
-            "auftrag": "Verschiebe den Befestigungspunkt am Einzelstein. Die Schablone zeigt die im Schuldetail vorgesehene Lage.",
+            "auftrag": "Ziehe die Markierung auf dem vergrößerten Stein an die Planposition. Beachte die mitgedrehten Achsen. Prüfe mit der Deckschablone, ob die nächste Lage den Punkt schützt.",
             "gegeben": [
               "Die Schablone misst 100 Teile in beiden Richtungen. Der Befestigungspunkt liegt 35 Teile vom rechten Rand und 25 Teile von oben. Bestimme x von links und y von unten."
             ],
-            "hinweis": "Der Punkt liegt auf der eingezeichneten Schablonenmarke.",
+            "hinweis": "Die Skala zählt von der linken unteren Ecke aus. Ziehe die Abstände von rechts und von oben jeweils von 100 ab.",
             "erklaerung": "Der Punkt liegt auf der eingezeichneten Schablonenmarke. Die Befestigung liegt im vorgegebenen geschützten Bereich; die echte Deckart und Befestigung sind gesondert festzulegen.",
-            "modellgrenze": "Eigenes Schulmodell mit vorgegebenen Beispielmaßen. Schichtdicken und Bewegungen können zur Sichtbarkeit überhöht sein. Es ersetzt keine Montagezeichnung, Produktschulung, Arbeitsschutzmaßnahme oder praktische Ausführung.",
+            "modellgrenze": "Vereinfachte Übung an einem rechteckigen Deckschema. Richtung, Winkel und die normierte Lage eines einzelnen Punkts stammen aus dem Schulplan. Die Überdeckung im Modell ist keine Vorgabe für eine reale Deckart oder die Zahl und Lage der Befestiger.",
             "modell": "lf09",
             "station": 2,
             "dauer": 12,
@@ -3827,7 +3827,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
                 "start": 50,
                 "zielVon": 65,
                 "zielBis": 65,
-                "erklaerung": "Der Punkt liegt auf der eingezeichneten Schablonenmarke.",
+                "erklaerung": "Die x-Koordinate wird von links gemessen. Die Vorgabe von rechts musst du umrechnen.",
                 "steuerung": "regler",
                 "spalten": 3
               },
@@ -3841,7 +3841,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
                 "start": 30,
                 "zielVon": 75,
                 "zielBis": 75,
-                "erklaerung": "Die Befestigung liegt im vorgegebenen geschützten Bereich; die echte Deckart und Befestigung sind gesondert festzulegen.",
+                "erklaerung": "Die y-Koordinate wird von unten gemessen. Ein Punkt unter der Überdeckung kann trotzdem vom Planmaß abweichen.",
                 "steuerung": "regler",
                 "spalten": 3
               },

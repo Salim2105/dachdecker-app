@@ -8,7 +8,7 @@ import ts from "typescript";
 async function lernmodul(datei) {
   const source = await readFile(new URL("../lib/" + datei, import.meta.url), "utf8");
   let { outputText } = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } });
-  for (const name of ["lf05Holz","lf07Missionen","lernspieleWerkstattInhalte","lernspielePraxisInhalte","lernspieleTypen"]) {
+  for (const name of ["lf05Holz","lf09Schiefer","lf07Missionen","lernspieleWerkstattInhalte","lernspielePraxisInhalte","lernspieleTypen"]) {
     if(!outputText.includes("@/lib/"+name))continue;
     const input=await readFile(new URL("../lib/"+name+".ts",import.meta.url),"utf8");
     const code=ts.transpileModule(input,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;

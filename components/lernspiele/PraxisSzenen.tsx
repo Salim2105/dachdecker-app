@@ -6,6 +6,7 @@ import { useRef, type MutableRefObject } from "react";
 import * as T from "three";
 import { bewehrung, BODEN, OBERKANTE, RADIUS, STAEBE, QUER, STUETZEN, EINSTICHE, nadelweg, rampenwert } from "@/lib/lf04Beton";
 import betonStyles from "./Beton.module.css";
+import { Schieferfeld } from "./Schieferfeld";
 import { Daemmdach } from "./Daemmdach";
 import { Putzwand } from "./Putzwand";
 import { Holzwerkstatt } from "./Holzwerkstatt";
@@ -1082,6 +1083,7 @@ function Daemmung(p: PraxisProps) {
   );
 }
 function Schiefer(p: PraxisProps) {
+  if(p.schieferplan) return <><Base/><Schieferfeld p={p} plan={p.schieferplan}/></>;
   const s = p.variante.station,
     dir = n(p, "richtung", 1),
     slope = (n(p, "steigung", 10) * Math.PI) / 180;
