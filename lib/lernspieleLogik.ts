@@ -20,7 +20,7 @@ const nurFelder = (v: Record<string, unknown>, erlaubt: string[]) => Object.keys
 const basisFelder = ["id", "art", "titel", "auftrag", "gegeben", "hinweis", "erklaerung", "modellgrenze"];
 
 /** Nur geschriebene Dezimalzahlen, keine implizite Leerstring-Null und kein parseFloat-Präfix. */
-function dezimal(v: unknown): number | null {
+export function dezimal(v: unknown): number | null {
   if (typeof v !== "string" || !/^[+-]?(?:\d+(?:[.,]\d+)?|[.,]\d+)$/.test(v.trim())) return null;
   const n = Number(v.trim().replace(",", "."));
   return Number.isFinite(n) ? n : null;

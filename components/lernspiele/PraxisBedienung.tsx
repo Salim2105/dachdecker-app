@@ -47,7 +47,11 @@ export function PraxisBedienung({
             <h3 id={uid + f.id} style={{ fontWeight: 750, marginBottom: 9 }}>
               {f.label}
             </h3>
-            {f.id==="haftgrund" ? <p>Die vier Stellen aus Auftrag 1 liegen in den Ecken der Wand. Der Zustand beim Aufziehen bleibt unter der Putzschicht erhalten.</p>
+            {f.id==="vorbereitung" || f.id==="einbettung" ? <p>{value===f.max ?
+                (f.id==="vorbereitung" ? "Alle vier Stellen sind vorbereitet." : "Die Breite stimmt und alle sechs Felder sind eingebettet.") :
+                f.id==="vorbereitung" ? "In Auftrag 1 noch bearbeiten · Stelle "+[1,2,3,4].filter(i=>!(value & (1<<(i-1)))).join(", ") :
+                "Prüfe in Auftrag 2 die Vliesbreite und alle sechs Felder."}</p>
+              : f.id==="haftgrund" ? <p>Die vier Stellen aus Auftrag 1 liegen in den Ecken der Wand. Der Zustand beim Aufziehen bleibt unter der Putzschicht erhalten.</p>
               : f.id==="haftprobe" ? <div>
                 <p role="status">{Number(w.putz)!==GANZE_WAND ? "Schließe alle zwölf Felder vor der Haftprobe." :
                   !value ? "Die Fläche ist geschlossen. Prüfe, ob sie auch hält." :

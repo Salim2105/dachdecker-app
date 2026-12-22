@@ -6,6 +6,7 @@ import { useRef, type MutableRefObject } from "react";
 import * as T from "three";
 import { bewehrung, BODEN, OBERKANTE, RADIUS, STAEBE, QUER, STUETZEN, EINSTICHE, nadelweg, rampenwert } from "@/lib/lf04Beton";
 import betonStyles from "./Beton.module.css";
+import { Vliesanschluss } from "./Vliesanschluss";
 import { Schieferfeld } from "./Schieferfeld";
 import { Daemmdach } from "./Daemmdach";
 import { Putzwand } from "./Putzwand";
@@ -1170,6 +1171,7 @@ function Schiefer(p: PraxisProps) {
   );
 }
 function Fluessig(p: PraxisProps) {
+  if(p.anschluss)return <><Base/><Vliesanschluss p={p} plan={p.anschluss}/></>;
   const s = p.variante.station,
     coverage = n(p, "vlies", 100) / 100;
   return (
@@ -1977,7 +1979,7 @@ function Wartung(p: PraxisProps) {
 }
 
 function Feldnummern(p: PraxisProps) {
-  if (p.daemmplan) return null;
+  if (p.daemmplan || p.anschluss) return null;
   if (p.variante.modell==="lf06" && (p.variante.station===0 || "haftprobe" in p.antwort.werte)) return null;
   return (
     <>

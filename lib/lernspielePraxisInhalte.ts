@@ -3891,11 +3891,11 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
   },
   {
     "id": "lf10-praxis",
-    "version": 3,
+    "version": 4,
     "lfId": "lf10",
     "art": "praxis",
     "titel": "Flüssigabdichtung wirklich auftragen",
-    "kurz": "Anschlussgrund vorbereiten · Vlies auslegen und mit Harz sättigen · Blasen und trockene Decklage verbessern",
+    "kurz": "Grund vorbereiten · Vlies über die Ecke rollen · Blasen und trockene Stellen am Anschluss prüfen",
     "lernziel": "Du bereitest einen Anschlussgrund vor, bettest Vlies in Harz ein und beseitigst trockene Stellen und Blasen.",
     "minuten": 15,
     "einheitIds": [
@@ -3912,7 +3912,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf10-praxis-1-a",
             "art": "praxis",
             "titel": "Anschlussgrund vorbereiten",
-            "auftrag": "Bearbeite die vier sichtbaren ungeeigneten Stellen am Anschlussgrund.",
+            "auftrag": "Bereite die beiden Stellen an der Wand und die beiden Stellen auf der Fläche vor. Tippe die dunklen Markierungen an.",
             "gegeben": [
               "Das gewählte Schuldetail verlangt einen geeigneten, vorbereiteten Untergrund vor dem Harzauftrag."
             ],
@@ -3981,7 +3981,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf10-praxis-1-b",
             "art": "praxis",
             "titel": "Anschlussgrund vorbereiten",
-            "auftrag": "Bearbeite die vier sichtbaren ungeeigneten Stellen am Anschlussgrund.",
+            "auftrag": "Bereite die beiden Stellen an der Wand und die beiden Stellen auf der Fläche vor. Tippe die dunklen Markierungen an.",
             "gegeben": [
               "Das gewählte Schuldetail verlangt einen geeigneten, vorbereiteten Untergrund vor dem Harzauftrag."
             ],
@@ -4058,7 +4058,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf10-praxis-2-a",
             "art": "praxis",
             "titel": "Vlies auslegen und mit Harz sättigen",
-            "auftrag": "Stelle die Vlieslage passend ein und bearbeite die sechs Bereiche mit dem virtuellen Harzroller. Trockene Stellen bleiben weiß.",
+            "auftrag": "Passe die Vliesbreite an die gelben Randlinien an. Ziehe den Roller vom Griff aus über Wand und Fläche. Helle Felder sind noch trocken.",
             "gegeben": [
               "Die Schablone verlangt 100 % der eingezeichneten Modellfläche. Alle sechs Vliesbereiche werden systemgerecht eingebettet."
             ],
@@ -4096,6 +4096,20 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
                 "erklaerung": "Alle dargestellten Vliesbereiche sind eingebettet; trockene Stellen bleiben im Modell erkennbar.",
                 "steuerung": "maske",
                 "spalten": 3
+              },
+              {
+                "id": "vorbereitung",
+                "label": "Grund aus Auftrag 1",
+                "einheit": "Felder",
+                "min": 0,
+                "max": 15,
+                "schritt": 1,
+                "start": 0,
+                "zielVon": 15,
+                "zielBis": 15,
+                "erklaerung": "Prüfe alle vier markierten Stellen in Auftrag 1. Eine Decklage behebt keinen ungeeigneten Untergrund.",
+                "steuerung": "maske",
+                "spalten": 2
               },
               {
                 "id": "begruendung",
@@ -4141,7 +4155,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf10-praxis-2-b",
             "art": "praxis",
             "titel": "Vlies auslegen und mit Harz sättigen",
-            "auftrag": "Stelle die Vlieslage passend ein und bearbeite die sechs Bereiche mit dem virtuellen Harzroller. Trockene Stellen bleiben weiß.",
+            "auftrag": "Passe die Vliesbreite an die gelben Randlinien an. Ziehe den Roller vom Griff aus über Wand und Fläche. Helle Felder sind noch trocken.",
             "gegeben": [
               "Die Schablone verlangt 100 % der eingezeichneten Modellfläche. Alle sechs Vliesbereiche werden systemgerecht eingebettet."
             ],
@@ -4159,7 +4173,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
                 "min": 60,
                 "max": 120,
                 "schritt": 5,
-                "start": 70,
+                "start": 110,
                 "zielVon": 100,
                 "zielBis": 100,
                 "erklaerung": "Das Vlies deckt die festgelegte Schablone passend ab.",
@@ -4179,6 +4193,20 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
                 "erklaerung": "Alle dargestellten Vliesbereiche sind eingebettet; trockene Stellen bleiben im Modell erkennbar.",
                 "steuerung": "maske",
                 "spalten": 3
+              },
+              {
+                "id": "vorbereitung",
+                "label": "Grund aus Auftrag 1",
+                "einheit": "Felder",
+                "min": 0,
+                "max": 15,
+                "schritt": 1,
+                "start": 0,
+                "zielVon": 15,
+                "zielBis": 15,
+                "erklaerung": "Prüfe alle vier markierten Stellen in Auftrag 1. Eine Decklage behebt keinen ungeeigneten Untergrund.",
+                "steuerung": "maske",
+                "spalten": 2
               },
               {
                 "id": "begruendung",
@@ -4232,7 +4260,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf10-praxis-3-a",
             "art": "praxis",
             "titel": "Blasen und trockene Decklage verbessern",
-            "auftrag": "Entferne die drei gezeigten Lufteinschlüsse und vervollständige die vorgesehene Decklage.",
+            "auftrag": "Prüfe zuerst den Aufbau aus den ersten beiden Aufträgen. Arbeite die drei Lufteinschlüsse nach und ergänze die Decklage.",
             "gegeben": [
               "Alle drei dargestellten Blasen werden im Schulfall bearbeitet. Die Decklage wird vollständig nach dem gewählten System ausgeführt."
             ],
@@ -4269,6 +4297,34 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
                 "zielBis": 100,
                 "erklaerung": "Das Vlies ist im gezeigten Modell auch an der Oberfläche vollständig systemgerecht gesättigt.",
                 "steuerung": "regler",
+                "spalten": 3
+              },
+              {
+                "id": "vorbereitung",
+                "label": "Grund aus Auftrag 1",
+                "einheit": "Felder",
+                "min": 0,
+                "max": 15,
+                "schritt": 1,
+                "start": 0,
+                "zielVon": 15,
+                "zielBis": 15,
+                "erklaerung": "Prüfe alle vier markierten Stellen in Auftrag 1. Eine Decklage behebt keinen ungeeigneten Untergrund.",
+                "steuerung": "maske",
+                "spalten": 2
+              },
+              {
+                "id": "einbettung",
+                "label": "Vlies aus Auftrag 2",
+                "einheit": "Felder",
+                "min": 0,
+                "max": 63,
+                "schritt": 1,
+                "start": 0,
+                "zielVon": 63,
+                "zielBis": 63,
+                "erklaerung": "Prüfe in Auftrag 2 die Breite am gelben Rand und rolle alle sechs Bereiche. Eine vollständige Decklage allein reicht nicht.",
+                "steuerung": "maske",
                 "spalten": 3
               },
               {
@@ -4305,7 +4361,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
                 "erklaerung": ""
               },
               {
-                "titel": "Wasser am Anschluss testen",
+                "titel": "Aufbau am Anschluss prüfen",
                 "erklaerung": ""
               }
             ],
@@ -4315,7 +4371,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf10-praxis-3-b",
             "art": "praxis",
             "titel": "Blasen und trockene Decklage verbessern",
-            "auftrag": "Entferne die drei gezeigten Lufteinschlüsse und vervollständige die vorgesehene Decklage.",
+            "auftrag": "Prüfe zuerst den Aufbau aus den ersten beiden Aufträgen. Arbeite die drei Lufteinschlüsse nach und ergänze die Decklage.",
             "gegeben": [
               "Alle drei dargestellten Blasen werden im Schulfall bearbeitet. Die Decklage wird vollständig nach dem gewählten System ausgeführt."
             ],
@@ -4355,6 +4411,34 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
                 "spalten": 3
               },
               {
+                "id": "vorbereitung",
+                "label": "Grund aus Auftrag 1",
+                "einheit": "Felder",
+                "min": 0,
+                "max": 15,
+                "schritt": 1,
+                "start": 0,
+                "zielVon": 15,
+                "zielBis": 15,
+                "erklaerung": "Prüfe alle vier markierten Stellen in Auftrag 1. Eine Decklage behebt keinen ungeeigneten Untergrund.",
+                "steuerung": "maske",
+                "spalten": 2
+              },
+              {
+                "id": "einbettung",
+                "label": "Vlies aus Auftrag 2",
+                "einheit": "Felder",
+                "min": 0,
+                "max": 63,
+                "schritt": 1,
+                "start": 0,
+                "zielVon": 63,
+                "zielBis": 63,
+                "erklaerung": "Prüfe in Auftrag 2 die Breite am gelben Rand und rolle alle sechs Bereiche. Eine vollständige Decklage allein reicht nicht.",
+                "steuerung": "maske",
+                "spalten": 3
+              },
+              {
                 "id": "begruendung",
                 "label": "Warum ist eine überdeckte Blase nicht automatisch behoben?",
                 "einheit": "",
@@ -4388,7 +4472,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
                 "erklaerung": ""
               },
               {
-                "titel": "Wasser am Anschluss testen",
+                "titel": "Aufbau am Anschluss prüfen",
                 "erklaerung": ""
               }
             ],

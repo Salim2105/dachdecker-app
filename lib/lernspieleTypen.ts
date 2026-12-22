@@ -86,6 +86,7 @@ export interface LernspielStand {
   nachErklaerung: boolean;
 }
 export interface SpielBuehneProps {
+  anschluss?: import("./lf10Abdichtung").Anschluss;
   schieferplan?: { richtung:number; winkel:number };
   daemmplan?: { matten:number; band:number };
   putzgrund?: number;

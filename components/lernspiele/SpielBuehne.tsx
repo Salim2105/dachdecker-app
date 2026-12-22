@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { SpielBuehneProps } from "@/lib/lernspieleTypen";
+import { nummern } from "@/lib/lf10Abdichtung";
 import { daemmprobe, modellU } from "@/lib/lf08Daemmung";
 import { feldnummern } from "@/lib/lf06Putz";
 import { anrissMm, brettlaenge, schnitt, FUGE_MM } from "@/lib/lf05Holz";
@@ -225,6 +226,17 @@ export function SpielBuehne(props: SpielBuehneProps) {
           profil.haftgrund==="15" ? "Alle vier Eckstellen halten im Modell." : "Schicht löst sich in Feld "+feldnummern(15 ^ Number(profil.haftgrund)).join(", ")+"." :
           profil.putz==="4095" ? "Fläche geschlossen. Prüfe unten die Haftung." : "Ziehe das Plus über die Wand. Antippen wechselt zum Abnehmen."}
       </p>}
+      {props.anschluss && props.variante.art==="praxis" && <div role="status" className={styles.verkehr}>
+        <strong>{props.anschluss.grund===15 ? "Grund vorbereitet" :
+          "Grund offen · Stelle "+nummern(15 ^ props.anschluss.grund).join(", ")}</strong>
+        {props.variante.station>0 && <>
+          <br/>Vliesbreite {props.anschluss.vlies} % · {props.anschluss.harz===63 ? "Alle sechs Felder gerollt" :
+          "Trocken · Feld "+nummern(63 ^ props.anschluss.harz).join(", ")}
+          <br/>{props.variante.station===1 ? "Griff über Wand und Boden ziehen. Antippen rollt das nächste Feld." :
+          props.anschluss.harz!==63 || props.anschluss.vlies!==100 ? "Breite und Sättigung in Auftrag 2 korrigieren." :
+          "Blasen an der Ecke antippen. Prüfe danach die Decklage."}
+        </>}
+      </div>}
       {props.schieferplan && props.variante.art==="praxis" && <div role="status" className={styles.verkehr}>
         <strong>{props.schieferplan.richtung===1 ? "Deckrichtung rechts" : props.schieferplan.richtung===-1 ? "Deckrichtung links" : "Wähle die Deckrichtung in Auftrag 1."}</strong>
         {props.variante.station>0 && <span> · Gebinde {props.schieferplan.winkel}° zur Bezugslinie</span>}

@@ -1,3 +1,4 @@
+import { schichtenUebernehmen } from "@/lib/lf10Abdichtung";
 import { putzAktion } from "@/lib/lf06Putz";
 import { holzAktion } from "@/lib/lf05Holz";
 import { appStorage, flushStorage } from "@/lib/lernSpeicher";
@@ -90,6 +91,7 @@ export function letzterSchrittZurueck(s: LernspielStand) {
   const neu = bearbeiten(s, Date.now());
   neu.antworten[id] = werkplatz(neu).zurueck[id].pop()!;
   neu.abgeschlossenAm = null;
+  schichtenUebernehmen(neu);
   return neu;
 }
 
@@ -164,6 +166,7 @@ export function rueckgaengigSpielAntwort(s: LernspielStand, antwort: SpielAntwor
   const w = werkplatz(neu);
   w.zurueck[auftrag.id] = [...(w.zurueck[auftrag.id] ?? []).slice(-39), clone(s.antworten[auftrag.id])];
   neu.antworten[auftrag.id] = clone(antwort); neu.abgeschlossenAm = null;
+  schichtenUebernehmen(neu);
   return neu;
 }
 
@@ -200,6 +203,7 @@ export function spielHilfe(s: LernspielStand, art: string, now = Date.now()): Le
 
 export function pruefeSpielAuftrag(s: LernspielStand, now = Date.now()): LernspielStand {
   const neu = bearbeiten(s, now), auftrag = neu.definition.auftraege[neu.auftragIndex], variante = auftrag.varianten[neu.variante];
+  schichtenUebernehmen(neu);
   const antwort = neu.antworten[auftrag.id], verlauf = neu.abgaben[auftrag.id] ?? [];
   if (!spielAntwortVollstaendig(variante, antwort)) throw new Error("Bearbeite zuerst den vollständigen Auftrag und prüfe deine Eingaben.");
   if (verlauf.length && gleich(verlauf.at(-1)!.antwort, antwort)) return clone(s);
