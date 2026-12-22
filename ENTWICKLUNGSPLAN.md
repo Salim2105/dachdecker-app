@@ -8,6 +8,10 @@ Der [vollständige Auftrag ab 0.24.0-dev.1](docs/entwicklungsauftrag.md) enthäl
 
 Verbesserungen gelten ab dem ersten Schritt für alle fachlich passenden Bereiche. LF7 ist ein ausführliches Beispiel. Vor jeder Änderung die betroffenen Lerneinheiten, Filmtypen, Zeichnungen, Rechner und Prüfungsaufgaben betrachten. [Die Übersicht je Lernfeld](docs/lernfelder-ausbau.md) enthält konkrete Werkstücke, Handlungen, Fehler und Filmwünsche. Eine Verbindung braucht eine sachliche Begründung. Wo kein entsprechender Film existiert, die Lücke benennen.
 
+## Zwischenstand 0.24.0-dev.13
+
+[LF10](docs/abdichtung-024-13.md) verbindet Wand und Boden in einem Übungsanschluss. Ein Zug mit dem Harzroller kann beide Flächen bearbeiten. Die Abgabe bewahrt die Bewertung vor der Nacharbeit. Als Nächstes in LF11 den Luftweg der hinterlüfteten Fassade bei offenen und blockierten Querschnitten nachvollziehbar darstellen.
+
 ## Zwischenstand 0.24.0-dev.12
 
 [LF9](docs/schiefer-024-12.md) hat zwei Deckpläne mit spiegelbildlichen Richtungen. Der Lernende überträgt Maße von rechts und oben auf die Achsen am Einzelstein. Als Nächstes in LF10 die eigene Vorbereitung des Anschlussgrunds an Vlies und Decklage übergeben und Nacharbeit am betroffenen Ort ermöglichen.

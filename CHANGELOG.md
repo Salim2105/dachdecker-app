@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.24.0-dev.13 · Flüssigabdichtung am Wandanschluss in LF10
+
+- Die Vliesbreite lässt sich an zwei Markierungen kontrollieren. Der Harzroller bearbeitet drei Wandfelder und drei Bodenfelder. Ein Zug lässt sich gemeinsam zurücknehmen.
+- Die Decklage zeigt trockene Felder und ungeeignete Stellen im Untergrund. Erst ein korrigierter Aufbau kann alle fünf Kriterien erfüllen.
+- Die [Anleitung](docs/abdichtung-024-13.md) enthält eine absichtliche Fehlermontage und erklärt, wie der Lernende sie korrigiert.
+
 ## 0.24.0-dev.12 · Schiefer nach Plan ausrichten
 
 - In LF9 folgt das gesamte Gebinde dem Griff. Die Steigung wird gegenüber der waagerechten Bezugslinie gemessen.
