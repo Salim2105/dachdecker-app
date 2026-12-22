@@ -92,6 +92,10 @@ export function spielAktion(v: SpielVariante, antwort: SpielAntwort, aktion: Spi
     } else r.auswahl.push(aktion.id);
   } else if (aktion.typ === "wert" && felder(v).includes(aktion.feld) && typeof aktion.wert === "string" && aktion.wert.length <= 200) {
     r.werte[aktion.feld] = aktion.wert;
+  } else if (aktion.typ==="spaltTaste" && v.art==="praxis" && v.modell==="lf11" && v.station===1) {
+    const t=aktion.taste, mm=dezimal(r.werte.luftspalt)??0;
+    const schritt=t==="ArrowRight" || t==="ArrowUp" ? 5 : t==="ArrowLeft" || t==="ArrowDown" ? -5 : 0;
+    if(schritt || t==="Home" || t==="End")r.werte.luftspalt=String(t==="Home"?0:t==="End"?60:Math.min(60,Math.max(0,mm+schritt)));
   } else if (aktion.typ === "schieferTaste" && v.art === "praxis" && v.modell === "lf09") {
     // Tastendrücke können vor dem nächsten Frame eintreffen. Der gespeicherte
     // Entwurf ist die gemeinsame Grundlage für Modell und Eingabefelder.

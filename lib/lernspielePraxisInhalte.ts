@@ -4484,11 +4484,11 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
   },
   {
     "id": "lf11-praxis",
-    "version": 3,
+    "version": 4,
     "lfId": "lf11",
     "art": "praxis",
     "titel": "Hinterlüftete Fassade aufbauen",
-    "kurz": "Konsolen am tragenden Grund befestigen · Hinterlüftungsraum einstellen · Zuluft und Abluft öffnen",
+    "kurz": "Konsolen befestigen · Bekleidung verschieben · Hindernis finden und Luftweg testen",
     "lernziel": "Du befestigst Konsolen am Untergrund und untersuchst den durchgängigen Luftweg hinter der Bekleidung.",
     "minuten": 15,
     "einheitIds": [
@@ -4507,7 +4507,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf11-praxis-1-a",
             "art": "praxis",
             "titel": "Konsolen am tragenden Grund befestigen",
-            "auftrag": "Setze die vier vorgesehenen Konsolen an die markierten Tragpunkte der Wand.",
+            "auftrag": "Befestige vier Konsolen am tragenden Grund. Tippe auf die nummerierten Stellen. Beim Wechsel in den Schnitt bleiben fehlende Konsolen erkennbar.",
             "gegeben": [
               "Vier Tragpunkte sind im Schulplan vorgegeben. Die Bekleidung wird nicht nur im weichen Dämmstoff befestigt."
             ],
@@ -4576,7 +4576,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf11-praxis-1-b",
             "art": "praxis",
             "titel": "Konsolen am tragenden Grund befestigen",
-            "auftrag": "Setze die vier vorgesehenen Konsolen an die markierten Tragpunkte der Wand.",
+            "auftrag": "Befestige vier Konsolen am tragenden Grund. Tippe auf die nummerierten Stellen. Beim Wechsel in den Schnitt bleiben fehlende Konsolen erkennbar.",
             "gegeben": [
               "Vier Tragpunkte sind im Schulplan vorgegeben. Die Bekleidung wird nicht nur im weichen Dämmstoff befestigt."
             ],
@@ -4653,7 +4653,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf11-praxis-2-a",
             "art": "praxis",
             "titel": "Hinterlüftungsraum einstellen",
-            "auftrag": "Rücke die Bekleidung von der Dämmung ab und sieh den Luftspalt im seitlichen Schnitt.",
+            "auftrag": "Ziehe die Bekleidung am Pfeil nach außen. Ermittle das Maß aus dem Plan. Entferne das orange Reststück aus dem Hinterlüftungsraum.",
             "gegeben": [
               "Im Schnitt liegt die Rückseite der Bekleidung 110 mm vor dem Grund, die Vorderseite der Dämmung 80 mm. Bestimme den freien Spalt."
             ],
@@ -4677,6 +4677,34 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
                 "erklaerung": "Der Spalt folgt diesem Beispielplan. Die gesamte Fassadenplanung bleibt erforderlich.",
                 "steuerung": "regler",
                 "spalten": 3
+              },
+              {
+                "id": "kanalfrei",
+                "label": "Reststück aus dem Luftweg entfernen",
+                "einheit": "Stellen",
+                "min": 0,
+                "max": 1,
+                "schritt": 1,
+                "start": 0,
+                "zielVon": 1,
+                "zielBis": 1,
+                "erklaerung": "Ein durchgehendes Reststück kann den Spalt vollständig versperren. Prüfe den Weg über die gesamte Höhe.",
+                "steuerung": "schalter",
+                "spalten": 2
+              },
+              {
+                "id": "konsolen",
+                "label": "Konsolen aus Auftrag 1",
+                "einheit": "Stellen",
+                "min": 0,
+                "max": 15,
+                "schritt": 1,
+                "start": 0,
+                "zielVon": 15,
+                "zielBis": 15,
+                "erklaerung": "Kontrolliere in Auftrag 1 alle vier Befestigungen. Ein freier Luftweg sagt nichts über die Tragfähigkeit aus.",
+                "steuerung": "maske",
+                "spalten": 2
               },
               {
                 "id": "begruendung",
@@ -4708,11 +4736,11 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
                 "erklaerung": ""
               },
               {
-                "titel": "Luftspalt messen",
+                "titel": "Hindernis im Spalt suchen",
                 "erklaerung": ""
               },
               {
-                "titel": "Durchgängigen Kanal zeigen",
+                "titel": "Freien Weg prüfen",
                 "erklaerung": ""
               }
             ],
@@ -4722,7 +4750,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf11-praxis-2-b",
             "art": "praxis",
             "titel": "Hinterlüftungsraum einstellen",
-            "auftrag": "Rücke die Bekleidung von der Dämmung ab und sieh den Luftspalt im seitlichen Schnitt.",
+            "auftrag": "Ziehe die Bekleidung am Pfeil nach außen. Ermittle das Maß aus dem Plan. Entferne das orange Reststück aus dem Hinterlüftungsraum.",
             "gegeben": [
               "Im Schnitt liegt die Rückseite der Bekleidung 120 mm vor dem Grund, die Vorderseite der Dämmung 80 mm. Bestimme den freien Spalt."
             ],
@@ -4746,6 +4774,34 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
                 "erklaerung": "Der Spalt folgt diesem Beispielplan. Die gesamte Fassadenplanung bleibt erforderlich.",
                 "steuerung": "regler",
                 "spalten": 3
+              },
+              {
+                "id": "kanalfrei",
+                "label": "Reststück aus dem Luftweg entfernen",
+                "einheit": "Stellen",
+                "min": 0,
+                "max": 1,
+                "schritt": 1,
+                "start": 0,
+                "zielVon": 1,
+                "zielBis": 1,
+                "erklaerung": "Ein durchgehendes Reststück kann den Spalt vollständig versperren. Prüfe den Weg über die gesamte Höhe.",
+                "steuerung": "schalter",
+                "spalten": 2
+              },
+              {
+                "id": "konsolen",
+                "label": "Konsolen aus Auftrag 1",
+                "einheit": "Stellen",
+                "min": 0,
+                "max": 15,
+                "schritt": 1,
+                "start": 0,
+                "zielVon": 15,
+                "zielBis": 15,
+                "erklaerung": "Kontrolliere in Auftrag 1 alle vier Befestigungen. Ein freier Luftweg sagt nichts über die Tragfähigkeit aus.",
+                "steuerung": "maske",
+                "spalten": 2
               },
               {
                 "id": "begruendung",
@@ -4777,11 +4833,11 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
                 "erklaerung": ""
               },
               {
-                "titel": "Luftspalt messen",
+                "titel": "Hindernis im Spalt suchen",
                 "erklaerung": ""
               },
               {
-                "titel": "Durchgängigen Kanal zeigen",
+                "titel": "Freien Weg prüfen",
                 "erklaerung": ""
               }
             ],
@@ -4799,9 +4855,10 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf11-praxis-3-a",
             "art": "praxis",
             "titel": "Zuluft und Abluft öffnen",
-            "auftrag": "Öffne den unteren Eintritt und den oberen Austritt. Erst dann kann die Luft den gezeigten Weg vollständig durchlaufen.",
+            "auftrag": "Öffne unten den Eintritt und oben den Austritt. Kontrolliere den Weg dazwischen und die Befestigung aus dem ersten Auftrag.",
             "gegeben": [
-              "Beide im Plan vorgesehenen Öffnungen müssen funktionsfähig bleiben."
+              "Beide im Plan vorgesehenen Öffnungen müssen funktionsfähig bleiben.",
+              "Es gelten dieselben Konsolen und dieselbe Spaltbreite wie in den ersten beiden Aufträgen."
             ],
             "hinweis": "Luft kann unten in den geplanten Hinterlüftungsraum eintreten.",
             "erklaerung": "Luft kann unten in den geplanten Hinterlüftungsraum eintreten. Luft kann am oberen Abschluss wieder austreten.",
@@ -4837,6 +4894,34 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
                 "erklaerung": "Luft kann am oberen Abschluss wieder austreten.",
                 "steuerung": "schalter",
                 "spalten": 1
+              },
+              {
+                "id": "konsolen",
+                "label": "Konsolen aus Auftrag 1",
+                "einheit": "Stellen",
+                "min": 0,
+                "max": 15,
+                "schritt": 1,
+                "start": 0,
+                "zielVon": 15,
+                "zielBis": 15,
+                "erklaerung": "Kontrolliere in Auftrag 1 alle vier Befestigungen. Ein freier Luftweg sagt nichts über die Tragfähigkeit aus.",
+                "steuerung": "maske",
+                "spalten": 2
+              },
+              {
+                "id": "durchlass",
+                "label": "Freie Spaltbreite aus Auftrag 2",
+                "einheit": "mm",
+                "min": 0,
+                "max": 60,
+                "schritt": 1,
+                "start": 0,
+                "zielVon": 30,
+                "zielBis": 30,
+                "erklaerung": "Kontrolliere Maß und Reststück in Auftrag 2. Der Spalt muss im gesamten Schuldetail frei sein und zum gewählten Plan passen.",
+                "steuerung": "regler",
+                "spalten": 2
               },
               {
                 "id": "begruendung",
@@ -4882,9 +4967,10 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf11-praxis-3-b",
             "art": "praxis",
             "titel": "Zuluft und Abluft öffnen",
-            "auftrag": "Öffne den unteren Eintritt und den oberen Austritt. Erst dann kann die Luft den gezeigten Weg vollständig durchlaufen.",
+            "auftrag": "Öffne unten den Eintritt und oben den Austritt. Kontrolliere den Weg dazwischen und die Befestigung aus dem ersten Auftrag.",
             "gegeben": [
-              "Beide im Plan vorgesehenen Öffnungen müssen funktionsfähig bleiben."
+              "Beide im Plan vorgesehenen Öffnungen müssen funktionsfähig bleiben.",
+              "Es gelten dieselben Konsolen und dieselbe Spaltbreite wie in den ersten beiden Aufträgen."
             ],
             "hinweis": "Luft kann unten in den geplanten Hinterlüftungsraum eintreten.",
             "erklaerung": "Luft kann unten in den geplanten Hinterlüftungsraum eintreten. Luft kann am oberen Abschluss wieder austreten.",
@@ -4920,6 +5006,34 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
                 "erklaerung": "Luft kann am oberen Abschluss wieder austreten.",
                 "steuerung": "schalter",
                 "spalten": 1
+              },
+              {
+                "id": "konsolen",
+                "label": "Konsolen aus Auftrag 1",
+                "einheit": "Stellen",
+                "min": 0,
+                "max": 15,
+                "schritt": 1,
+                "start": 0,
+                "zielVon": 15,
+                "zielBis": 15,
+                "erklaerung": "Kontrolliere in Auftrag 1 alle vier Befestigungen. Ein freier Luftweg sagt nichts über die Tragfähigkeit aus.",
+                "steuerung": "maske",
+                "spalten": 2
+              },
+              {
+                "id": "durchlass",
+                "label": "Freie Spaltbreite aus Auftrag 2",
+                "einheit": "mm",
+                "min": 0,
+                "max": 60,
+                "schritt": 1,
+                "start": 0,
+                "zielVon": 40,
+                "zielBis": 40,
+                "erklaerung": "Kontrolliere Maß und Reststück in Auftrag 2. Der Spalt muss im gesamten Schuldetail frei sein und zum gewählten Plan passen.",
+                "steuerung": "regler",
+                "spalten": 2
               },
               {
                 "id": "begruendung",

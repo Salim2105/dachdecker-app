@@ -21,6 +21,7 @@ export function kameraRahmen(variante: SpielVariante, antwort: SpielAntwort, asp
   const { minX, maxX, minZ, maxZ } = geo.grenzen;
   const { art } = variante;
   const rinne = variante.art === "praxis" && variante.modell === "lf07";
+  const fassade = variante.art==="praxis" && variante.modell==="lf11";
   const abdichtung = variante.art==="praxis" && variante.modell==="lf10";
   const schiefer = variante.art === "praxis" && variante.modell === "lf09";
   const daemmung = variante.art === "praxis" && variante.modell === "lf08";
@@ -35,16 +36,16 @@ export function kameraRahmen(variante: SpielVariante, antwort: SpielAntwort, asp
   const mauer = variante.art === "praxis" && variante.modell === "lf03";
   const lager = mauer && variante.station === 1;
   const [x, z] = geo.mittelpunkt;
-  const mitte: SpielPosition = [daemmung ? (dachSchnitt ? .15 : .34) : lager ? .86 : messung ? 1.8 : putz ? .35 : x, schiefer ? 2.44 : daemmung ? 2.45 : putz || messung ? 2 : mauer && !lager ? 1.8 : rinne ? 1.6 : art === "kran" ? 3 : art === "werkbank" ? 0 : 1, z];
+  const mitte: SpielPosition = [daemmung ? (dachSchnitt ? .15 : .34) : lager ? .86 : messung ? 1.8 : putz ? .35 : x, fassade ? 2.82 : schiefer ? 2.44 : daemmung ? 2.45 : putz || messung ? 2 : mauer && !lager ? 1.8 : rinne ? 1.6 : art === "kran" ? 3 : art === "werkbank" ? 0 : 1, z];
   const tangens = Math.tan(MathUtils.degToRad(39 / 2));
   const breite = tangens * Math.max(.18, aspekt);
   const praxis = art === "praxis";
-  const abstand = abdichtung ? Math.max(4.05 / breite,2.77 / tangens)+1.15 : schiefer ? Math.max(3.77 / breite, 3.12 / tangens)+.85 : daemmung ? Math.max(3.83 / breite, 3.14 / tangens)+1.2 : messung ? Math.max(2.6 / breite,2.56 / tangens)+1.85 : putz ? Math.max(3.59 / breite, 2.67 / tangens) + 1.03 : holz ? Math.max(4.62 / breite, 3.13 / tangens) + .75 : beton ? Math.max(4.4 / breite, 3.65 / tangens) + 1 : lager ? Math.max(4.05 / breite, 2.85 / tangens) + .8 : praxis
+  const abstand = fassade ? Math.max(3.84 / breite,3.38 / tangens)+1.08 : abdichtung ? Math.max(4.05 / breite,2.77 / tangens)+1.15 : schiefer ? Math.max(3.77 / breite, 3.12 / tangens)+.85 : daemmung ? Math.max(3.83 / breite, 3.14 / tangens)+1.2 : messung ? Math.max(2.6 / breite,2.56 / tangens)+1.85 : putz ? Math.max(3.59 / breite, 2.67 / tangens) + 1.03 : holz ? Math.max(4.62 / breite, 3.13 / tangens) + .75 : beton ? Math.max(4.4 / breite, 3.65 / tangens) + 1 : lager ? Math.max(4.05 / breite, 2.85 / tangens) + .8 : praxis
     ? Math.max(5.5 / breite, 4.25 / tangens) + 1
     : Math.hypot((maxX - minX) / 2, (maxZ - minZ) / 2, art === "kran" ? 5 : 3)
       / Math.sin(Math.atan(Math.min(breite, tangens))) * 1.08;
   return {
-    mitte, rinne, abdichtung, lager, holz, putz, messung, schiefer, daemmung, dachSchnitt, saegetisch, schnittX, verdichten: beton && variante.station===1, abstand,
+    mitte, rinne, fassade, abdichtung, lager, holz, putz, messung, schiefer, daemmung, dachSchnitt, saegetisch, schnittX, verdichten: beton && variante.station===1, abstand,
     vorne: mauer || beton ? Math.max(4.15 / breite, 2.7 / tangens) + .65 : rinne ? Math.max(4.1 / breite, 2.9 / tangens) + 1 : abstand,
     minimum: praxis ? 2 : 3, maximum: Math.min(2900, abstand * 2.5),
     untergrenze: new Vector3(minX, 0, minZ),
@@ -69,7 +70,7 @@ export function kameraPruefen(stand: Kamerastand, rahmen: Rahmen): Kamerastand {
 }
 
 export function grundansicht(r: Rahmen) {
-  return blick(r.mitte, r.abdichtung ? new Vector3(.045,.87,1) : r.schiefer ? new Vector3(0,Math.sin(.56),Math.cos(.56)) : r.dachSchnitt ? new Vector3(.94,.21,1) : r.daemmung ? new Vector3(.06,.05,1) : r.messung ? new Vector3(1,.17,.48) : r.putz ? new Vector3(.075,.085,1) : r.saegetisch ? new Vector3(-.84,.93,1) : r.holz ? new Vector3(.18,1,1.04) : r.verdichten ? new Vector3(.06,1,.48) : r.lager ? new Vector3(.04,1,.32) : r.rinne ? new Vector3(.4, .65, 1.15) : new Vector3(.75, .9, 1.15), r.abstand);
+  return blick(r.mitte, r.fassade ? new Vector3(.14,.11,1) : r.abdichtung ? new Vector3(.045,.87,1) : r.schiefer ? new Vector3(0,Math.sin(.56),Math.cos(.56)) : r.dachSchnitt ? new Vector3(.94,.21,1) : r.daemmung ? new Vector3(.06,.05,1) : r.messung ? new Vector3(1,.17,.48) : r.putz ? new Vector3(.075,.085,1) : r.saegetisch ? new Vector3(-.84,.93,1) : r.holz ? new Vector3(.18,1,1.04) : r.verdichten ? new Vector3(.06,1,.48) : r.lager ? new Vector3(.04,1,.32) : r.rinne ? new Vector3(.4, .65, 1.15) : new Vector3(.75, .9, 1.15), r.abstand);
 }
 
 export function neueKamera(befehl: SpielKamera, jetzt: Kamerastand, r: Rahmen,

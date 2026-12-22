@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { SpielBuehneProps } from "@/lib/lernspieleTypen";
+import { luftprobe } from "@/lib/lf11Fassade";
 import { nummern } from "@/lib/lf10Abdichtung";
 import { daemmprobe, modellU } from "@/lib/lf08Daemmung";
 import { feldnummern } from "@/lib/lf06Putz";
@@ -152,6 +153,8 @@ export function SpielBuehne(props: SpielBuehneProps) {
   const plan = rinne && schulplan(rinne);
   const prueflauf = plan && rinne?.station === 7;
   const profil = props.antwort.werte;
+  const fassade=props.fassade;
+  const luft=fassade && luftprobe(fassade);
   const daemmstatus = props.daemmplan && daemmprobe(props.daemmplan.matten, props.daemmplan.band);
   const uWert = modellU(Number(profil.daemmstaerke?.replace(",", ".")));
   const montageHinweis = profil.profil==="1" || profil.profil==="3" ? "Das Profil bleibt auf dem Bock. Vergleiche Form und Länge mit den Haltern."
@@ -226,6 +229,18 @@ export function SpielBuehne(props: SpielBuehneProps) {
           profil.haftgrund==="15" ? "Alle vier Eckstellen halten im Modell." : "Schicht löst sich in Feld "+feldnummern(15 ^ Number(profil.haftgrund)).join(", ")+"." :
           profil.putz==="4095" ? "Fläche geschlossen. Prüfe unten die Haftung." : "Ziehe das Plus über die Wand. Antippen wechselt zum Abnehmen."}
       </p>}
+      {fassade && luft && props.variante.art==="praxis" && <div role="status" className={styles.verkehr}>
+        <strong>{luft.fehlt.length ? "Konsole fehlt · "+luft.fehlt.join(", ") : "Alle vier Konsolen montiert"}</strong>
+        {props.variante.station>0 && <>
+          <br/>{luft.gueltig ? "Spalt "+fassade.spalt+" mm" : "Spaltmaß zwischen 0 und 60 mm eingeben"} · {fassade.kanal ? "Reststück entfernt" : "Reststück im Weg"}
+          <br/>{props.variante.station===1 ? "Am Pfeil ziehen oder Pfeiltasten verwenden. Die Nummern zeigen die Konsolen aus Auftrag 1." :
+            luft.durchgang ? "Luftweg durchgehend" : "Luftweg unterbrochen"}
+          {props.variante.station===2 && <>
+            <br/>Eintritt {fassade.unten?"offen":"zu"} · Austritt {fassade.oben?"offen":"zu"}
+            {(!luft.masshaltig || !fassade.kanal) && <span> · Maß und Hindernis in Auftrag 2 prüfen.</span>}
+          </>}
+        </>}
+      </div>}
       {props.anschluss && props.variante.art==="praxis" && <div role="status" className={styles.verkehr}>
         <strong>{props.anschluss.grund===15 ? "Grund vorbereitet" :
           "Grund offen · Stelle "+nummern(15 ^ props.anschluss.grund).join(", ")}</strong>

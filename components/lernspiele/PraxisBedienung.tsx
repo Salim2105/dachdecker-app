@@ -47,7 +47,11 @@ export function PraxisBedienung({
             <h3 id={uid + f.id} style={{ fontWeight: 750, marginBottom: 9 }}>
               {f.label}
             </h3>
-            {f.id==="vorbereitung" || f.id==="einbettung" ? <p>{value===f.max ?
+            {f.id==="konsolen" ? <p>{value===15 ? "Alle vier Konsolen sind eingesetzt." :
+              "In Auftrag 1 fehlt die Befestigung an Stelle "+[1,2,3,4].filter(i=>!(value & (1<<(i-1)))).join(", ")+"."}</p> :
+              f.id==="durchlass" ? <p>{value>0 ? value+" mm frei. Vergleiche mit dem Plan." :
+                "Kein freier Spalt. Prüfe Maß und Reststück in Auftrag 2."}</p> :
+              f.id==="vorbereitung" || f.id==="einbettung" ? <p>{value===f.max ?
                 (f.id==="vorbereitung" ? "Alle vier Stellen sind vorbereitet." : "Die Breite stimmt und alle sechs Felder sind eingebettet.") :
                 f.id==="vorbereitung" ? "In Auftrag 1 noch bearbeiten · Stelle "+[1,2,3,4].filter(i=>!(value & (1<<(i-1)))).join(", ") :
                 "Prüfe in Auftrag 2 die Vliesbreite und alle sechs Felder."}</p>

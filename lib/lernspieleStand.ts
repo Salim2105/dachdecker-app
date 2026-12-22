@@ -1,3 +1,4 @@
+import { fassadeUebernehmen } from "@/lib/lf11Fassade";
 import { schichtenUebernehmen } from "@/lib/lf10Abdichtung";
 import { putzAktion } from "@/lib/lf06Putz";
 import { holzAktion } from "@/lib/lf05Holz";
@@ -91,7 +92,7 @@ export function letzterSchrittZurueck(s: LernspielStand) {
   const neu = bearbeiten(s, Date.now());
   neu.antworten[id] = werkplatz(neu).zurueck[id].pop()!;
   neu.abgeschlossenAm = null;
-  schichtenUebernehmen(neu);
+  untereLagen(neu);
   return neu;
 }
 
@@ -152,6 +153,11 @@ export function speichereLernspielStand(s: LernspielStand): void {
   appStorage.setItem(key, serialisiert);
 }
 
+function untereLagen(s:LernspielStand) {
+  schichtenUebernehmen(s);
+  fassadeUebernehmen(s);
+}
+
 function bearbeiten(s: LernspielStand, now: number): LernspielStand {
   if (!parseLernspielStand(JSON.stringify(s))) throw new Error("Der Lernspielstand kann nicht bearbeitet werden.");
   if (!zeit(now) || s.revision >= Number.MAX_SAFE_INTEGER) throw new Error("Ungültiger Bearbeitungszeitpunkt oder Bearbeitungsstand.");
@@ -166,7 +172,7 @@ export function rueckgaengigSpielAntwort(s: LernspielStand, antwort: SpielAntwor
   const w = werkplatz(neu);
   w.zurueck[auftrag.id] = [...(w.zurueck[auftrag.id] ?? []).slice(-39), clone(s.antworten[auftrag.id])];
   neu.antworten[auftrag.id] = clone(antwort); neu.abgeschlossenAm = null;
-  schichtenUebernehmen(neu);
+  untereLagen(neu);
   return neu;
 }
 
@@ -203,7 +209,7 @@ export function spielHilfe(s: LernspielStand, art: string, now = Date.now()): Le
 
 export function pruefeSpielAuftrag(s: LernspielStand, now = Date.now()): LernspielStand {
   const neu = bearbeiten(s, now), auftrag = neu.definition.auftraege[neu.auftragIndex], variante = auftrag.varianten[neu.variante];
-  schichtenUebernehmen(neu);
+  untereLagen(neu);
   const antwort = neu.antworten[auftrag.id], verlauf = neu.abgaben[auftrag.id] ?? [];
   if (!spielAntwortVollstaendig(variante, antwort)) throw new Error("Bearbeite zuerst den vollständigen Auftrag und prüfe deine Eingaben.");
   if (verlauf.length && gleich(verlauf.at(-1)!.antwort, antwort)) return clone(s);

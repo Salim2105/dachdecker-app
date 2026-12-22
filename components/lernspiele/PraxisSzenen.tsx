@@ -6,6 +6,7 @@ import { useRef, type MutableRefObject } from "react";
 import * as T from "three";
 import { bewehrung, BODEN, OBERKANTE, RADIUS, STAEBE, QUER, STUETZEN, EINSTICHE, nadelweg, rampenwert } from "@/lib/lf04Beton";
 import betonStyles from "./Beton.module.css";
+import { Fassadenschnitt } from "./Fassadenschnitt";
 import { Vliesanschluss } from "./Vliesanschluss";
 import { Schieferfeld } from "./Schieferfeld";
 import { Daemmdach } from "./Daemmdach";
@@ -1252,6 +1253,7 @@ function Fluessig(p: PraxisProps) {
   );
 }
 function Fassade(p: PraxisProps) {
+  if(p.fassade)return <><Base/><Fassadenschnitt p={p} plan={p.fassade}/></>;
   const s = p.variante.station,
     gap = n(p, "luftspalt", 30) / 45,
     open = n(p, "unten") == 1 && n(p, "oben") == 1,
@@ -1979,7 +1981,7 @@ function Wartung(p: PraxisProps) {
 }
 
 function Feldnummern(p: PraxisProps) {
-  if (p.daemmplan || p.anschluss) return null;
+  if (p.daemmplan || p.anschluss || p.fassade) return null;
   if (p.variante.modell==="lf06" && (p.variante.station===0 || "haftprobe" in p.antwort.werte)) return null;
   return (
     <>

@@ -1,0 +1,25 @@
+.griff,.ziel,.mass {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border:2px solid #fff;
+  border-radius:12px;
+  padding:0 10px;
+  min-height:44px;
+  min-width:44px;
+  box-shadow:0 2px 6px #19374650;
+  white-space:nowrap;
+  font:700 14px/1.1 system-ui;
+  color:#fff;
+  background:#114569;
+}
+.griff,.ziel { cursor:pointer; touch-action:none }
+.griff[aria-pressed=true],.ziel[aria-pressed=true]{background:#006354}
+.griff[aria-pressed=false],.ziel[aria-pressed=false]{background:#933512}
+.griff:focus-visible,.ziel:focus-visible{outline:3px solid #f5943f}
+.griff[role=slider]{cursor:ew-resize}
+.griff[role=slider]:active{opacity:.65}
+.ziel{border-radius:50%;font-size:17px}
+.mass{min-width:0;min-height:0;font-size:12px;padding:4px 6px;border:0;border-radius:6px;pointer-events:none}
+.punkt{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;font:700 12px/1 system-ui;color:white;background:#006354;border:1px solid white;pointer-events:none}
+.punkt[data-fehlt=true]{border-radius:3px;background:#933512}

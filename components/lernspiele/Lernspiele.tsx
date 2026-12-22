@@ -1,5 +1,6 @@
 "use client";
 
+import { fassadenplan } from "@/lib/lf11Fassade";
 import { anschluss } from "@/lib/lf10Abdichtung";
 import { richtungImPlan } from "@/lib/lf09Schiefer";
 import { gueltigerEinstieg } from "@/lib/spielpfad";
@@ -273,6 +274,7 @@ function AktivesSpiel({ definition, onKatalog, sperre }: { definition: Lernspiel
               const aktuell=ref.current;
               if(aktiv.current && aktuell && aktuell.id===stand.id && aktuell.auftragIndex===stand.auftragIndex && !beschaeftigt.current && !deaktiviert) speichern(merkeKamera(aktuell,k));
             }}
+            fassade={d.id==="lf11-praxis" && d.version===4 ? fassadenplan(stand) : undefined}
             anschluss={d.id==="lf10-praxis" && d.version===4 ? anschluss(stand) : undefined}
             schieferplan={d.id==="lf09-praxis" && d.version>=4 ? {
               richtung:richtungImPlan(stand.antworten[d.auftraege[0].id]?.werte.richtung ?? ""),
