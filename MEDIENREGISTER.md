@@ -87,6 +87,10 @@ Das Programm prüft Quelle, freien Platz und Kopie und verwendet je Lauf einen n
 3. Für eine Wiederherstellungsprobe einen leeren privaten Ordner verwenden. Die geprüften Originale dort einlesen, Dateianzahl und Einzelprüfsummen mit den jeweiligen Paketkatalogen abgleichen und Bild, Ton, Untertitel, Vorschaubild und Kapitelzuordnung stichprobenartig je Serie prüfen. Vor einem Import den persönlichen Lernstand exportieren.
 4. Rechte je Quelle dokumentieren. Für die Schriften liegt die SIL OFL 1.1 in public/fonts vor, für das HDR-Licht nennt scripts/dach3d/STUDIO.md CC0. Diese Hinweise treffen keine Aussage über die Freigabe der übrigen Medien. Private Pakete gehören außerhalb von public und des Web-Exports.
 
+## Stand 0.24.0-dev.11
+
+Das Dach, die Matten, die Rolle und die Strömungsmarkierungen werden lokal dargestellt. Von 3.399 Mediendateien weicht keine vom bisherigen Inventar ab. Das Spielearchiv stimmt mit der Referenz überein. Alle fünf externen Filmarchive fehlen weiterhin.
+
 ## Stand 0.24.0-dev.10
 
 Putzoberfläche, Glättkelle und Messschieber werden lokal als 3D-Modell erzeugt. Die 3.399 Mediendateien stimmen mit dem bisherigen Inventar überein. Das Spielearchiv stimmt mit der Referenz überein. Die fünf externen Filmarchive liegen weiterhin nicht vor.

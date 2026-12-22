@@ -8,6 +8,10 @@ Der [vollständige Auftrag ab 0.24.0-dev.1](docs/entwicklungsauftrag.md) enthäl
 
 Verbesserungen gelten ab dem ersten Schritt für alle fachlich passenden Bereiche. LF7 ist ein ausführliches Beispiel. Vor jeder Änderung die betroffenen Lerneinheiten, Filmtypen, Zeichnungen, Rechner und Prüfungsaufgaben betrachten. [Die Übersicht je Lernfeld](docs/lernfelder-ausbau.md) enthält konkrete Werkstücke, Handlungen, Fehler und Filmwünsche. Eine Verbindung braucht eine sachliche Begründung. Wo kein entsprechender Film existiert, die Lücke benennen.
 
+## Zwischenstand 0.24.0-dev.11
+
+LF8 zeigt im [eigenen Dachausschnitt](docs/daemmung-024-11.md) zwei voneinander unabhängige Fehler. Der Schichtwert bleibt bei gleicher Dicke gleich. Als Nächstes in LF9 die Arbeitsfolge an einem zusammenhängenden Gebinde prüfen. Deckrichtung, Wind- und Wettereinwirkung sowie der Schutz der Befestigung brauchen fachlich passende Vorgaben für die gewählte Deckart.
+
 ## Zwischenstand 0.24.0-dev.10
 
 Die [Putzwerkstatt](docs/putz-024-10.md) übernimmt den Zustand beim Aufziehen. In LF8 als Nächstes prüfen, welche Folgen sich im fertigen Schnitt aus der eigenen Dämmung und den Anschlüssen ergeben. Wärmeleitung und Luftströmung fachlich trennen. In LF7 bleiben freiere Montage und weitere physikalische Fehlerfolgen offen.

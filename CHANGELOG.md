@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.24.0-dev.11 · Vom Gefach zur Luftdichtheit in LF8
+
+- Dämmmatten lassen sich vom Materialplatz in sechs Felder ziehen. Die Rolle bearbeitet bis zu drei Abschnitte einer Fuge in einem Zug.
+- Die eigene Belegung wird in den Schnitt übernommen. Die Rückmeldung nennt fehlende Dämmfelder und offene Fugenabschnitte und verweist zur passenden Nacharbeit.
+- Die Messmarke verändert die Dicke. Die [Anleitung](docs/daemmung-024-11.md) erklärt, weshalb der Rechenwert der ungestörten Dämmschicht trotz einer offenen Fuge gleich bleibt.
+
 ## 0.24.0-dev.10 · Haftprobe und Schichtdicke in LF6
 
 - Die Glättkelle bearbeitet die überstrichenen Felder. Ein Zug lässt sich als Ganzes rückgängig machen.

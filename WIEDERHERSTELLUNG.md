@@ -6,13 +6,23 @@ Git, Node.js 24 mit npm und für die Inventur Python ab 3.10 verwenden. Ein neue
 git clone --branch codex/lernverbesserungen https://github.com/Salim2105/dachdecker-app.git Academy-Neu && cd Academy-Neu && git status -sb && git log -1 --format=%H
 ```
 
-Für den Entwicklungsstand 0.24.0-dev.10 eine separate Arbeitskopie anlegen und den ausgegebenen Commit mit der aufgelösten GitHub-Referenz vergleichen.
+Für den Entwicklungsstand 0.24.0-dev.11 eine separate Arbeitskopie anlegen und den ausgegebenen Commit mit der aufgelösten GitHub-Referenz vergleichen.
 
 ```sh
-git fetch origin --tags && git worktree add --detach ../Academy-02410 v0.24.0-dev.10
-git -C ../Academy-02410 rev-parse HEAD
-git ls-remote origin 'refs/tags/v0.24.0-dev.10^{}'
+git fetch origin --tags && git worktree add --detach ../Academy-02411 v0.24.0-dev.11
+git -C ../Academy-02411 rev-parse HEAD
+git ls-remote origin 'refs/tags/v0.24.0-dev.11^{}'
 ```
+
+Die lokale Vollsicherung `v0.24.0-dev.10` mit `7d24da50f40fe85fdd867569da938fc0ff357eaf` ist die Grundlage für das Update. Bei knappem Speicher bleiben die vollständige Basis, die nachfolgenden Änderungen, Prüflisten und Git-Tags getrennt erhalten. Für die Wiederherstellung in einem frischen Klon der Basis das Update prüfen und nur in einen neuen Ordner auschecken.
+
+```sh
+git bundle verify ../Update-024-11.bundle
+git fetch ../Update-024-11.bundle refs/tags/v0.24.0-dev.11:refs/tags/v0.24.0-dev.11
+git worktree add --detach ../Academy-Aus-Update-11 v0.24.0-dev.11
+```
+
+Der ursprüngliche Versuch aus LF8 bleibt mit seinen vier Fugen lesbar. Zu den zwölf Abschnitten wechselt man mit einer neuen Aufgabenfassung.
 
 Vor der Putzwerkstatt liegt die Lernzielkorrektur in `v0.24.0-dev.9` mit `53601a9c17177644082e507adef1635abb3418a9`. Die neue Haftprobe erfordert einen neuen Versuch. Ältere Spielstände behalten ihre damaligen Aufgaben und Ergebnisse.
 
