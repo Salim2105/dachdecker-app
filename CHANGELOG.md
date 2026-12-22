@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.24.0-dev.14 · Hinterlüftete Fassade in LF11
+
+- Die nummerierten Konsolen bleiben auch im Schnitt sichtbar. Die Bekleidung lässt sich am Griff oder mit den Pfeiltasten verschieben.
+- Im dritten Auftrag bestimmen Spalt, Hindernis und beide Öffnungen gemeinsam den Luftweg. Die Befestigung wird unabhängig davon bewertet.
+- Eine [Übung mit zwei Fehlern](docs/fassade-024-14.md) zeigt den Unterschied zwischen freiem Luftweg und vollständig gelöstem Auftrag. Alte Versuche bleiben in ihrer ursprünglichen Aufgabenfassung lesbar.
+
 ## 0.24.0-dev.13 · Flüssigabdichtung am Wandanschluss in LF10
 
 - Die Vliesbreite lässt sich an zwei Markierungen kontrollieren. Der Harzroller bearbeitet drei Wandfelder und drei Bodenfelder. Ein Zug lässt sich gemeinsam zurücknehmen.

@@ -87,6 +87,12 @@ Das Programm prüft Quelle, freien Platz und Kopie und verwendet je Lauf einen n
 3. Für eine Wiederherstellungsprobe einen leeren privaten Ordner verwenden. Die geprüften Originale dort einlesen, Dateianzahl und Einzelprüfsummen mit den jeweiligen Paketkatalogen abgleichen und Bild, Ton, Untertitel, Vorschaubild und Kapitelzuordnung stichprobenartig je Serie prüfen. Vor einem Import den persönlichen Lernstand exportieren.
 4. Rechte je Quelle dokumentieren. Für die Schriften liegt die SIL OFL 1.1 in public/fonts vor, für das HDR-Licht nennt scripts/dach3d/STUDIO.md CC0. Diese Hinweise treffen keine Aussage über die Freigabe der übrigen Medien. Private Pakete gehören außerhalb von public und des Web-Exports.
 
+## Stand 0.24.0-dev.14
+
+LF11 stellt Wand, Dämmung, Konsolen, Bekleidung und den schematischen Luftweg lokal in 3D dar. Die 3.399 Mediendateien stimmen mit dem Register überein. Das Spielearchiv ist bestätigt. Die fünf externen Pakete mit 864 Filmen fehlen weiterhin.
+
+**Sichtung der vorhandenen Filme** · Alle 115 MP4 im Praxisordner ließen sich in der Fassung dev.13 dekodieren. 109 der 112 aktiven Filme enthalten mindestens fünf Sekunden mit sehr geringer Bildänderung. Bei den drei aktiven Fassungen in Full HD war der längste Abschnitt höchstens eine Sekunde lang. Die Dateien in dev.14 sind unverändert. Die Auswertung vergleicht viermal je Sekunde die Helligkeit auf einem Raster von 96 × 54 Punkten. Wenn weniger als 0,5 Prozent der Punkte um mindestens 6 von 255 Stufen abweichen, zählt das Intervall als ruhig. Eine gewollte Lesepause oder eine kleine Handbewegung kann so ebenfalls erfasst werden. Die Messung dient der Auswahl für die Sichtprüfung. Die Zeitstellen liegen im lokalen Paket unter Filmpruefung.html und Praxisfilme-02413.csv.
+
 ## Stand 0.24.0-dev.13
 
 LF10 erzeugt Anschluss, Roller und Schichten lokal in der 3D-Ansicht. Alle 3.399 Mediendateien stimmen mit dem bisherigen Inventar überein. Spiele23.zip wurde per SHA-256 bestätigt. Für die Wiederherstellung der 864 Filme fehlen weiterhin die fünf externen Archive.
