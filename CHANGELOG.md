@@ -2,6 +2,7 @@
 
 ## 0.24.0-dev.14 · Hinterlüftete Fassade in LF11
 
+- Aktive Felder und Schalter in den Praxisaufträgen haben dunkle Schrift auf dem türkisfarbenen Hintergrund. In LF11 zeigen die Schalter den aktuellen Zustand und die nächste Aktion.
 - Die nummerierten Konsolen bleiben auch im Schnitt sichtbar. Die Bekleidung lässt sich am Griff oder mit den Pfeiltasten verschieben.
 - Im dritten Auftrag bestimmen Spalt, Hindernis und beide Öffnungen gemeinsam den Luftweg. Die Befestigung wird unabhängig davon bewertet.
 - Eine [Übung mit zwei Fehlern](docs/fassade-024-14.md) zeigt den Unterschied zwischen freiem Luftweg und vollständig gelöstem Auftrag. Alte Versuche bleiben in ihrer ursprünglichen Aufgabenfassung lesbar.

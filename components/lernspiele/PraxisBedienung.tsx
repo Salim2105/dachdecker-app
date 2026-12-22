@@ -178,7 +178,7 @@ export function PraxisBedienung({
                               : "var(--surface-2)",
                           color:
                             Math.round(value) & (1 << i)
-                              ? "white"
+                              ? "var(--ink)"
                               : "var(--text)",
                           fontWeight: 750,
                         }}
@@ -207,10 +207,14 @@ export function PraxisBedienung({
                   borderRadius: 8,
                   background:
                     value === 1 ? "var(--brand-teal)" : "var(--surface-2)",
-                  color: value === 1 ? "white" : "var(--text)",
+                  color: value === 1 ? "var(--ink)" : "var(--text)",
                 }}
               >
-                {value === 1
+                {variante.modell==="lf11" && (f.id==="oben" || f.id==="unten")
+                  ? value===1 ? "✓ Offen · Schließen" : "Geschlossen · Öffnen"
+                  : f.id==="kanalfrei"
+                  ? value===1 ? "✓ Entfernt · Zurücklegen" : "Reststück herausnehmen"
+                  : value === 1
                   ? "✓ Aktiv – erneut antippen zum Zurücknehmen"
                   : "Jetzt am Modell ausführen"}
               </button>
