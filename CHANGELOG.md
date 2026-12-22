@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.24.0-dev.10 · Haftprobe und Schichtdicke in LF6
+
+- Die Glättkelle bearbeitet die überstrichenen Felder. Ein Zug lässt sich als Ganzes rückgängig machen.
+- Eine geschlossene Fläche mit losem Grund erhält nach der Probe keine volle Wertung. Die Nacharbeit kann sich auf die betroffenen Felder beschränken.
+- Im vergrößerten Schnitt lässt sich die grüne Messbacke an der Skala verschieben. [Anleitung und Grenzen des Schulmodells](docs/putz-024-10.md).
+
 ## 0.24.0-dev.9 · Lernziele der Werkstattaufträge
 
 - Jeder der 51 Praxisaufträge verweist auf eine eigene festgelegte Einheit. Mehrere Aufträge können dasselbe Ziel üben. Die 15 Aufgaben in LF1 und acht Aufträge der Regenwerkstatt behalten ihre jeweilige Zuordnung.

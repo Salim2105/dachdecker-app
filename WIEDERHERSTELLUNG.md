@@ -6,13 +6,15 @@ Git, Node.js 24 mit npm und für die Inventur Python ab 3.10 verwenden. Ein neue
 git clone --branch codex/lernverbesserungen https://github.com/Salim2105/dachdecker-app.git Academy-Neu && cd Academy-Neu && git status -sb && git log -1 --format=%H
 ```
 
-Für den Entwicklungsstand 0.24.0-dev.9 eine separate Arbeitskopie anlegen und den ausgegebenen Commit mit der aufgelösten GitHub-Referenz vergleichen.
+Für den Entwicklungsstand 0.24.0-dev.10 eine separate Arbeitskopie anlegen und den ausgegebenen Commit mit der aufgelösten GitHub-Referenz vergleichen.
 
 ```sh
-git fetch origin --tags && git worktree add --detach ../Academy-0249 v0.24.0-dev.9
-git -C ../Academy-0249 rev-parse HEAD
-git ls-remote origin 'refs/tags/v0.24.0-dev.9^{}'
+git fetch origin --tags && git worktree add --detach ../Academy-02410 v0.24.0-dev.10
+git -C ../Academy-02410 rev-parse HEAD
+git ls-remote origin 'refs/tags/v0.24.0-dev.10^{}'
 ```
+
+Vor der Putzwerkstatt liegt die Lernzielkorrektur in `v0.24.0-dev.9` mit `53601a9c17177644082e507adef1635abb3418a9`. Die neue Haftprobe erfordert einen neuen Versuch. Ältere Spielstände behalten ihre damaligen Aufgaben und Ergebnisse.
 
 Der gesicherte Vorgänger mit der Holzwerkstatt ist `v0.24.0-dev.8` mit `a9f53c026dbe0e356b9860b7e6b247df1d16a16a`. Vor dem Wechsel die persönliche Sicherung lokal aufbewahren. Alte Versuche behalten ihre Aufgabenfassung. In dev.9 erstellte Versuche enthalten zusätzliche Lernziele, die dev.8 noch nicht lesen kann.
 
