@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.24.0-dev.12 · Schiefer nach Plan ausrichten
+
+- In LF9 folgt das gesamte Gebinde dem Griff. Die Steigung wird gegenüber der waagerechten Bezugslinie gemessen.
+- Die [Schablone am Einzelstein](docs/schiefer-024-12.md) übernimmt die Orientierung. Beim Zurücknehmen einer Bewegung springen beide Koordinaten gemeinsam zurück.
+- Schnelle Pfeiltastendrücke werden in der Reihenfolge der Eingaben berücksichtigt.
+
 ## 0.24.0-dev.11 · Vom Gefach zur Luftdichtheit in LF8
 
 - Dämmmatten lassen sich vom Materialplatz in sechs Felder ziehen. Die Rolle bearbeitet bis zu drei Abschnitte einer Fuge in einem Zug.
