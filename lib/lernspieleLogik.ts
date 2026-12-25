@@ -92,6 +92,12 @@ export function spielAktion(v: SpielVariante, antwort: SpielAntwort, aktion: Spi
     } else r.auswahl.push(aktion.id);
   } else if (aktion.typ === "wert" && felder(v).includes(aktion.feld) && typeof aktion.wert === "string" && aktion.wert.length <= 200) {
     r.werte[aktion.feld] = aktion.wert;
+  } else if (aktion.typ==="blechTaste" && v.art==="praxis" && v.modell==="lf12" && v.station!==1) {
+    const feld=v.station===0?"winkel":"gleitweg";
+    const t=aktion.taste, mass=dezimal(r.werte[feld])??0;
+    const schritt=v.station===0?5:.5, max=v.station===0?90:10;
+    const delta=t==="ArrowRight" || t==="ArrowUp" ? schritt : t==="ArrowLeft" || t==="ArrowDown" ? -schritt : 0;
+    if(delta || t==="Home" || t==="End")r.werte[feld]=String(t==="Home"?0:t==="End"?max:Math.min(max,Math.max(0,mass+delta)));
   } else if (aktion.typ==="spaltTaste" && v.art==="praxis" && v.modell==="lf11" && v.station===1) {
     const t=aktion.taste, mm=dezimal(r.werte.luftspalt)??0;
     const schritt=t==="ArrowRight" || t==="ArrowUp" ? 5 : t==="ArrowLeft" || t==="ArrowDown" ? -5 : 0;

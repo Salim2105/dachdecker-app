@@ -1,0 +1,30 @@
+.griff,.haft,.skala {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-height:44px;
+  min-width:44px;
+  border-radius:12px;
+  border:2px solid white;
+  padding:0 10px;
+  background:#114569;
+  color:white;
+  font:700 14px/1.1 system-ui;
+  box-shadow:0 2px 6px #19374650;
+  white-space:nowrap;
+  touch-action:none;
+}
+.griff {cursor:ew-resize}
+.griff[aria-orientation=vertical]{cursor:ns-resize}
+.griff:focus-visible,.haft:focus-visible{outline:3px solid #ec8b42}
+.haft{
+  cursor:pointer;
+  border-radius:50%;
+  background:#11685e;
+  min-height:calc(44px / var(--app-zoom,1));
+  min-width:calc(44px / var(--app-zoom,1));
+  padding:0;
+}
+.haft[aria-pressed=true]{background:#9e4105;outline:2px solid #fc9e3b}
+.skala{min-height:0;min-width:0;padding:5px 6px;border:0;border-radius:6px;pointer-events:none}
+.skala[data-blockiert=true]{background:#8c2c14}

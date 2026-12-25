@@ -5081,11 +5081,11 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
   },
   {
     "id": "lf12-praxis",
-    "version": 3,
+    "version": 4,
     "lfId": "lf12",
     "art": "praxis",
     "titel": "Metallfalz und Wärmedehnung",
-    "kurz": "Scharenkante aufstellen · Festbereich am Haftplan setzen · Dehnweg am warmen Blech freihalten",
+    "kurz": "Blechkante biegen · Festhaft wählen · Bewegung zu beiden Enden prüfen",
     "lernziel": "Du stellst eine Blechkante auf, liest einen Haftplan und hältst einen vorgegebenen Dehnweg frei.",
     "minuten": 15,
     "einheitIds": [
@@ -5103,7 +5103,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf12-praxis-1-a",
             "art": "praxis",
             "titel": "Scharenkante aufstellen",
-            "auftrag": "Verändere den Biegewinkel. Die Blechkante wird wirklich um ihre Biegelinie gedreht.",
+            "auftrag": "Ziehe den Griff an der Blechkante nach oben, bis die Aufkantung rechtwinklig steht. Die Kante dreht sich um die Biegelinie.",
             "gegeben": [
               "Stelle die erste Kante rechtwinklig zur Fläche auf. Ein fertiger Doppelstehfalz benötigt anschließend weitere Bearbeitungsschritte."
             ],
@@ -5151,19 +5151,19 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "schritte": [
               {
                 "titel": "Flache Schar ansehen",
-                "erklaerung": ""
+                "erklaerung": "Die Schar liegt auf der Werkbank. Beim Biegen bleibt der breite Teil flach liegen."
               },
               {
                 "titel": "Biegelinie verfolgen",
-                "erklaerung": ""
+                "erklaerung": "Die Kante dreht sich um die gelbe Linie. Beobachte den freien Rand."
               },
               {
                 "titel": "Kante aufstellen",
-                "erklaerung": ""
+                "erklaerung": "Vergleiche den eingestellten Winkel mit dem Winkel zwischen einer Wand und einem ebenen Boden."
               },
               {
                 "titel": "Winkel am Muster prüfen",
-                "erklaerung": ""
+                "erklaerung": "Die Aufkantung ist ein erster Arbeitsschritt. Zum Schließen des Falzes brauchst du die benachbarte Schar."
               }
             ],
             "verstehen": "Ein Falz entsteht aus zusammengehörenden Kanten und mehreren Bearbeitungsschritten. Die erste Aufkantung ist nur ein Teil davon."
@@ -5172,7 +5172,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf12-praxis-1-b",
             "art": "praxis",
             "titel": "Scharenkante aufstellen",
-            "auftrag": "Verändere den Biegewinkel. Die Blechkante wird wirklich um ihre Biegelinie gedreht.",
+            "auftrag": "Ziehe den Griff an der Blechkante nach oben, bis die Aufkantung rechtwinklig steht. Die Kante dreht sich um die Biegelinie.",
             "gegeben": [
               "Stelle die erste Kante rechtwinklig zur Fläche auf. Ein fertiger Doppelstehfalz benötigt anschließend weitere Bearbeitungsschritte."
             ],
@@ -5220,19 +5220,19 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "schritte": [
               {
                 "titel": "Flache Schar ansehen",
-                "erklaerung": ""
+                "erklaerung": "Die Schar liegt auf der Werkbank. Beim Biegen bleibt der breite Teil flach liegen."
               },
               {
                 "titel": "Biegelinie verfolgen",
-                "erklaerung": ""
+                "erklaerung": "Die Kante dreht sich um die gelbe Linie. Beobachte den freien Rand."
               },
               {
                 "titel": "Kante aufstellen",
-                "erklaerung": ""
+                "erklaerung": "Vergleiche den eingestellten Winkel mit dem Winkel zwischen einer Wand und einem ebenen Boden."
               },
               {
                 "titel": "Winkel am Muster prüfen",
-                "erklaerung": ""
+                "erklaerung": "Die Aufkantung ist ein erster Arbeitsschritt. Zum Schließen des Falzes brauchst du die benachbarte Schar."
               }
             ],
             "verstehen": "Ein Falz entsteht aus zusammengehörenden Kanten und mehreren Bearbeitungsschritten. Die erste Aufkantung ist nur ein Teil davon."
@@ -5249,12 +5249,12 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf12-praxis-2-a",
             "art": "praxis",
             "titel": "Festbereich am Haftplan setzen",
-            "auftrag": "Verschiebe den Festhaft auf die im Schulplan markierte mittlere Haftstelle. Die übrigen Stellen bleiben gleitfähig.",
+            "auftrag": "Tippe die im Plan vorgesehene Haftstelle an. Der orange Festhaft bleibt beim Erwärmen am Ort. Die anderen Hafte erlauben eine Längsbewegung.",
             "gegeben": [
-              "Im Haftplan ist der mittlere der fünf gleichmäßig angeordneten Hafte als Festhaft markiert. Wähle seine Nummer und begründe die Gleitmöglichkeit der übrigen Hafte."
+              "Die Schar ist 5 m lang. Der Festhaft sitzt im Übungsplan bei 2,5 m vom linken Ende. Die fünf Stellen liegen bei 10, 30, 50, 70 und 90 Prozent der Länge."
             ],
-            "hinweis": "Die Festzone entspricht dem vorgegebenen Haftplan. Die übrigen gezeigten Hafte sind Schiebehafte.",
-            "erklaerung": "Die Festzone entspricht dem vorgegebenen Haftplan. Die übrigen gezeigten Hafte sind Schiebehafte.",
+            "hinweis": "Teile den Abstand vom linken Rand durch die gesamte Länge. Vergleiche den Anteil mit den fünf Haftstellen.",
+            "erklaerung": "Der Plan legt Stelle 3 fest. Von dort bleiben links 2,5 m und rechts 2,5 m bewegliche Länge.",
             "modellgrenze": "Eigenes Schulmodell mit vorgegebenen Beispielmaßen. Schichtdicken und Bewegungen können zur Sichtbarkeit überhöht sein. Es ersetzt keine Montagezeichnung, Produktschulung, Arbeitsschutzmaßnahme oder praktische Ausführung.",
             "modell": "lf12",
             "station": 1,
@@ -5270,9 +5270,23 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
                 "start": 1,
                 "zielVon": 3,
                 "zielBis": 3,
-                "erklaerung": "Die Festzone entspricht dem vorgegebenen Haftplan. Die übrigen gezeigten Hafte sind Schiebehafte.",
+                "erklaerung": "Der Plan legt Stelle 3 fest. Von dort bleiben links 2,5 m und rechts 2,5 m bewegliche Länge.",
                 "steuerung": "regler",
                 "spalten": 3
+              },
+              {
+                "id": "blechkante",
+                "label": "Aufkantung aus Auftrag 1",
+                "einheit": "°",
+                "min": 0,
+                "max": 90,
+                "schritt": 1,
+                "start": 20,
+                "zielVon": 90,
+                "zielBis": 90,
+                "erklaerung": "Kontrolliere in Auftrag 1 den rechten Winkel an der Scharenkante.",
+                "steuerung": "regler",
+                "spalten": 1
               },
               {
                 "id": "begruendung",
@@ -5297,19 +5311,19 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "schritte": [
               {
                 "titel": "Haftstellen ansehen",
-                "erklaerung": ""
+                "erklaerung": "Lies im Plan ab, wie weit der Festhaft vom linken Ende entfernt sein soll."
               },
               {
                 "titel": "Festzone positionieren",
-                "erklaerung": ""
+                "erklaerung": "Die Nummern bezeichnen die fünf möglichen Stellen. Die Wahl verändert beide beweglichen Längen."
               },
               {
                 "titel": "Schiebehafte unterscheiden",
-                "erklaerung": ""
+                "erklaerung": "Am Festhaft bleibt das Blech an seinem Platz. An den anderen Haften darf es in Längsrichtung gleiten."
               },
               {
                 "titel": "Längsbewegung verfolgen",
-                "erklaerung": ""
+                "erklaerung": "Vergleiche die Enden mit den gelben Markierungen. Die längere Seite dehnt sich stärker aus."
               }
             ],
             "verstehen": "Der Festbereich legt die Lage fest. Gleitmöglichkeiten ermöglichen die geplanten temperaturbedingten Längenänderungen."
@@ -5318,12 +5332,12 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf12-praxis-2-b",
             "art": "praxis",
             "titel": "Festbereich am Haftplan setzen",
-            "auftrag": "Verschiebe den Festhaft auf die im Schulplan markierte mittlere Haftstelle. Die übrigen Stellen bleiben gleitfähig.",
+            "auftrag": "Tippe die im Plan vorgesehene Haftstelle an. Der orange Festhaft bleibt beim Erwärmen am Ort. Die anderen Hafte erlauben eine Längsbewegung.",
             "gegeben": [
-              "Im Haftplan ist der mittlere der fünf gleichmäßig angeordneten Hafte als Festhaft markiert. Wähle seine Nummer und begründe die Gleitmöglichkeit der übrigen Hafte."
+              "Die Schar ist 6 m lang. Der Festhaft sitzt im Übungsplan bei 4,2 m vom linken Ende. Die fünf Stellen liegen bei 10, 30, 50, 70 und 90 Prozent der Länge."
             ],
-            "hinweis": "Die Festzone entspricht dem vorgegebenen Haftplan. Die übrigen gezeigten Hafte sind Schiebehafte.",
-            "erklaerung": "Die Festzone entspricht dem vorgegebenen Haftplan. Die übrigen gezeigten Hafte sind Schiebehafte.",
+            "hinweis": "Teile den Abstand vom linken Rand durch die gesamte Länge. Vergleiche den Anteil mit den fünf Haftstellen.",
+            "erklaerung": "Der Plan legt Stelle 4 fest. Von dort bleiben links 4,2 m und rechts 1,8 m bewegliche Länge.",
             "modellgrenze": "Eigenes Schulmodell mit vorgegebenen Beispielmaßen. Schichtdicken und Bewegungen können zur Sichtbarkeit überhöht sein. Es ersetzt keine Montagezeichnung, Produktschulung, Arbeitsschutzmaßnahme oder praktische Ausführung.",
             "modell": "lf12",
             "station": 1,
@@ -5337,11 +5351,25 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
                 "max": 5,
                 "schritt": 1,
                 "start": 1,
-                "zielVon": 3,
-                "zielBis": 3,
-                "erklaerung": "Die Festzone entspricht dem vorgegebenen Haftplan. Die übrigen gezeigten Hafte sind Schiebehafte.",
+                "zielVon": 4,
+                "zielBis": 4,
+                "erklaerung": "Der Plan legt Stelle 4 fest. Von dort bleiben links 4,2 m und rechts 1,8 m bewegliche Länge.",
                 "steuerung": "regler",
                 "spalten": 3
+              },
+              {
+                "id": "blechkante",
+                "label": "Aufkantung aus Auftrag 1",
+                "einheit": "°",
+                "min": 0,
+                "max": 90,
+                "schritt": 1,
+                "start": 20,
+                "zielVon": 90,
+                "zielBis": 90,
+                "erklaerung": "Kontrolliere in Auftrag 1 den rechten Winkel an der Scharenkante.",
+                "steuerung": "regler",
+                "spalten": 1
               },
               {
                 "id": "begruendung",
@@ -5366,19 +5394,19 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "schritte": [
               {
                 "titel": "Haftstellen ansehen",
-                "erklaerung": ""
+                "erklaerung": "Lies im Plan ab, wie weit der Festhaft vom linken Ende entfernt sein soll."
               },
               {
                 "titel": "Festzone positionieren",
-                "erklaerung": ""
+                "erklaerung": "Die Nummern bezeichnen die fünf möglichen Stellen. Die Wahl verändert beide beweglichen Längen."
               },
               {
                 "titel": "Schiebehafte unterscheiden",
-                "erklaerung": ""
+                "erklaerung": "Am Festhaft bleibt das Blech an seinem Platz. An den anderen Haften darf es in Längsrichtung gleiten."
               },
               {
                 "titel": "Längsbewegung verfolgen",
-                "erklaerung": ""
+                "erklaerung": "Vergleiche die Enden mit den gelben Markierungen. Die längere Seite dehnt sich stärker aus."
               }
             ],
             "verstehen": "Der Festbereich legt die Lage fest. Gleitmöglichkeiten ermöglichen die geplanten temperaturbedingten Längenänderungen."
@@ -5395,12 +5423,13 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf12-praxis-3-a",
             "art": "praxis",
             "titel": "Dehnweg am warmen Blech freihalten",
-            "auftrag": "Stelle den verfügbaren Gleitweg ein. Beim Test erwärmt sich die Modellschare und verlängert sich sichtbar überhöht.",
+            "auftrag": "Stelle an beiden Enden denselben freien Weg ein. Starte die Wärmeprobe und vergleiche die beiden Blechenden mit den Anschlägen.",
             "gegeben": [
-              "Übungswerkstoff: α = 0,000022/K, Länge 2,5 m, ΔT = 60 K. Berechne die Längenänderung und wähle als freien Modellweg die nächste ganze Millimeterzahl darüber. Keine allgemeine Anschlussvorgabe."
+              "Gesamtlänge 5 m. Vom geplanten Festhaft bis zum linken Ende sind es 2,5 m, bis zum rechten 2,5 m. Für beide Seiten gelten α = 0,000022/K und ΔT = 60 K.",
+              "Berechne für jede Seite ΔL = α · L · ΔT. Wähle für beide Anschläge gemeinsam die nächste ganze Millimeterzahl über dem größeren Wert. Diese Rundung gilt nur im Übungsplan."
             ],
-            "hinweis": "Der vorgesehene freie Weg ist größer als die berechneten 3,3 mm. Das Spiel ersetzt keinen realen Haft- oder Anschlussplan.",
-            "erklaerung": "Der vorgesehene freie Weg ist größer als die berechneten 3,3 mm. Das Spiel ersetzt keinen realen Haft- oder Anschlussplan.",
+            "hinweis": "Rechne mit den beiden Teillängen in Millimetern. Das längere Teilstück bestimmt den hier verlangten gemeinsamen Weg.",
+            "erklaerung": "Links werden 3,3 mm und rechts 3,3 mm benötigt. Im Schulplan sind daher 4 mm an jedem Ende einzustellen.",
             "modellgrenze": "Eigenes Schulmodell mit vorgegebenen Beispielmaßen. Schichtdicken und Bewegungen können zur Sichtbarkeit überhöht sein. Es ersetzt keine Montagezeichnung, Produktschulung, Arbeitsschutzmaßnahme oder praktische Ausführung.",
             "modell": "lf12",
             "station": 2,
@@ -5408,7 +5437,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "felder": [
               {
                 "id": "gleitweg",
-                "label": "Freier Gleitweg",
+                "label": "Freier Weg je Ende",
                 "einheit": "mm",
                 "min": 0,
                 "max": 10,
@@ -5416,9 +5445,37 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
                 "start": 0,
                 "zielVon": 4,
                 "zielBis": 4,
-                "erklaerung": "Der vorgesehene freie Weg ist größer als die berechneten 3,3 mm. Das Spiel ersetzt keinen realen Haft- oder Anschlussplan.",
+                "erklaerung": "Links werden 3,3 mm und rechts 3,3 mm benötigt. Im Schulplan sind daher 4 mm an jedem Ende einzustellen.",
                 "steuerung": "regler",
                 "spalten": 3
+              },
+              {
+                "id": "blechkante",
+                "label": "Aufkantung aus Auftrag 1",
+                "einheit": "°",
+                "min": 0,
+                "max": 90,
+                "schritt": 1,
+                "start": 20,
+                "zielVon": 90,
+                "zielBis": 90,
+                "erklaerung": "Kontrolliere in Auftrag 1 den rechten Winkel an der Scharenkante.",
+                "steuerung": "regler",
+                "spalten": 1
+              },
+              {
+                "id": "festpunkt",
+                "label": "Festhaft aus Auftrag 2",
+                "einheit": "Nr.",
+                "min": 0,
+                "max": 5,
+                "schritt": 1,
+                "start": 1,
+                "zielVon": 3,
+                "zielBis": 3,
+                "erklaerung": "Prüfe die Abstände zu den beiden Enden anhand des Haftplans in Auftrag 2.",
+                "steuerung": "regler",
+                "spalten": 1
               },
               {
                 "id": "begruendung",
@@ -5443,19 +5500,19 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "schritte": [
               {
                 "titel": "Kalte Schar ansehen",
-                "erklaerung": ""
+                "erklaerung": "Die gelben Striche markieren beide Enden vor dem Erwärmen."
               },
               {
                 "titel": "Temperatur erhöhen",
-                "erklaerung": ""
+                "erklaerung": "Bei gleichem Werkstoff und Temperaturanstieg bestimmt die Länge vom Festhaft zum Ende den benötigten Weg."
               },
               {
                 "titel": "Längenzunahme verfolgen",
-                "erklaerung": ""
+                "erklaerung": "Das Blech bewegt sich vom Festhaft aus nach links und rechts. Beobachte beide Enden getrennt."
               },
               {
-                "titel": "Freien Weg kontrollieren",
-                "erklaerung": ""
+                "titel": "Anschläge links und rechts prüfen",
+                "erklaerung": "Ein roter Anschlag zeigt, dass der Platz auf dieser Seite nicht reicht. Prüfe bei einem einseitigen Engpass auch die Lage des Festhafts."
               }
             ],
             "verstehen": "Ein Blech ändert bei Temperaturänderung seine Länge. Behinderung kann Kräfte und Verformungen verursachen."
@@ -5464,12 +5521,13 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf12-praxis-3-b",
             "art": "praxis",
             "titel": "Dehnweg am warmen Blech freihalten",
-            "auftrag": "Stelle den verfügbaren Gleitweg ein. Beim Test erwärmt sich die Modellschare und verlängert sich sichtbar überhöht.",
+            "auftrag": "Stelle an beiden Enden denselben freien Weg ein. Starte die Wärmeprobe und vergleiche die beiden Blechenden mit den Anschlägen.",
             "gegeben": [
-              "Übungswerkstoff: α = 0,000022/K, Länge 2,5 m, ΔT = 60 K. Berechne die Längenänderung und wähle als freien Modellweg die nächste ganze Millimeterzahl darüber. Keine allgemeine Anschlussvorgabe."
+              "Gesamtlänge 6 m. Vom geplanten Festhaft bis zum linken Ende sind es 4,2 m, bis zum rechten 1,8 m. Für beide Seiten gelten α = 0,000022/K und ΔT = 60 K.",
+              "Berechne für jede Seite ΔL = α · L · ΔT. Wähle für beide Anschläge gemeinsam die nächste ganze Millimeterzahl über dem größeren Wert. Diese Rundung gilt nur im Übungsplan."
             ],
-            "hinweis": "Der vorgesehene freie Weg ist größer als die berechneten 3,3 mm. Das Spiel ersetzt keinen realen Haft- oder Anschlussplan.",
-            "erklaerung": "Der vorgesehene freie Weg ist größer als die berechneten 3,3 mm. Das Spiel ersetzt keinen realen Haft- oder Anschlussplan.",
+            "hinweis": "Rechne mit den beiden Teillängen in Millimetern. Das längere Teilstück bestimmt den hier verlangten gemeinsamen Weg.",
+            "erklaerung": "Links werden 5,544 mm und rechts 2,376 mm benötigt. Im Schulplan sind daher 6 mm an jedem Ende einzustellen.",
             "modellgrenze": "Eigenes Schulmodell mit vorgegebenen Beispielmaßen. Schichtdicken und Bewegungen können zur Sichtbarkeit überhöht sein. Es ersetzt keine Montagezeichnung, Produktschulung, Arbeitsschutzmaßnahme oder praktische Ausführung.",
             "modell": "lf12",
             "station": 2,
@@ -5477,17 +5535,45 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "felder": [
               {
                 "id": "gleitweg",
-                "label": "Freier Gleitweg",
+                "label": "Freier Weg je Ende",
                 "einheit": "mm",
                 "min": 0,
                 "max": 10,
                 "schritt": 0.5,
                 "start": 0,
-                "zielVon": 4,
-                "zielBis": 4,
-                "erklaerung": "Der vorgesehene freie Weg ist größer als die berechneten 3,3 mm. Das Spiel ersetzt keinen realen Haft- oder Anschlussplan.",
+                "zielVon": 6,
+                "zielBis": 6,
+                "erklaerung": "Links werden 5,544 mm und rechts 2,376 mm benötigt. Im Schulplan sind daher 6 mm an jedem Ende einzustellen.",
                 "steuerung": "regler",
                 "spalten": 3
+              },
+              {
+                "id": "blechkante",
+                "label": "Aufkantung aus Auftrag 1",
+                "einheit": "°",
+                "min": 0,
+                "max": 90,
+                "schritt": 1,
+                "start": 20,
+                "zielVon": 90,
+                "zielBis": 90,
+                "erklaerung": "Kontrolliere in Auftrag 1 den rechten Winkel an der Scharenkante.",
+                "steuerung": "regler",
+                "spalten": 1
+              },
+              {
+                "id": "festpunkt",
+                "label": "Festhaft aus Auftrag 2",
+                "einheit": "Nr.",
+                "min": 0,
+                "max": 5,
+                "schritt": 1,
+                "start": 1,
+                "zielVon": 4,
+                "zielBis": 4,
+                "erklaerung": "Prüfe die Abstände zu den beiden Enden anhand des Haftplans in Auftrag 2.",
+                "steuerung": "regler",
+                "spalten": 1
               },
               {
                 "id": "begruendung",
@@ -5512,19 +5598,19 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "schritte": [
               {
                 "titel": "Kalte Schar ansehen",
-                "erklaerung": ""
+                "erklaerung": "Die gelben Striche markieren beide Enden vor dem Erwärmen."
               },
               {
                 "titel": "Temperatur erhöhen",
-                "erklaerung": ""
+                "erklaerung": "Bei gleichem Werkstoff und Temperaturanstieg bestimmt die Länge vom Festhaft zum Ende den benötigten Weg."
               },
               {
                 "titel": "Längenzunahme verfolgen",
-                "erklaerung": ""
+                "erklaerung": "Das Blech bewegt sich vom Festhaft aus nach links und rechts. Beobachte beide Enden getrennt."
               },
               {
-                "titel": "Freien Weg kontrollieren",
-                "erklaerung": ""
+                "titel": "Anschläge links und rechts prüfen",
+                "erklaerung": "Ein roter Anschlag zeigt, dass der Platz auf dieser Seite nicht reicht. Prüfe bei einem einseitigen Engpass auch die Lage des Festhafts."
               }
             ],
             "verstehen": "Ein Blech ändert bei Temperaturänderung seine Länge. Behinderung kann Kräfte und Verformungen verursachen."

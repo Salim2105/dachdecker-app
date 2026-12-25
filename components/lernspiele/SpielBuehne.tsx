@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { SpielBuehneProps } from "@/lib/lernspieleTypen";
+import { dehnung, massText } from "@/lib/lf12Metall";
 import { luftprobe } from "@/lib/lf11Fassade";
 import { nummern } from "@/lib/lf10Abdichtung";
 import { daemmprobe, modellU } from "@/lib/lf08Daemmung";
@@ -153,6 +154,8 @@ export function SpielBuehne(props: SpielBuehneProps) {
   const plan = rinne && schulplan(rinne);
   const prueflauf = plan && rinne?.station === 7;
   const profil = props.antwort.werte;
+  const schar=props.schar;
+  const bedarf=schar && dehnung(schar);
   const fassade=props.fassade;
   const luft=fassade && luftprobe(fassade);
   const daemmstatus = props.daemmplan && daemmprobe(props.daemmplan.matten, props.daemmplan.band);
@@ -229,6 +232,22 @@ export function SpielBuehne(props: SpielBuehneProps) {
           profil.haftgrund==="15" ? "Alle vier Eckstellen halten im Modell." : "Schicht löst sich in Feld "+feldnummern(15 ^ Number(profil.haftgrund)).join(", ")+"." :
           profil.putz==="4095" ? "Fläche geschlossen. Prüfe unten die Haftung." : "Ziehe das Plus über die Wand. Antippen wechselt zum Abnehmen."}
       </p>}
+      {schar && bedarf && props.variante.art==="praxis" && <div role="status" className={styles.verkehr}>
+        <strong>Aufkantung {massText(schar.winkel)}°</strong>
+        {props.variante.station===0 ? " · Am Griff nach oben ziehen oder Pfeiltasten verwenden." :
+          schar.fest===0 ? " · Wähle eine ganze Haftnummer von 1 bis 5." : <>
+            <span> · Festhaft {schar.fest}</span>
+            {schar.winkel!==90 && <strong> · Die Hafte liegen noch hinter der Kante. Prüfe die Aufkantung in Auftrag 1.</strong>}
+            <br/>Links {massText(bedarf.links/1000)} m · rechts {massText(bedarf.rechts/1000)} m
+            {props.variante.station===1 ? " · Orange hält fest, Grün lässt die Schar gleiten." : <>
+              <br/>Dehnbedarf links {massText(bedarf.dl)} mm · rechts {massText(bedarf.dr)} mm
+              <br/>Je Ende {massText(schar.weg)} mm frei · {bedarf.klemmtLinks && bedarf.klemmtRechts ?
+              "Beide Anschläge zu nah" : bedarf.klemmtLinks ? "Links zu wenig Platz" :
+              bedarf.klemmtRechts ? "Rechts zu wenig Platz" : "Beide Enden haben Platz"}
+              <br/>Die gelben Striche markieren den kalten Zustand. Bewegung stark vergrößert.
+            </>}
+          </>}
+      </div>}
       {fassade && luft && props.variante.art==="praxis" && <div role="status" className={styles.verkehr}>
         <strong>{luft.fehlt.length ? "Konsole fehlt · "+luft.fehlt.join(", ") : "Alle vier Konsolen montiert"}</strong>
         {props.variante.station>0 && <>
@@ -329,7 +348,7 @@ export function SpielBuehne(props: SpielBuehneProps) {
         </button>}
       </section>}
       <progress max={1} value={fortschritt} aria-label="Fortschritt des sichtbaren Funktionstests"/>
-      <div><button type="button" onClick={()=>starten()}>▶ {verkehr?"Automatischer Durchlauf":status==="ersatz"?"Erklärungsschritte ansehen":fortschritt>0 ? "Test wiederholen" : prueflauf ? "Regenprobe starten" : "Ausprobieren"}</button><button type="button" disabled={!laufSignal||fortschritt>=1||wartet} onClick={()=>{setPosition(null);if(pausiert)zeigeModell();setPausiert(p=>!p);}}>{pausiert ? "▶ Weiter" : "Ⅱ Pause"}</button><label>Tempo<select aria-label="Ablauftempo" value={tempo} onChange={e=>setTempo(Number(e.target.value))}><option value={.5}>Langsam</option><option value={1}>Normal</option><option value={1.5}>Schneller</option></select></label></div>
+      <div><button type="button" onClick={()=>starten()}>▶ {verkehr?"Automatischer Durchlauf":status==="ersatz"?"Erklärungsschritte ansehen":fortschritt>0 ? "Test wiederholen" : prueflauf ? "Regenprobe starten" : schar && props.variante.art==="praxis" && props.variante.station===2 ? "Wärmeprobe starten" : "Ausprobieren"}</button><button type="button" disabled={!laufSignal||fortschritt>=1||wartet} onClick={()=>{setPosition(null);if(pausiert)zeigeModell();setPausiert(p=>!p);}}>{pausiert ? "▶ Weiter" : "Ⅱ Pause"}</button><label>Tempo<select aria-label="Ablauftempo" value={tempo} onChange={e=>setTempo(Number(e.target.value))}><option value={.5}>Langsam</option><option value={1}>Normal</option><option value={1.5}>Schneller</option></select></label></div>
       {props.variante.art==="praxis"&&<><div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:10}}><button type="button" onClick={()=>einzelSchritt(-1)}>← Schritt zurück</button><button type="button" onClick={()=>einzelSchritt(1)}>Einzelschritt →</button></div><p style={{marginTop:8,fontWeight:400}}>{props.variante.schritte[Math.min(3,Math.floor(fortschritt*4))].erklaerung}</p>{props.reduziert&&<small>Bewegung reduziert: ruhige Einzelbilder im zeitlichen Ablauf. Der Ablauf wird vollständig gezeigt.</small>}</>}
       {!props.bewertung && !prueflauf && <small>Teste deine Anordnung schon vor der Abgabe. Das gilt als genutzte Hilfe und vergibt keine Punkte.</small>}
       {status==="ersatz"&&props.bewertung&&<button type="button" onClick={()=>einzelSchritt(1)}>Nächsten Kontrollschritt anzeigen</button>}

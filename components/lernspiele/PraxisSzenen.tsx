@@ -6,6 +6,7 @@ import { useRef, type MutableRefObject } from "react";
 import * as T from "three";
 import { bewehrung, BODEN, OBERKANTE, RADIUS, STAEBE, QUER, STUETZEN, EINSTICHE, nadelweg, rampenwert } from "@/lib/lf04Beton";
 import betonStyles from "./Beton.module.css";
+import { Metallschar } from "./Metallschar";
 import { Fassadenschnitt } from "./Fassadenschnitt";
 import { Vliesanschluss } from "./Vliesanschluss";
 import { Schieferfeld } from "./Schieferfeld";
@@ -1356,6 +1357,10 @@ function Fassade(p: PraxisProps) {
   );
 }
 function Metall(p: PraxisProps) {
+  if(p.schar)return <><Base/><Metallschar p={p} schar={p.schar}/></>;
+  return <MetallArchiv {...p}/>;
+}
+function MetallArchiv(p: PraxisProps) {
   const s = p.variante.station,
     angle = (n(p, "winkel", 90) * Math.PI) / 180,
     moving = useRef<T.Group>(null),
@@ -1981,7 +1986,7 @@ function Wartung(p: PraxisProps) {
 }
 
 function Feldnummern(p: PraxisProps) {
-  if (p.daemmplan || p.anschluss || p.fassade) return null;
+  if (p.daemmplan || p.anschluss || p.fassade || p.schar) return null;
   if (p.variante.modell==="lf06" && (p.variante.station===0 || "haftprobe" in p.antwort.werte)) return null;
   return (
     <>

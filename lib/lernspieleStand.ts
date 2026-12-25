@@ -1,3 +1,4 @@
+import { scharUebernehmen } from "@/lib/lf12Metall";
 import { fassadeUebernehmen } from "@/lib/lf11Fassade";
 import { schichtenUebernehmen } from "@/lib/lf10Abdichtung";
 import { putzAktion } from "@/lib/lf06Putz";
@@ -156,6 +157,7 @@ export function speichereLernspielStand(s: LernspielStand): void {
 function untereLagen(s:LernspielStand) {
   schichtenUebernehmen(s);
   fassadeUebernehmen(s);
+  scharUebernehmen(s);
 }
 
 function bearbeiten(s: LernspielStand, now: number): LernspielStand {
