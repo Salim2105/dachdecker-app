@@ -1,5 +1,6 @@
 """Aufmaß und Rohrmontage über die 3D-Griffe im lokalen Export prüfen."""
 import argparse
+import math
 from pathlib import Path
 import shutil
 import subprocess
@@ -34,6 +35,58 @@ def pruefen(browser, url, breite, bilder):
         r = elem.bounding_box()
         return r["x"]+r["width"]/2, r["y"]+r["height"]/2
 
+    def seitenweg():
+        # Bei einer Führung nur längs der Verbindungslinie bleibt der Griff hier stehen.
+        griff = knopf(seite, "Stutzen ansetzen am Modell")
+        ziel = seite.locator("[data-montageziel]").first
+        leinwand.evaluate("e=>e.scrollIntoView({block:'center',behavior:'instant'})")
+        seite.wait_for_timeout(900)
+        x, y = mitte(griff)
+        a, b = mitte(ziel)
+        dx, dy = a-x, b-y
+        laenge = math.hypot(dx, dy)
+        weg = 44 if breite < 500 else 60
+        mx, my = (x+a)/2, (y+b)/2
+        qx, qy = mx+dy*weg/laenge, my-dx*weg/laenge
+        cdp = seite.context.new_cdp_session(seite) if touch else None
+
+        def bewegen(u, v, start=False):
+            if cdp:
+                cdp.send("Input.dispatchTouchEvent", {
+                    "type": "touchStart" if start else "touchMove",
+                    "touchPoints": [{"x": u, "y": v}],
+                })
+            else:
+                seite.mouse.move(u, v, steps=1 if start else 5)
+                if start:
+                    seite.mouse.down()
+
+        bewegen(x, y, True)
+        bewegen(mx, my)
+        seite.wait_for_timeout(950)
+        vorher = mitte(griff)
+        bild("heben")
+        bewegen(qx, qy)
+        seite.wait_for_timeout(950)
+        nachher = mitte(griff)
+        bild("quer")
+        delta = math.dist(vorher, nachher)
+        print(breite, "Querweg", weg, "Gemessen", round(delta, 2), flush=True)
+        assert abs(delta - weg) < 3, (vorher, nachher, weg)
+        assert math.dist(nachher, (qx, qy)) < 5
+        bewegen(a, b)
+        expect(ziel).to_have_attribute("data-treffer", "true")
+        bewegen(x, y)
+        expect(ziel).to_have_attribute("data-treffer", "false")
+        if cdp:
+            cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+            cdp.detach()
+        else:
+            seite.mouse.up()
+        expect(griff).to_have_text("↺")
+        expect(knopf(seite, "Stutzen ansetzen")).to_have_attribute("aria-pressed", "false")
+        seite.wait_for_timeout(700)
+
     def ziehen(name, vorbei=False):
         griff = knopf(seite, name+" am Modell")
         griff.wait_for()
@@ -45,6 +98,7 @@ def pruefen(browser, url, breite, bilder):
         a,b = mitte(ziel)
         if vorbei:
             a = a - 85
+            b = b - 45
         print(breite, name, round(x), round(y), round(a), round(b), flush=True)
         if touch:
             cdp = seite.context.new_cdp_session(seite)
@@ -64,7 +118,7 @@ def pruefen(browser, url, breite, bilder):
             seite.wait_for_function("""([el,x,y])=>{
               const r=el.getBoundingClientRect();
               return Math.hypot(r.x+r.width/2-x,r.y+r.height/2-y)<8
-            }""",arg=[griff.element_handle(),x,y],timeout=8000)
+            }""",arg=[griff.element_handle(),x,y],timeout=20000)
 
     seite.get_by_role("radio", name="Waagerecht quer zur Traufe", exact=True).check()
     band=seite.get_by_role("slider",name="Maßband am Dach ausziehen")
@@ -78,6 +132,7 @@ def pruefen(browser, url, breite, bilder):
     seite.get_by_role("textbox",name="Stutzenposition",exact=True).fill("1,5")
     seite.get_by_role("radio",name="Nach unten zum Rohrbogen",exact=True).check()
     bild("ablage")
+    seitenweg()
     ziehen("Stutzen ansetzen",vorbei=True)
     ziehen("Stutzen ansetzen")
     knopf(seite,"Stutzen abnehmen").wait_for()
@@ -91,6 +146,7 @@ def pruefen(browser, url, breite, bilder):
     seite.get_by_role("textbox",name="Abweichung vom Lot").fill("0")
     bild("teile")
     for name in BAUTEILE:
+        ziehen(name, vorbei=True)
         ziehen(name)
     knopf(seite,"Untere Schelle abnehmen").wait_for()
     bild("montiert")

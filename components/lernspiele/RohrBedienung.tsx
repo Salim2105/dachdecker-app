@@ -10,6 +10,7 @@ export function RohrBedienung({ aufbau, setzen }: { aufbau: RinnenSituation; set
   const knoepfe = m.mitRohr ? ANSCHLUSS : [["Stutzen ansetzen","Stutzen abnehmen"]];
   return <div className={styles.werkzeug}>
     {fehlt && <p role="status">{fehlt} Alternativ kannst du oben die Referenz als Hilfe wählen. Die Teile bleiben auf der Ablage.</p>}
+    {!fehlt && <small>Ziehe das Teil am Pfeil frei zum Ring. Beim Häkchen loslassen. Ein Kreispfeil zeigt einen verfehlten Anschluss. Der Ring folgt deinem gewählten Maß. Prüfe den Sitz anschließend am Modell. Du kannst auch direkt antippen.</small>}
     {knoepfe.map(([ein,aus],i)=>{
       const sitzt = m.mitRohr ? Boolean(m.teile & (1<<i)) : m.angesetzt;
       const neu = m.mitRohr ? teilWechsel(m.teile,i) : Number(!sitzt);

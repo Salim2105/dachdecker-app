@@ -11,4 +11,15 @@
 .griff:focus-visible {outline:3px solid #ee823d;outline-offset:3px}
 .ziel {width:32px;height:32px;border-radius:50%;border:3px dashed #ffbb55;outline:1px solid #48341f;box-shadow:0 0 0 3px #ffffff90;pointer-events:none}
 .griff::after {content:"";position:absolute;bottom:-12px;left:calc(50% - 1px);width:3px;height:12px;background:#075277;box-shadow:0 0 0 1px #fff;pointer-events:none}
-.griff:active {opacity:.35}
+
+.ziel[data-treffer=true] {border-style:solid;border-color:#94ffe6;outline:3px solid #006354;background:#06755c80}
+.griff[data-gezogen=true] {
+  background:transparent;
+  box-shadow:0 0 0 2px #0e4a64,inset 0 0 0 1px #0e4a64;
+}
+.griff[data-gezogen=true]::after {display:none}
+.griff[data-gezogen=true][data-treffer=true] {
+  border-color:#89ffdf;
+  box-shadow:0 0 0 2px #075442;
+  text-shadow:0 0 3px #072b2c;
+}
