@@ -87,6 +87,10 @@ Das Programm prüft Quelle, freien Platz und Kopie und verwendet je Lauf einen n
 3. Für eine Wiederherstellungsprobe einen leeren privaten Ordner verwenden. Die geprüften Originale dort einlesen, Dateianzahl und Einzelprüfsummen mit den jeweiligen Paketkatalogen abgleichen und Bild, Ton, Untertitel, Vorschaubild und Kapitelzuordnung stichprobenartig je Serie prüfen. Vor einem Import den persönlichen Lernstand exportieren.
 4. Rechte je Quelle dokumentieren. Für die Schriften liegt die SIL OFL 1.1 in public/fonts vor, für das HDR-Licht nennt scripts/dach3d/STUDIO.md CC0. Diese Hinweise treffen keine Aussage über die Freigabe der übrigen Medien. Private Pakete gehören außerhalb von public und des Web-Exports.
 
+## Stand 0.24.0-dev.15
+
+Die LF12-Werkstatt berechnet die Bewegung der Blechenden lokal im 3D-Modell. Alle 3.399 Projektmedien stimmen mit dem Register überein. Das Archiv Spiele23.zip ist bestätigt. Die fünf externen Pakete mit 864 Filmen fehlen weiterhin. Die Auswertung der unveränderten Praxisfilme aus dev.13 bleibt im lokalen Begleitpaket verfügbar.
+
 ## Stand 0.24.0-dev.14
 
 LF11 stellt Wand, Dämmung, Konsolen, Bekleidung und den schematischen Luftweg lokal in 3D dar. Die 3.399 Mediendateien stimmen mit dem Register überein. Das Spielearchiv ist bestätigt. Die fünf externen Pakete mit 864 Filmen fehlen weiterhin.

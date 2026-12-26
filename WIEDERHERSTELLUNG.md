@@ -6,12 +6,12 @@ Git, Node.js 24 mit npm und für die Inventur Python ab 3.10 verwenden. Ein neue
 git clone --branch codex/lernverbesserungen https://github.com/Salim2105/dachdecker-app.git Academy-Neu && cd Academy-Neu && git status -sb && git log -1 --format=%H
 ```
 
-Für den Entwicklungsstand 0.24.0-dev.14 eine separate Arbeitskopie anlegen und den ausgegebenen Commit mit der aufgelösten GitHub-Referenz vergleichen.
+Für den Entwicklungsstand 0.24.0-dev.15 eine separate Arbeitskopie anlegen und den ausgegebenen Commit mit der aufgelösten GitHub-Referenz vergleichen.
 
 ```sh
-git fetch origin --tags && git worktree add --detach ../Academy-02414 v0.24.0-dev.14
-git -C ../Academy-02414 rev-parse HEAD
-git ls-remote origin 'refs/tags/v0.24.0-dev.14^{}'
+git fetch origin --tags && git worktree add --detach ../Academy-02415 v0.24.0-dev.15
+git -C ../Academy-02415 rev-parse HEAD
+git ls-remote origin 'refs/tags/v0.24.0-dev.15^{}'
 ```
 
 Die lokale Vollsicherung `v0.24.0-dev.10` mit `7d24da50f40fe85fdd867569da938fc0ff357eaf` ist die Grundlage für das Update. Bei knappem Speicher bleiben die vollständige Basis, die nachfolgenden Änderungen, Prüflisten und Git-Tags getrennt erhalten. Für die Wiederherstellung in einem frischen Klon der Basis das Update prüfen und nur in einen neuen Ordner auschecken.
@@ -25,10 +25,12 @@ git bundle verify ../Update-024-13.bundle
 git fetch ../Update-024-13.bundle refs/tags/v0.24.0-dev.13:refs/tags/v0.24.0-dev.13
 git bundle verify ../Update-024-14.bundle
 git fetch ../Update-024-14.bundle refs/tags/v0.24.0-dev.14:refs/tags/v0.24.0-dev.14
-git worktree add --detach ../Academy-Aus-Update-14 v0.24.0-dev.14
+git bundle verify ../Update-024-15.bundle
+git fetch ../Update-024-15.bundle refs/tags/v0.24.0-dev.15:refs/tags/v0.24.0-dev.15
+git worktree add --detach ../Academy-Aus-Update-15 v0.24.0-dev.15
 ```
 
-Für die Git-Wiederherstellung werden die vier Updates in dieser Reihenfolge benötigt. Im kleinen Paket Academy-02414 liegen das gemeinsame ZIP mit den Änderungen und das Skript `Projekt-aufbauen.py`. Als Basis genügt eine der originalen Vollsicherungen `Projekt-0.23.0-4074.zip`, `Academy-0.24.0-dev.7.zip` oder `Academy-0.24.0-dev.10.zip`. Die Vollsicherung neben den entpackten Paketordner legen. Die Anleitung steht in Liesmich.txt.
+Für die Git-Wiederherstellung werden die fünf Updates in dieser Reihenfolge benötigt. Im kleinen Paket Academy-02415 liegen das gemeinsame ZIP mit den Änderungen und das Skript `Projekt-aufbauen.py`. Als Basis genügt eine der originalen Vollsicherungen `Projekt-0.23.0-4074.zip`, `Academy-0.24.0-dev.7.zip` oder `Academy-0.24.0-dev.10.zip`. Die Vollsicherung neben den entpackten Paketordner legen. Die Anleitung steht in Liesmich.txt.
 
 Der ursprüngliche Versuch aus LF8 bleibt mit seinen vier Fugen lesbar. Zu den zwölf Abschnitten wechselt man mit einer neuen Aufgabenfassung.
 

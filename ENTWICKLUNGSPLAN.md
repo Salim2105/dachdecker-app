@@ -8,6 +8,10 @@ Der [vollständige Auftrag ab 0.24.0-dev.1](docs/entwicklungsauftrag.md) enthäl
 
 Verbesserungen gelten ab dem ersten Schritt für alle fachlich passenden Bereiche. LF7 ist ein ausführliches Beispiel. Vor jeder Änderung die betroffenen Lerneinheiten, Filmtypen, Zeichnungen, Rechner und Prüfungsaufgaben betrachten. [Die Übersicht je Lernfeld](docs/lernfelder-ausbau.md) enthält konkrete Werkstücke, Handlungen, Fehler und Filmwünsche. Eine Verbindung braucht eine sachliche Begründung. Wo kein entsprechender Film existiert, die Lücke benennen.
 
+## Zwischenstand 0.24.0-dev.15
+
+[LF12](docs/metall-024-15.md) zeigt den Zusammenhang zwischen Festhaft, Teillängen und freiem Weg an beiden Enden. In LF13a zuerst erfassen, welche Fehler aus der Montage bis zur Wasserprobe erhalten bleiben. Fehlende Überdeckung an den Seiten und Wasserstau hinter dem Schornstein getrennt prüfen.
+
 ## Zwischenstand 0.24.0-dev.14
 
 [LF11](docs/fassade-024-14.md) trennt einen unvollständigen Lastabtrag von einem versperrten Hinterlüftungsraum. Im nächsten Lernfeld die Längenänderung vom gewählten Festbereich aus zeigen. Für LF12 zuerst klären, welcher Abstand zwischen Festhaft und beweglichem Ende im jeweiligen Schulplan gemeint ist. Maß und überhöhte Darstellung getrennt prüfen.

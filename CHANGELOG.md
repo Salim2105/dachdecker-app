@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.24.0-dev.15 · Metallfalz und Wärmedehnung in LF12
+
+- Biege die Scharenkante am Griff oder mit den Pfeiltasten und wähle eine von fünf Haftstellen. Beide Einstellungen wirken sich auf die Folgeaufträge aus.
+- Die Wärmeprobe zeigt getrennt, wie viel Weg links und rechts nötig ist. Die gelben Striche markieren den kalten Zustand. Der Anschlag der betroffenen Seite wird bei Platzmangel rot.
+- [Zwei Übungspläne](docs/metall-024-15.md) mit unterschiedlichen Teillängen und eine gezielte Fehlerprobe ergänzen die Werkstatt. Alte Spielstände behalten ihre Aufgabenfassung.
+
 ## 0.24.0-dev.14 · Hinterlüftete Fassade in LF11
 
 - Aktive Felder und Schalter in den Praxisaufträgen haben dunkle Schrift auf dem türkisfarbenen Hintergrund. In LF11 zeigen die Schalter den aktuellen Zustand und die nächste Aktion.
