@@ -8,6 +8,10 @@ Der [vollständige Auftrag ab 0.24.0-dev.1](docs/entwicklungsauftrag.md) enthäl
 
 Verbesserungen gelten ab dem ersten Schritt für alle fachlich passenden Bereiche. LF7 ist ein ausführliches Beispiel. Vor jeder Änderung die betroffenen Lerneinheiten, Filmtypen, Zeichnungen, Rechner und Prüfungsaufgaben betrachten. [Die Übersicht je Lernfeld](docs/lernfelder-ausbau.md) enthält konkrete Werkstücke, Handlungen, Fehler und Filmwünsche. Eine Verbindung braucht eine sachliche Begründung. Wo kein entsprechender Film existiert, die Lücke benennen.
 
+## Zwischenstand 0.24.0-dev.19
+
+Die Originalfilme sind auf dem Mac bestätigt. [Die lokale Prüfung](docs/videobibliothek-024-19.md) verbindet private Filmkataloge mit dem aktuellen Lehrplan und meldet verwaiste Wiedergabestände, abweichende Begleitdateien und ungeklärte Verweise. Bei allen 402 Einheiten zuerst vorhandene Filme berücksichtigen. Keine Doppelproduktion aufgrund einer früheren Cloud-Inventur. Fachliche Eignung erst nach Sichtung bestätigen. Offene Arbeiten sind die lokale Prüfung der echten Begleitdaten und die Erprobung auf einem Mac. Die Arbeit am Wandabstand in LF7 kann davon unabhängig weitergehen.
+
 ## Zwischenstand 0.24.0-dev.18
 
 Die drei Pläne in LF7 verwenden jetzt ein [verschiebbares Maßband](docs/rinnenmass-024-18.md). Die erste Markierung, eine spätere Maßänderung und das Rückgängigmachen wirken sich auf den Sitz des Stutzens aus. Die Regenprobe wertet den eigenen Aufbau aus. Ältere Eingaben bleiben lesbar. Das Maß von rechts ist für die vorbereitete Rinnenöffnung dieser Aufgabe bestimmt. Bei anderen Werkstücken müssen Bezugskante, Maßteilung und zulässiger Bereich jeweils zum Plan passen.

@@ -56,7 +56,7 @@ Die alten ZIP-Referenzwerte stehen unter `externeArchive`. Der bekannte Bestand 
 
 - [478 Vertiefungsfilme](docs/vertiefungsfilme.md) umfassen laut Produktionsdokumentation 402 Einheiten in den Lernfeldern, Anhängen und WiSo sowie 76 Filme zu Mathematik, Deutsch, Englisch, Zeichnen und Prüfung.
 - [308 Filme in Paaren](docs/filmpaare-0.22.md) behandeln laut Produktionsdokumentation 154 Aufgaben oder Arbeitsschritte aus Bildtraining, Zeichnen, Werkstatt, Projekten, Dacherkundung, Praxisfällen und Rechner. Die Medien liegen laut Übergabe unter `Academy308/medien/`. Die Zuordnung steht in `paket.json`.
-- Für die übrigen Serien nennt die Übergabe `lernvideo-kapitel.json` oder `paket.json`. Ohne Originalarchiv bleibt die genaue Zuordnung offen.
+- Für die übrigen Serien nennt die Übergabe `lernvideo-kapitel.json` oder `paket.json`. Die neue Prüfung verwendet die aktiven Kataloge der vorhandenen Mac-Bibliothek.
 
 ## Prüfung und Wiederherstellung
 
@@ -66,7 +66,7 @@ Im Projektordner mit Python 3.10 oder neuer ausführen. Die Prüfung verwendet n
 python3 scripts/medieninventar.py
 ```
 
-Dieser Lauf vergleicht die Projektdateien mit dem Register. Fehlende, neue und veränderte Medien führen zu einem Fehler. Ohne vorgelegte Archive meldet das Werkzeug die externen Dateien als offen. Beim Abgleich auf dem Mac mit allen sechs ZIPs direkt im Downloads-Ordner gilt folgende strengere Prüfung.
+Dieser Lauf vergleicht die Projektdateien mit dem Register. Fehlende, neue und veränderte Medien führen zu einem Fehler. Der Mac-Bestand wird gesondert als bestätigte Übergabe ausgewiesen. Nur für einen historischen Abgleich der unveränderten sechs ZIP-Dateien gibt es die folgende optionale Prüfung.
 
 ```sh
 python3 scripts/medieninventar.py --archive "$HOME/Downloads" --vollstaendig
@@ -80,7 +80,11 @@ Nach einer bewussten Medienänderung zuerst die zugehörigen Projektkataloge akt
 python3 scripts/medieninventar.py --erstellen --register docs/medienregister-kandidat.json
 ```
 
-### Private Sicherung
+### Aktuelle private Sicherung
+
+Die [Anleitung für den Mac ab dev.19](docs/videobibliothek-024-19.md) beschreibt den Vergleich von Ordner und ZIP, die getrennte Sicherung aller Dateien, die persönliche Lernstand-ZIP und die Wiederherstellung in einen neuen Ordner. Der Bericht weist für jede der 402 Einheiten die tatsächlich vorgefundenen Verweise aus. Auch ohne die fünf alten ZIP-Dateien funktioniert dieser Weg.
+
+### Historische Einzelarchive
 
 Für eine neue Kopie auf dem Mac im Projektordner `python3 -B scripts/medien_sichern.py` ausführen. Erst den Ordner mit den Original-ZIPs auswählen, dann einen privaten Ordner auf einem zweiten Datenträger. Alternativ mehrere Quellen mit `--quelle "Ordner"` und den Zielordner mit `--ziel "Ordner"` angeben. Es werden nur die sechs genannten Namen direkt in diesen Ordnern geprüft. Das Werkzeug arbeitet lokal, benötigt keine Zugangsdaten und lädt nichts hoch. Ein gewählter synchronisierter Ordner kann von anderen Programmen hochgeladen werden. Daher einen geschützten Speicherort auswählen.
 
@@ -92,6 +96,10 @@ Das Programm prüft Quelle, freien Platz und Kopie und verwendet je Lauf einen n
 2. Jeden Speicherort unabhängig mit allen sechs Archiven prüfen und Datum, Ort ohne Zugangsdaten sowie Ergebnis dokumentieren. Keine externe Sicherung allein aufgrund einer Dateiliste bestätigen.
 3. Für eine Wiederherstellungsprobe einen leeren privaten Ordner verwenden. Die geprüften Originale dort einlesen, Dateianzahl und Einzelprüfsummen mit den jeweiligen Paketkatalogen abgleichen und Bild, Ton, Untertitel, Vorschaubild und Kapitelzuordnung stichprobenartig je Serie prüfen. Vor einem Import den persönlichen Lernstand exportieren.
 4. Rechte je Quelle dokumentieren. Für die Schriften liegt die SIL OFL 1.1 in public/fonts vor, für das HDR-Licht nennt scripts/dach3d/STUDIO.md CC0. Diese Hinweise treffen keine Aussage über die Freigabe der übrigen Medien. Private Pakete gehören außerhalb von public und des Web-Exports.
+
+## Stand 0.24.0-dev.19
+
+Der neu bestätigte lokale Bestand ist oben dokumentiert. Die nachfolgenden Berichte sind historische Prüfungen der damals zugänglichen Cloud-Dateien. Die Aussage über fehlende Originalarchive darf nicht auf den Filmstand des Mac übertragen werden.
 
 ## Stand 0.24.0-dev.18
 

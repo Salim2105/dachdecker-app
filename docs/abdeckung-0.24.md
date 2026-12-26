@@ -1,5 +1,7 @@
 # Lernfelder und praktische Übungen in 0.24.0-dev.1
 
+Ab dev.19 ergänzt die [lokale Bibliotheksprüfung](videobibliothek-024-19.md) den folgenden historischen Stand. Die Datei `Einheiten.csv` erfasst private Filmverweise je Einheit. Sie bleibt auf dem Mac. Für die Planung alle 402 Zeilen berücksichtigen und die privaten und die eingebauten Filme getrennt ausweisen. Die bloße Existenz einer MP4 gilt noch nicht als fachlich geprüfte Zuordnung.
+
 Die Zahlen stammen aus dem Curriculum, dem Spielkatalog und den direkten Kursverweisen in `themenAngeboteFuer` und `spielpfadZiel`. Jede Einheit zählt pro Spalte höchstens einmal. Die Inhalte einer Einheit können mehrere Film- und Modellziele haben. Die Zahl der Zugänge sagt nichts über die Anzahl unterschiedlicher Dateien aus.
 
 | Bereich | Thema | Einheiten | Spielpfad | Praxisfilm | Dachdetail in 3D | Lernspiele | Aufträge |

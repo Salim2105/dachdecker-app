@@ -1,5 +1,13 @@
 # Änderungen
 
+## 0.24.0-dev.19 · Private Videobibliothek auf dem Mac
+
+- Bestätigung der 864 Originale mit Herkunft und Grenzen im Projektgedächtnis und im maschinenlesbaren Register erfasst.
+- Vergleich von Ordner und ZIP einschließlich doppelter Inhalte. Neue Sicherungen mit vollständiger Leseprobe. Import mit stabilen Film-IDs und getrennten Katalogen in einen eigenen Ordner.
+- Abgleich von Untertiteln, Bilddateien, Filmpaaren und Zuordnungen im gesamten Lehrplan. Optionale Prüfung der persönlichen Lernstand-ZIP und vollständige Dekodierung über FFmpeg.
+- Keine automatische erste Einheit bei mehrdeutigen Kapiteln. Die Sicherungsvorschau zeigt Wiedergabestände und eigene Zuordnungen separat.
+- Die neue Mac-App kann die importierte Kopie für einen einzelnen Start öffnen. Das Standardverzeichnis bleibt erhalten.
+
 ## 0.24.0-dev.18 · Stutzenachse an der Dachrinne anzeichnen
 
 - In LF7 lässt sich das Maßband direkt an der rechten Endkappe greifen. Teilstriche, Tasten und Regler erlauben die Einstellung in Schritten von 10 cm.
