@@ -99,6 +99,8 @@ Das Programm prüft Quelle, freien Platz und Kopie und verwendet je Lauf einen n
 
 ## Stand 0.24.0-dev.19
 
+Der vorgelegte Terminalbericht vom Mac bestätigt einen fehlerfreien Vergleich des lokalen Ordners mit `Lernvideos.zip`. Beide Quellen enthalten dieselben MP4-Inhalte einschließlich Kopien und denselben geprüften Bestand an Medien und Katalogen. Der Ordnerlauf meldete 2.981 gelesene Dateien, die ZIP 3.049. Die Gesamtzahlen schließen weitere Dateien ein. Der Abgleich der registrierten Medien und Kataloge meldete null Fehler und null Hinweise. Für alle 402 Lerneinheiten gibt es mindestens einen gültigen Verweis. Die persönliche Wiedergabeprüfung steht ohne Lernstand-ZIP aus. Die Standardprüfung belegt die technische Zuordnung und die grundlegende Prüfung der Begleitdateien. Vollständige Dekodierung und fachliche Sichtung sind gesonderte Schritte.
+
 Der neu bestätigte lokale Bestand ist oben dokumentiert. Die nachfolgenden Berichte sind historische Prüfungen der damals zugänglichen Cloud-Dateien. Die Aussage über fehlende Originalarchive darf nicht auf den Filmstand des Mac übertragen werden.
 
 ## Stand 0.24.0-dev.18

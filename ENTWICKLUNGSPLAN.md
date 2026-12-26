@@ -10,7 +10,7 @@ Verbesserungen gelten ab dem ersten Schritt für alle fachlich passenden Bereich
 
 ## Zwischenstand 0.24.0-dev.19
 
-Die Originalfilme sind auf dem Mac bestätigt. [Die lokale Prüfung](docs/videobibliothek-024-19.md) verbindet private Filmkataloge mit dem aktuellen Lehrplan und meldet verwaiste Wiedergabestände, abweichende Begleitdateien und ungeklärte Verweise. Bei allen 402 Einheiten zuerst vorhandene Filme berücksichtigen. Keine Doppelproduktion aufgrund einer früheren Cloud-Inventur. Fachliche Eignung erst nach Sichtung bestätigen. Offene Arbeiten sind die lokale Prüfung der echten Begleitdaten und die Erprobung auf einem Mac. Die Arbeit am Wandabstand in LF7 kann davon unabhängig weitergehen.
+Die Originalfilme sind auf dem Mac bestätigt. [Die lokale Prüfung](docs/videobibliothek-024-19.md) verbindet private Filmkataloge mit dem aktuellen Lehrplan und meldet verwaiste Wiedergabestände, abweichende Begleitdateien und ungeklärte Verweise. Bei allen 402 Einheiten zuerst vorhandene Filme berücksichtigen. Keine Doppelproduktion aufgrund einer früheren Cloud-Inventur. Fachliche Eignung erst nach Sichtung bestätigen. Der Standardlauf am Mac bestätigte Filmverweise für alle 402 Einheiten und meldete für Ordner und ZIP null Fehler und Hinweise. Die Prüfung der persönlichen Wiedergabestände und der Start aus einer importierten Kopie stehen aus. Die Arbeit am Wandabstand in LF7 kann davon unabhängig weitergehen.
 
 ## Zwischenstand 0.24.0-dev.18
 
