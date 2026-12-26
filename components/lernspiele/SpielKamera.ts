@@ -42,7 +42,9 @@ export function kameraRahmen(variante: SpielVariante, antwort: SpielAntwort, asp
   const tangens = Math.tan(MathUtils.degToRad(39 / 2));
   const breite = tangens * Math.max(.18, aspekt);
   const praxis = art === "praxis";
-  const abstand = detail ? Math.max(4.29/breite,(detail==="lf16"?3.88:3.47)/tangens)+1.55 : blech ? Math.max(4.94 / breite,2.7 / tangens)+1.08 : fassade ? Math.max(3.84 / breite,3.38 / tangens)+1.08 : abdichtung ? Math.max(4.05 / breite,2.77 / tangens)+1.15 : schiefer ? Math.max(3.77 / breite, 3.12 / tangens)+.85 : daemmung ? Math.max(3.83 / breite, 3.14 / tangens)+1.2 : messung ? Math.max(2.6 / breite,2.56 / tangens)+1.85 : putz ? Math.max(3.59 / breite, 2.67 / tangens) + 1.03 : holz ? Math.max(4.62 / breite, 3.13 / tangens) + .75 : beton ? Math.max(4.4 / breite, 3.65 / tangens) + 1 : lager ? Math.max(4.05 / breite, 2.85 / tangens) + .8 : praxis
+  // Die Reinigungsgriffe vor der Rinne brauchen auch im Querformat Platz.
+  const detailHoehe = detail === "lf16" || detail === "lf17" ? 3.88 : 3.47;
+  const abstand = detail ? Math.max(4.29/breite, detailHoehe/tangens)+1.55 : blech ? Math.max(4.94 / breite,2.7 / tangens)+1.08 : fassade ? Math.max(3.84 / breite,3.38 / tangens)+1.08 : abdichtung ? Math.max(4.05 / breite,2.77 / tangens)+1.15 : schiefer ? Math.max(3.77 / breite, 3.12 / tangens)+.85 : daemmung ? Math.max(3.83 / breite, 3.14 / tangens)+1.2 : messung ? Math.max(2.6 / breite,2.56 / tangens)+1.85 : putz ? Math.max(3.59 / breite, 2.67 / tangens) + 1.03 : holz ? Math.max(4.62 / breite, 3.13 / tangens) + .75 : beton ? Math.max(4.4 / breite, 3.65 / tangens) + 1 : lager ? Math.max(4.05 / breite, 2.85 / tangens) + .8 : praxis
     ? Math.max(5.5 / breite, 4.25 / tangens) + 1
     : Math.hypot((maxX - minX) / 2, (maxZ - minZ) / 2, art === "kran" ? 5 : 3)
       / Math.sin(Math.atan(Math.min(breite, tangens))) * 1.08;
