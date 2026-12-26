@@ -1,3 +1,4 @@
+const { createHash } = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
 const { serveStaticFile } = require("./static-server");
@@ -23,7 +24,42 @@ function dateiImOrdner(ordner, name) {
   }
 }
 
-function serveLernvideo(root, host, req, res) {
+// Für einen einzelnen Start kann die neue Mac-App eine separat geprüfte
+// Bibliothek verwenden. Die Standardablage und das Profil werden nicht verschoben.
+function videoQuelle(standard, argumente) {
+  const option = "--videobibliothek=";
+  const angabe = argumente.find(a => a.startsWith(option));
+  if (!angabe) return standard;
+  const pfad = angabe.slice(option.length);
+  const fehler = new Error("Die Videokopie ist unvollständig oder wurde verschoben. Prüfe den Importordner.");
+  if (!path.isAbsolute(pfad)) throw fehler;
+  const root = fs.realpathSync(pfad);
+  const beleg = dateiImOrdner(root, "academy-import.json");
+  if (!beleg || beleg.stat.size > 65536) throw fehler;
+  const { version, kataloge } = JSON.parse(fs.readFileSync(beleg.file, "utf8"));
+  if (version !== 1 || !kataloge || !Object.keys(kataloge).length) throw fehler;
+  for (const lf of Object.keys(kataloge)) {
+    if (!lernvideoBereich.test(lf) || !leseKatalog(root, lf, kataloge)) throw fehler;
+  }
+  return { root, kataloge };
+}
+
+function leseKatalog(root, lf, nachweis) {
+  if (nachweis && !Object.hasOwn(nachweis, lf)) return null;
+  const ordner = path.join(root, lf);
+  const datei = dateiImOrdner(ordner, "katalog.json");
+  if (!datei || datei.stat.size > 16 * 1024 * 1024) return null;
+  const bytes = fs.readFileSync(datei.file);
+  if (nachweis && createHash("sha256").update(bytes).digest("hex") !== nachweis[lf]) return null;
+  const k = JSON.parse(bytes.toString("utf8"));
+  if (k.version !== 1 || k.lernfeldId !== lf || !Array.isArray(k.videos) ||
+      k.videos.some(v => !v || typeof v !== "object") || !/^[a-f0-9]{24}$/.test(k.fassung)) return null;
+  if (nachweis && ![ordner, path.join(ordner, k.fassung)].includes(k.quellOrdner)) return null;
+  return k;
+}
+
+function serveLernvideo(quelleVideo, host, req, res) {
+  const { root, kataloge } = typeof quelleVideo === "string" ? { root: quelleVideo } : quelleVideo;
   const fehlt = () => res.writeHead(404, privat).end();
   if (req.headers.host !== host || req.headers["sec-fetch-site"] !== "same-origin" ||
       !["GET", "HEAD"].includes(req.method)) return fehlt();
@@ -34,9 +70,8 @@ function serveLernvideo(root, host, req, res) {
   const paket = path.join(root, lernfeldId);
   let katalog;
   try {
-    katalog = JSON.parse(fs.readFileSync(path.join(paket, "katalog.json"), "utf8"));
-    if (katalog.version !== 1 || katalog.lernfeldId !== lernfeldId ||
-        !Array.isArray(katalog.videos) || katalog.videos.some(v => !v || typeof v !== "object") || !/^[a-f0-9]{24}$/.test(katalog.fassung)) return fehlt();
+    katalog = leseKatalog(root, lernfeldId, kataloge);
+    if (!katalog) return fehlt();
   } catch {
     return fehlt();
   }
@@ -66,4 +101,4 @@ function serveLernvideo(root, host, req, res) {
   serveStaticFile(req, res, quelle, 200, privat);
 }
 
-module.exports = { serveLernvideo };
+module.exports = { serveLernvideo, videoQuelle };

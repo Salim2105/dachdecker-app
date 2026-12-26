@@ -74,7 +74,11 @@ def zeit(wert):
 
 
 def pruefe_text(datei, dauer):
-    zeilen = datei.read_text(encoding="utf-8-sig").splitlines()
+    pruefe_webvtt(datei.read_bytes(), dauer)
+
+
+def pruefe_webvtt(daten, dauer):
+    zeilen = daten.decode("utf-8-sig").splitlines()
     verlange(zeilen and zeilen[0].split()[:1] == ["WEBVTT"], "WebVTT-Kopf fehlt.")
     vorher = -1
     for i, zeile in enumerate(zeilen):

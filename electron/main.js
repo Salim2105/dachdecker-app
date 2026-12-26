@@ -10,7 +10,7 @@ const http = require("node:http");
 const path = require("node:path");
 const { convertHeicToPng } = require("./heic");
 const { createStaticHandler } = require("./static-server");
-const { serveLernvideo } = require("./lernvideo-server.cjs");
+const { serveLernvideo, videoQuelle } = require("./lernvideo-server.cjs");
 const NEUE_APP = require("../package.json").desktopVariant === "neu";
 const APP_NAME = NEUE_APP ? "Dachdecker Neu" : "Dachdecker";
 
@@ -47,7 +47,8 @@ function starteServer() {
   if (lokalerServer) return Promise.resolve(FEST_PORT);
   return new Promise((resolve, reject) => {
     const statisch = createStaticHandler(OUT_DIR);
-    const videoOrdner = path.join(app.getPath("appData"), APP_NAME, "Lernvideos");
+    const videoOrdner = videoQuelle(path.join(app.getPath("appData"), APP_NAME, "Lernvideos"),
+      NEUE_APP && process.platform === "darwin" ? process.argv : []);
     const server = http.createServer((req, res) => {
       if (process.platform === "darwin" && req.url?.startsWith("/__lernvideo/")) {
         serveLernvideo(videoOrdner, `127.0.0.1:${FEST_PORT}`, req, res);
