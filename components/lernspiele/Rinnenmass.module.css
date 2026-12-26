@@ -1,0 +1,18 @@
+.leiste { background:#f7f3e9; color:#163747; padding:12px 14px; display:grid; gap:9px; font-size:.94rem; line-height:1.45; border-top:1px solid #c0d0cf }
+.kopf,.aktion { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px }
+.kopf output { background:#ffdf72; color:#172f39; font-weight:800; border-radius:6px; padding:4px 10px; font-variant-numeric:tabular-nums }
+.band { display:grid; grid-template-columns:44px minmax(0,1fr) 44px; align-items:center; gap:10px }
+.band input { width:100%; min-width:0; height:44px; accent-color:#076957; cursor:ew-resize; margin:0 }
+.leiste button { min-height:44px; padding:7px 10px; background:white; color:#15394a; font:inherit; font-weight:700; border:1px solid #63808c; border-radius:9px }
+.band button { font-size:1.2rem }
+.leiste .stift { flex:1; background:#066353; color:#fff; border-color:#066353 }
+.leiste button:disabled { background:#e2e5df; border-color:#b9c5c6; color:#546368; cursor:default }
+.leiste p { margin:0; font-size:.92em }
+.griff { touch-action:none; display:block; min-width:58px; height:44px; padding:0 6px; color:#172f39; background:#ffda50; border:2px solid #102f41; box-shadow:0 0 0 2px #fff; border-radius:10px; font:800 14px/1.1 system-ui,sans-serif; cursor:grab; white-space:nowrap; font-variant-numeric:tabular-nums }
+.griff::after { content:""; position:absolute; left:calc(50% - 1px); top:100%; height:24px; width:2px; background:#132f43; box-shadow:0 0 0 1px white; pointer-events:none }
+.griff:active { cursor:grabbing }
+.griff:focus-visible,.leiste :focus-visible { outline:3px solid #be5004; outline-offset:3px }
+.leiste button:enabled:hover { box-shadow:0 0 0 2px #24786b }
+:global(:root[data-theme="dark"]) .leiste { color:#e4f0f3; background:#142c3c; border-color:#28465c }
+:global(:root[data-theme="dark"]) .band input { accent-color:#6dd9c6 }
+:global(:root[data-theme="dark"]) .leiste .stift:enabled { color:#092d32; background:#74dfc9 }

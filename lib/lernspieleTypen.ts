@@ -89,6 +89,7 @@ export interface LernspielStand {
   nachErklaerung: boolean;
 }
 export interface SpielBuehneProps {
+  rinnenband?: import("./lf07Anriss").Rinnenband;
   verbund?: boolean;
   schar?: import("./lf12Metall").Schar;
   fassade?: import("./lf11Fassade").Fassadenplan;

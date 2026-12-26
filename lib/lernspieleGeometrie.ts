@@ -1,3 +1,4 @@
+import { mitRinnenband } from "./lf07Anriss";
 import type { SpielAntwort, SpielVariante } from "@/lib/lernspieleTypen";
 
 /** Same decimal syntax as the answer checker; never changes a valid input's value. */
@@ -26,7 +27,9 @@ export function spielGeometrie(variante: SpielVariante, antwort: SpielAntwort) {
   const aktuell = variante.art === "winkel" ? [x, y] : variante.art === "plan" ? [laenge] : variante.art === "kran" ? [radius] : [];
   const uebergross = aktuell.some(value => Math.abs(value) > SPIEL_ZEICHENGRENZE);
   const unphysikalisch = (variante.art === "plan" && laenge <= 0) || (variante.art === "kran" && radius <= 0);
-  const falsch = variante.art === "praxis" ? variante.felder.find(f=>{const raw=antwort.werte[f.id]?.trim()??"";return !/^[+-]?(?:\d+(?:[.,]\d+)?|[.,]\d+)$/.test(raw)||!Number.isFinite(Number(raw.replace(",",".")))||Number(raw.replace(",","."))<f.min||Number(raw.replace(",","."))>f.max;}) : undefined;
+  const falsch = variante.art === "praxis" ? variante.felder.find(f=>{const raw=antwort.werte[f.id]?.trim()??"";
+    if (!raw && f.id === "stutzen" && mitRinnenband(variante)) return false;
+    return !/^[+-]?(?:\d+(?:[.,]\d+)?|[.,]\d+)$/.test(raw)||!Number.isFinite(Number(raw.replace(",",".")))||Number(raw.replace(",","."))<f.min||Number(raw.replace(",","."))>f.max;}) : undefined;
   const darstellbar = !uebergross && !unphysikalisch && !falsch;
   const hinweis = falsch ? `Bitte „${falsch.label}“ zwischen ${falsch.min} und ${falsch.max} ${falsch.einheit} eingeben. Dein Entwurf bleibt erhalten.` : uebergross
     ? "Dein Wert liegt außerhalb des darstellbaren Bereichs (bis 1000 m). Die Eingabe bleibt erhalten."

@@ -328,7 +328,7 @@ export function RohrMontage({ p, s }: { p: PraxisProps; s: RinnenSituation }) {
     rohrStart[1] + u * (ende[1] - rohrStart[1]),
     ende[2],
   ];
-  const frei = p.variante.station === 5 && zustand.traeger && !zustand.stutzen;
+  const frei = p.variante.station === 5 && zustand.traeger && !zustand.stutzen && !m.achseOffen && !p.rinnenband;
   const bank = zustand.traeger ? 2.52 : 1.55;
   return (
     <>

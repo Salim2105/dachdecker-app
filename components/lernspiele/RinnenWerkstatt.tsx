@@ -6,6 +6,7 @@ import * as T from "three";
 import { schulplan } from "@/lib/lf07Missionen";
 import { Messband } from "./AufmassBand";
 import { RohrMontage } from "./RohrMontage";
+import { Achsstrich, Rinnenband3D } from "./Rinnenband3D";
 import { RinnenGriff } from "./RinnenGriff";
 import type { PraxisProps } from "./PraxisSzenen";
 import type { SpielPosition } from "@/lib/lernspieleTypen";
@@ -703,7 +704,11 @@ export function RinnenWerkstatt(p: PraxisProps) {
         )}
       {einlegen && <Box at={[0,.015,2.65]} size={[5.6,.02,1.08]} color="#507789"/>}
       <RinnenGriff p={p} feld="gefaelle" achse={[0,-1,0]} ort={[2.8, rand(2.8), 0.42]} wert={situation.gefaelle} />
-      <RinnenGriff p={p} feld="stutzen" achse={[1,-neigung,0]} ort={[st, rand(st), 0.38]} wert={st} />
+      {situation.montage ? <>
+        {p.rinnenband && <Rinnenband3D band={p.rinnenband} rand={rand} neigung={neigung} />}
+        {!situation.montage.achseOffen && !p.rinnenband && gesichert &&
+          <Achsstrich x={st} rand={rand} />}
+      </> : <RinnenGriff p={p} feld="stutzen" achse={[1,-neigung,0]} ort={[st, rand(st), 0.38]} wert={st} />}
       {!situation.montage && <RinnenGriff p={p} feld="rohr" achse={[Math.sin(drehung),-Math.cos(drehung),0]} ort={ende} wert={situation.rohr} />}
       {setzen && situation.material === 3 && <RinnenGriff p={p} feld="halterachse" achse={[1,-neigung,0]}
         ort={[situation.halterachse!, rand(situation.halterachse!), 0]} wert={situation.halterachse!} />}

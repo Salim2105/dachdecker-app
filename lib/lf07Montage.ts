@@ -2,6 +2,7 @@ import type { SpielPosition } from "./lernspieleTypen";
 
 export interface Rohrmontage {
   angesetzt: boolean;
+  achseOffen?: boolean;
   teile: number;
   richtung: number;
   mitRohr: boolean;
@@ -26,7 +27,7 @@ export function teilWechsel(teile: number, index: number) {
 export function bauzustand(s: { montage?: Rohrmontage; rinne?: boolean; winkel?: number; sitz?: boolean; profil?: number; auslauf?: boolean }) {
   const m = s.montage;
   const traeger = (!s.profil || s.profil===2) && !!s.rinne && !s.winkel && !!s.sitz;
-  const stutzen = traeger && !!m?.angesetzt;
+  const stutzen = traeger && !!m?.angesetzt && !m.achseOffen;
   const bereit = stutzen && !!s.auslauf;
   const teile = bereit && m?.mitRohr ? m.teile : 0;
   const oben = (teile & 1) === 1;

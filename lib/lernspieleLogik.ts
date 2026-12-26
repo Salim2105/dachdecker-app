@@ -1,3 +1,4 @@
+import { mitRinnenband } from "@/lib/lf07Anriss";
 import { nagelpunkt } from "@/lib/lf09Schiefer";
 import { anrissMm, brettlaenge } from "@/lib/lf05Holz";
 import { PRAXIS_MODELLE } from "@/lib/lernspieleTypen";
@@ -40,9 +41,12 @@ function felder(v: SpielVariante): string[] {
 }
 
 export function neueSpielAntwort(v: SpielVariante): SpielAntwort {
+  // Der leere Eintrag unterscheidet eine unmarkierte Rinne von einer
+  // bewusst angezeichneten Mitte. Gespeicherte Antworten bleiben erhalten.
+  const unmarkiert = mitRinnenband(v);
   return {
     platzierung: v.art === "werkbank" ? { ...v.startBelegung } : {}, auswahl: [],
-    werte: Object.fromEntries(felder(v).map(f => [f, v.art === "winkel" && (f === "x" || f === "y") ? String(v.startPunkt[f === "x" ? 0 : 1]) : v.art === "praxis" ? String(v.felder.find(z=>z.id===f)!.start) : ""])),
+    werte: Object.fromEntries(felder(v).map(f => [f, unmarkiert && f === "stutzen" ? "" : v.art === "winkel" && (f === "x" || f === "y") ? String(v.startPunkt[f === "x" ? 0 : 1]) : v.art === "praxis" ? String(v.felder.find(z=>z.id===f)!.start) : ""])),
   };
 }
 
@@ -140,6 +144,10 @@ export function spielAktion(v: SpielVariante, antwort: SpielAntwort, aktion: Spi
     r.werte.nagely = String(aktion.y);
   } else if (aktion.typ === "punkt" && v.art === "winkel" && endlich(aktion.x) && endlich(aktion.y)) {
     r.werte.x = String(aktion.x); r.werte.y = String(aktion.y);
+  }
+  if (mitRinnenband(v) && dezimal(antwort.werte.stutzen) !== dezimal(r.werte.stutzen)) {
+    // Ein an der alten Achse montiertes Teil muss neu angesetzt werden.
+    r.werte.ansetzen = "0";
   }
   if (v.art === "praxis" && v.modell === "lf07" && v.station === 4 &&
       r.werte.einlegen && (dezimal(antwort.werte.winkel) !== dezimal(r.werte.winkel) ||

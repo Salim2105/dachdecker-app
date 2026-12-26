@@ -22,7 +22,7 @@ export function werkstueckFuer(s: LernspielStand, stoerung = false, laub = 0) {
     if (!f) return standard;
     const raw = s.antworten[a[index].id].werte[feld]?.trim();
     const zahl = Number(raw?.replace(",", "."));
-    if (!raw || !Number.isFinite(zahl) || zahl < f.min || zahl > f.max) {
+    if (!raw || !/^[+-]?(?:\d+(?:[.,]\d+)?|[.,]\d+)$/.test(raw) || !Number.isFinite(zahl) || zahl < f.min || zahl > f.max) {
       fehlend.add(index);
       return f.start;
     }
@@ -39,9 +39,10 @@ export function werkstueckFuer(s: LernspielStand, stoerung = false, laub = 0) {
   const lage = wert(2,"lage",2);
   const einlegen = wert(4,"einlegen",12);
   const stutzen = wert(5,"stutzen",plan.achse);
+  const achseOffen = fehlend.has(5);
   const verbinden = wert(6,"verbinden",2);
   const montage = s.definition.version >= 3 && i >= 5 ? {
-    angesetzt: wert(5,"ansetzen",1)===1, mitRohr: i>=6,
+    achseOffen, angesetzt: wert(5,"ansetzen",1)===1, mitRohr: i>=6,
     richtung: wert(6,"versatz",2), teile: wert(6,"bauteile",31),
   } : undefined;
   const eingebaut = i === 7 && stoerung;

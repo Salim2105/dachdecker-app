@@ -1,5 +1,6 @@
 import { LEISTUNGEN, schulplan } from "./lf07Missionen";
 import type { PraxisVariante, SpielAntwort, SpielPosition } from "./lernspieleTypen";
+import { abweichung } from "./lf07Anriss";
 import { bauzustand, rohrboegen, type Rohrmontage } from "./lf07Montage";
 export interface RinnenSituation {
   montage?: Rohrmontage;
@@ -178,12 +179,12 @@ export function rinnenWasserweg(s: RinnenSituation): {
   if (s.montage && !bau.stutzen) {
     const x = s.oeffnung ?? s.stutzen;
     return { punkte: [...dach, [-2.8,h(-2.8),0], [x,h(x),0], [x,.05,0]],
-      fehler: "Der Stutzen fehlt unter der Öffnung. Prüfe den Materialplatz." };
+      fehler: s.montage.achseOffen ? "Die Stutzenachse fehlt. Zeichne sie in Auftrag 6 an." : "Der Stutzen fehlt unter der Öffnung. Prüfe den Materialplatz." };
   }
   if (s.oeffnung !== undefined && Math.abs(s.stutzen - s.oeffnung) > 1e-8)
     return {
       punkte: [...dach, [-2.8, h(-2.8), 0], [s.oeffnung, h(s.oeffnung), 0], [s.oeffnung, 0.05, 0]],
-      fehler: "Der Stutzen sitzt neben der Rinnenöffnung. Prüfe die Bezugskante.",
+      fehler: s.montage ? abweichung(s.stutzen, s.oeffnung) : "Der Stutzen sitzt neben der Rinnenöffnung. Prüfe die Bezugskante.",
     };
   const upper: SpielPosition[] = [
     ...dach,

@@ -13,6 +13,7 @@ import { feldnummern } from "@/lib/lf06Putz";
 import { anrissMm, brettlaenge, schnitt, FUGE_MM } from "@/lib/lf05Holz";
 import { ziegelprobe } from "@/lib/lf02Deckfeld";
 import { HALTELINIE, verkehrsstand, type Vorrang } from "@/lib/lf01Einweisen";
+import { useRinnenmass } from "./Rinnenmass";
 import { schulplan } from "@/lib/lf07Missionen";
 import { rinnenSituation, rinnenWasserweg } from "@/lib/lernspieleRinne";
 import { spielGeometrie, spielVerkehr, stellplatz } from "@/lib/lernspieleGeometrie";
@@ -124,7 +125,8 @@ export function SpielBuehne(props: SpielBuehneProps) {
   const anweisung=auftrag?.lauf===laufSignal ? auftrag : null;
   const einweisen=!!anweisung && !anweisung.freigegeben;
   const wartet=einweisen && fortschritt>=.5;
-  const laufProps = {...props, testSignal:laufSignal, pausiert:pausiert||wartet, tempo, position, onAblauf:meldeAblauf,
+  const anriss = useRinnenmass(props);
+  const laufProps = {...props, rinnenband:anriss?.band, testSignal:laufSignal, pausiert:pausiert||wartet, tempo, position, onAblauf:meldeAblauf,
     vorrang:anweisung?.zuerst, einweisen};
   useEffect(()=>{
     if(status!=="ersatz"||!laufSignal||pausiert||wartet)return;
@@ -174,7 +176,7 @@ export function SpielBuehne(props: SpielBuehneProps) {
   const anleitung = plan && rinne ? [
     "Messrichtung wählen · Band am Griff ziehen · Maße selbst eintragen", "Zufluss und Leistung vergleichen",
     "Halter wählen und verschieben", "↕ Rinnenende ausrichten", montageHinweis,
-    props.werkstueck?.montage ? "Achse einstellen · Stutzen am Griff zur Markierung ziehen oder antippen" : "↔ Stutzen unter die Öffnung schieben",
+    anriss?.band ? "Maßband vom rechten Ende ausziehen und Achse anzeichnen" : props.werkstueck?.montage ? "Achse einstellen · Stutzen am Griff zur Markierung ziehen oder antippen" : "↔ Stutzen unter die Öffnung schieben",
     props.werkstueck?.montage ? "Teile am Griff montieren · Versatz von der Seite prüfen" : "↕ Rohr auf den blauen Ring ausrichten", "Wasserweg verfolgen",
   ][rinne.station] : null;
   const diagnose = rinne && geometrie.darstellbar && laufSignal > 0 && fortschritt >= 0.99
@@ -227,6 +229,7 @@ export function SpielBuehne(props: SpielBuehneProps) {
       {status === "3d" && props.variante.art === "winkel" && geometrie.darstellbar && <div className={styles.sceneReadout} aria-live="polite"><strong>C ({zahlText(geometrie.x)} | {zahlText(geometrie.y)}) m</strong><span>AC {zahlText(Math.hypot(geometrie.x,geometrie.y))} m</span><span>BC {zahlText(Math.hypot(geometrie.x-props.variante.basisM,geometrie.y))} m</span></div>}
 
     </div>
+    {anriss?.werkzeug}
       {status === "3d" && <div className={styles.bedienhinweis}><span>{anleitung ? anleitung : rinne?.station === 1 ? "↔ Stutzen verschieben · ↕ Rohrlänge ändern" : rinne?.station === 0 ? "↕ Rinnenende ausrichten" : rinne?.felder.some(f => f.id === "montage") ? "Teile am Materialplatz antippen" : props.variante.art === "praxis" ? "Am Bauteil arbeiten · Werkzeuge darunter nutzen" : props.variante.art === "werkbank" ? "Teil wählen → Funktionsplatz antippen" : props.variante.art === "baustelle" ? "Bauteil wählen → nummerierten Platz antippen" : props.variante.art === "sicherheit" ? "Baustelle erkunden · Bereiche antippen" : props.variante.art === "winkel" ? "Punkt C auf der Messfläche setzen" : props.variante.art === "kran" ? "Radius einstellen · Traglast prüfen" : "Deine Maße werden zum 3D-Modell"}</span><small>Ziehen: drehen · 2 Finger: zoomen</small></div>}
     {status==="3d"&&<label className={styles.labelToggle}><input type="checkbox" checked={beschriftungen} onChange={e=>setBeschriftungen(e.target.checked)}/> {verbund ? "Zeichen und Farben erklären" : verkehr ? "Markierungen auch beim Einweisen anzeigen" : "Erklärschilder im Modell anzeigen"} <small>{verbund ? (beschriftungen ? legende(verbund) : "Griffe lassen sich auch mit den Pfeiltasten bewegen.") : verkehr ? "Zum Umsetzen kannst du jederzeit die Flächen unter „Meine Lösung“ verwenden." : "Beim Drehen und Zoomen ausgeblendet. Feldnummern stehen zusätzlich an den Werkzeugen."}</small></label>}
     <div className={styles.playback} aria-label="Funktionstest steuern">
