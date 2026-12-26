@@ -1,5 +1,12 @@
 # Änderungen
 
+## 0.24.0-dev.16 · Zusammenhängende Werkstätten von LF13a bis LF17
+
+- Prüfe den Wasserweg am Schornstein, die Bindungen des Reetdachs, den Anstau auf dem Flachdach und die Tropfkante der Fensterbank.
+- Richte ein Solarmodul auf den eigenen Auflagern aus. Markiere in der Wartung Schäden, ersetze die betroffenen Ziegel und reinige die Rinne abschnittsweise.
+- Die frühe Montage zählt bis zur letzten Aufgabe. Fehler lassen sich am ursprünglichen Arbeitsschritt korrigieren. Ältere Versuche behalten ihre Aufgabenfassung.
+- [Sechs Versuche zum Nachbauen](docs/dachdetails-024-16.md) erläutern die Bedienung und die Grenzen der Schulmodelle.
+
 ## 0.24.0-dev.15 · Metallfalz und Wärmedehnung in LF12
 
 - Biege die Scharenkante am Griff oder mit den Pfeiltasten und wähle eine von fünf Haftstellen. Beide Einstellungen wirken sich auf die Folgeaufträge aus.
