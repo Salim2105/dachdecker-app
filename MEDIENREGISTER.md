@@ -87,6 +87,10 @@ Das Programm prüft Quelle, freien Platz und Kopie und verwendet je Lauf einen n
 3. Für eine Wiederherstellungsprobe einen leeren privaten Ordner verwenden. Die geprüften Originale dort einlesen, Dateianzahl und Einzelprüfsummen mit den jeweiligen Paketkatalogen abgleichen und Bild, Ton, Untertitel, Vorschaubild und Kapitelzuordnung stichprobenartig je Serie prüfen. Vor einem Import den persönlichen Lernstand exportieren.
 4. Rechte je Quelle dokumentieren. Für die Schriften liegt die SIL OFL 1.1 in public/fonts vor, für das HDR-Licht nennt scripts/dach3d/STUDIO.md CC0. Diese Hinweise treffen keine Aussage über die Freigabe der übrigen Medien. Private Pakete gehören außerhalb von public und des Web-Exports.
 
+## Stand 0.24.0-dev.17
+
+Der verbesserte Griffweg in LF7 wird zur Laufzeit im 3D-Modell berechnet. Die Inventur bestätigt unverändert 3.399 Projektmedien. Die Aufnahmen zur Bedienung sind separate Browserbilder. Keines der fünf externen Originalarchive konnte aus den 74 beim vorherigen Abgleich geprüften ZIP-Dateien gewonnen werden. Die Zuordnung und Prüfung der 864 Filme bleiben offen.
+
 ## Stand 0.24.0-dev.16
 
 Die sechs Werkstätten zeichnen Bewegung und Wasserwege im 3D-Modell. Der Bestand an Filmdateien ist unverändert. Alle 3.399 Projektmedien stimmen mit dem Register überein. Das separate Archiv Spiele23.zip ist bestätigt. Die fünf Originalpakete mit 864 Filmen lagen in dieser Arbeitsumgebung weiterhin nicht vor. Eine Prüfung oder Wiederherstellung dieser Filme ist damit offen.

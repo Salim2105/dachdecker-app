@@ -8,6 +8,12 @@ Der [vollständige Auftrag ab 0.24.0-dev.1](docs/entwicklungsauftrag.md) enthäl
 
 Verbesserungen gelten ab dem ersten Schritt für alle fachlich passenden Bereiche. LF7 ist ein ausführliches Beispiel. Vor jeder Änderung die betroffenen Lerneinheiten, Filmtypen, Zeichnungen, Rechner und Prüfungsaufgaben betrachten. [Die Übersicht je Lernfeld](docs/lernfelder-ausbau.md) enthält konkrete Werkstücke, Handlungen, Fehler und Filmwünsche. Eine Verbindung braucht eine sachliche Begründung. Wo kein entsprechender Film existiert, die Lücke benennen.
 
+## Zwischenstand 0.24.0-dev.17
+
+Die sechs beweglichen Rohrteile in LF7 folgen der Hand auch neben dem direkten Weg. Eine verfehlte Montage kann ohne Änderung des Werkstücks wiederholt werden. Die [Anleitung](docs/rohrmontage-024-17.md) trennt einen Bedienfehler von einer falschen Maßentscheidung.
+
+Als Nächstes sollen die Lernenden die Achse durch Anzeichnen an der Rinne selbst bestimmen. Bei Dachdetails, bei denen man Material von einer Ablage aufnimmt, ist der seitliche Griffweg ebenfalls sinnvoll. Für geführte Bewegungen wie Sägen am Anschlag oder Abziehen über eine Lehre bleibt die Führung am Werkzeug fachlich erforderlich. Die unabhängige Prüfung und die Aufgaben aus der Abdeckungsmatrix bleiben offen.
+
 ## Zwischenstand 0.24.0-dev.16
 
 In [LF13a bis LF17](docs/dachdetails-024-16.md) laufen die Prüfungen am eigenen Aufbau. Offene Arbeiten sind die freie räumliche Montage in LF7, die praktische Prüfung aller Werkstätten und die weitere Verknüpfung der 402 Einheiten. Die Wiederherstellung der externen Filme setzt die Originalarchive voraus. Der Ausbau der Filmanimationen, des Lernassistenten, der Gesellenprüfung und der gemeinsamen Oberfläche bleibt im Gesamtauftrag.

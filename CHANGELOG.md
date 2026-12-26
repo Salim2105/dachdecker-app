@@ -1,5 +1,12 @@
 # Änderungen
 
+## 0.24.0-dev.17 · Rohrteile seitlich führen
+
+- LF7, Aufträge 6 und 7. Alle sechs Bauteile lassen sich quer zum direkten Montageweg bewegen. Beim Ziehen ist die Griffmitte durchsichtig.
+- Ein Häkchen zeigt den Kontakt zum eingestellten Anschluss. Ein verfehltes Bauteil kehrt auf die Ablage zurück. Auch nach dem Zurückziehen bis zum Start bleibt es dort.
+- Ein kurzes Antippen und die Tastatur bleiben möglich. Der Spielstand bleibt in Aufgabenfassung 4.
+- Neue Prüfungen für Blickwinkel, falsche Achse, kurze Wege und Raumgrenzen. Der Browsertest protokolliert den Fortschritt der Regenprobe bis zur Diagnose.
+
 ## 0.24.0-dev.16 · Zusammenhängende Werkstätten von LF13a bis LF17
 
 - Prüfe den Wasserweg am Schornstein, die Bindungen des Reetdachs, den Anstau auf dem Flachdach und die Tropfkante der Fensterbank.
