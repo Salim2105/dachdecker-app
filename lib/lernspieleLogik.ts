@@ -64,6 +64,21 @@ export function spielAktion(v: SpielVariante, antwort: SpielAntwort, aktion: Spi
   const r = validSpielAntwort(v, antwort)
     ? { platzierung: { ...antwort.platzierung }, auswahl: [...antwort.auswahl], werte: { ...antwort.werte } }
     : neueSpielAntwort(v);
+  if (aktion.typ==="werkzeug" && v.art==="praxis") {
+    const f=v.felder.find(f=>f.id===aktion.feld);
+    if(!f || f.id.startsWith("vor"))return r;
+    const wert=dezimal(r.werte[f.id])??f.start;
+    const t=aktion.taste;
+    if(f.steuerung==="maske" && typeof t==="number" && Number.isInteger(t) && t>=0 && t<Math.log2(f.max+1)){
+      r.werte[f.id]=String(wert ^ (1<<t));
+    } else if(f.steuerung==="schalter" && t===0)r.werte[f.id]=wert?"0":"1";
+    else if(f.steuerung==="regler"){
+      const delta=t==="ArrowRight"||t==="ArrowUp"?1:t==="ArrowLeft"||t==="ArrowDown"?-1:0;
+      if(delta || t==="Home" || t==="End")r.werte[f.id]=String(
+        t==="Home"?f.min:t==="End"?f.max:Math.max(f.min,Math.min(f.max,wert+delta*f.schritt)));
+    }
+    return r;
+  }
   if (aktion.typ === "rinneDrehen" && v.art === "praxis" && v.station === 4) {
     // Tastendrücke können vor dem nächsten 3D-Bild eintreffen.
     const feld = v.felder.find(f => f.id === "winkel");
@@ -254,7 +269,7 @@ function validVariante(value: unknown, art: unknown): value is SpielVariante {
   switch (v.art) {
     case "praxis": {
       if(!nurFelder(v,[...basisFelder,"modell","station","dauer","felder","schritte","verstehen"]) || !(PRAXIS_MODELLE as readonly unknown[]).includes(v.modell) || ![0,1,2,3,4,5,6,7].includes(v.station as number) || !positiv(v.dauer) || v.dauer>30 ||
-        !liste(v.felder)||v.felder.length<1||v.felder.length>5||!v.felder.every(f=>isRecord(f)&&nurFelder(f,["id","label","einheit","min","max","schritt","start","zielVon","zielBis","erklaerung","steuerung","spalten","optionen"])&&sichereId(f.id)&&text(f.label)&&typeof f.einheit==="string"&&text(f.erklaerung)&&[f.min,f.max,f.start,f.zielVon,f.zielBis].every(endlich)&&positiv(f.schritt)&&Number(f.min)<Number(f.max)&&Number(f.start)>=Number(f.min)&&Number(f.start)<=Number(f.max)&&Number(f.zielVon)>=Number(f.min)&&Number(f.zielBis)<=Number(f.max)&&Number(f.zielVon)<=Number(f.zielBis)&&["regler","maske","schalter","hub","auswahl","folge"].includes(f.steuerung as string)&&Number.isInteger(f.spalten)&&Number(f.spalten)>=1&&Number(f.spalten)<=4)||
+        !liste(v.felder)||v.felder.length<1||v.felder.length>6||!v.felder.every(f=>isRecord(f)&&nurFelder(f,["id","label","einheit","min","max","schritt","start","zielVon","zielBis","erklaerung","steuerung","spalten","optionen"])&&sichereId(f.id)&&text(f.label)&&typeof f.einheit==="string"&&text(f.erklaerung)&&[f.min,f.max,f.start,f.zielVon,f.zielBis].every(endlich)&&positiv(f.schritt)&&Number(f.min)<Number(f.max)&&Number(f.start)>=Number(f.min)&&Number(f.start)<=Number(f.max)&&Number(f.zielVon)>=Number(f.min)&&Number(f.zielBis)<=Number(f.max)&&Number(f.zielVon)<=Number(f.zielBis)&&["regler","maske","schalter","hub","auswahl","folge"].includes(f.steuerung as string)&&Number.isInteger(f.spalten)&&Number(f.spalten)>=1&&Number(f.spalten)<=4)||
         !liste(v.schritte)||v.schritte.length!==4||!v.schritte.every(s=>isRecord(s)&&nurFelder(s,["titel","erklaerung"])&&text(s.titel)&&typeof s.erklaerung==="string"))return false;
       const p=v as unknown as Extract<SpielVariante,{art:"praxis"}>;
       if(p.verstehen!==undefined&&!text(p.verstehen))return false;

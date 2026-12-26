@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { SpielBuehneProps } from "@/lib/lernspieleTypen";
+import { legende, probeName, prueftext, werkteil } from "@/lib/dachdetails";
 import { dehnung, massText } from "@/lib/lf12Metall";
 import { luftprobe } from "@/lib/lf11Fassade";
 import { nummern } from "@/lib/lf10Abdichtung";
@@ -108,11 +109,13 @@ export function SpielBuehne(props: SpielBuehneProps) {
   },[fertig]);
   useEffect(()=>{if(!props.testSignal)return;let aktiv=true;queueMicrotask(()=>{if(aktiv){meldeAblauf(0);setPosition(null);setPausiert(false);zeigeModell();}});return()=>{aktiv=false;};},[props.testSignal,meldeAblauf,zeigeModell]);
   const nummer=props.testSignal+wiederholung;
-  const planId=props.variante.art==="baustelle" ? JSON.stringify(props.antwort.platzierung) : "";
+  const planId=props.variante.art==="baustelle" ? JSON.stringify(props.antwort.platzierung)
+    : props.verbund ? JSON.stringify(Object.entries(props.antwort.werte).filter(([id])=>id!=="begruendung")) : "";
   const [basis,setBasis]=useState({planId,veraltet:-1});
   if(basis.planId!==planId) {
-    // Beim Umsetzen darf eine neue Position keinen fahrenden Wagen versetzen.
+    // Nach baulichen Änderungen gilt die vorherige Probe nicht mehr.
     setBasis({planId,veraltet:nummer});
+    setPosition(null);
     setFortschritt(0);
     setPausiert(false);
   }
@@ -154,6 +157,7 @@ export function SpielBuehne(props: SpielBuehneProps) {
   const plan = rinne && schulplan(rinne);
   const prueflauf = plan && rinne?.station === 7;
   const profil = props.antwort.werte;
+  const verbund=props.verbund && props.variante.art==="praxis" ? props.variante:null;
   const schar=props.schar;
   const bedarf=schar && dehnung(schar);
   const fassade=props.fassade;
@@ -202,7 +206,7 @@ export function SpielBuehne(props: SpielBuehneProps) {
   }, []);
   const ersatz = <ErsatzBuehne {...props} fahrt={fahrt} />;
   const aendern = (ansicht: SpielKamera) => { setKamera(ansicht);setKameraSignal(s=>s+1); };
-  const rueckmeldung=props.bewertung && <div className={styles.verdict} style={schar ? {position:"static",padding:"8px 12px"} : undefined} data-richtig={props.bewertung.richtig}><strong>{props.bewertung.richtig ? "✓ Funktion geprüft" : "↻ Finde die Ursache"}</strong><span>{props.bewertung.erreicht}/{props.bewertung.moeglich} Kriterien · {props.bewertung.richtig ? "Auftrag gelöst" : "Du kannst direkt verbessern"}</span></div>;
+  const rueckmeldung=props.bewertung && <div className={styles.verdict} style={schar || verbund ? {position:"static",padding:"8px 12px"} : undefined} data-richtig={props.bewertung.richtig}><strong>{props.bewertung.richtig ? "✓ Funktion geprüft" : "↻ Finde die Ursache"}</strong><span>{props.bewertung.erreicht}/{props.bewertung.moeglich} Kriterien · {props.bewertung.richtig ? "Auftrag gelöst" : "Du kannst direkt verbessern"}</span></div>;
   return <figure data-labels={beschriftungen} data-interacting={interaktion} data-werkbank={props.variante.art==="werkbank"} data-praxis={props.variante.art==="praxis"} className={styles.stage} aria-label={`${namen[props.variante.art]} · interaktive Lernspielbühne`}>
     <div className={styles.stageHead}><div><span className={styles.liveDot} /><strong>{namen[props.variante.art]}</strong><span className={styles.sceneTag}>{status === "ersatz" ? "Draufsicht" : "3D · interaktiv"}</span></div>
       {status === "3d" && <div className={styles.cameraButtons} aria-label="Kamera"><button type="button" onClick={()=>aendern("perspektive")} aria-pressed={kamera==="perspektive"} title="Baustelle aus der Perspektive">◈ <span>Perspektive</span></button><button type="button" onClick={()=>aendern("plan")} aria-pressed={kamera==="plan"} title="Baustelle von oben">▦ <span>Von oben</span></button>{rinne && <button type="button" onClick={()=>aendern("traufseite")} aria-pressed={kamera==="traufseite"} title="Von der Traufe" aria-label="Von der Traufe">▤ <span>Traufe</span></button>}
@@ -215,16 +219,16 @@ export function SpielBuehne(props: SpielBuehneProps) {
       {([["seite","Seite"],["nah","Detail"],["zurueck","Zurück zur Ansicht"],["links","↶"],["rechts","↷"],["naeher","+"],["weiter","−"]] as const).map(([b,text])=>
         <button type="button" key={b} aria-label={({links:"Nach links drehen",rechts:"Nach rechts drehen",naeher:"Näher heran",weiter:"Herauszoomen"} as Record<string,string>)[b] ?? text} onClick={()=>aendern(b)}>{text}</button>)}
     </div>}
-    {schar && rueckmeldung}
+    {(schar || verbund) && rueckmeldung}
     <div data-fahrt={!!verkehr && laufSignal>0 && !beschriftungen} data-lauf={laufSignal > 0 && fortschritt < 1} data-plan={kamera === "plan"} ref={modellRef} className={styles.viewport}>
       {status === "pruefen" ? <div className={styles.loading}>Die Baustelle wird vorbereitet …</div> : status === "ersatz" ? ersatz : <BuehnenGrenze key={props.variante.id} ersatz={ersatz} onFehler={()=>setStatus("ersatz")}><Canvas {...laufProps} kamera={kamera} kameraSignal={kameraSignal} onInteraktion={meldeInteraktion} onFehler={()=>setStatus("ersatz")} /></BuehnenGrenze>}
-      {!schar && rueckmeldung}
+      {!schar && !verbund && rueckmeldung}
       {geometrie.hinweis && <p className={styles.modelNotice} role="status">{geometrie.hinweis}</p>}
       {status === "3d" && props.variante.art === "winkel" && geometrie.darstellbar && <div className={styles.sceneReadout} aria-live="polite"><strong>C ({zahlText(geometrie.x)} | {zahlText(geometrie.y)}) m</strong><span>AC {zahlText(Math.hypot(geometrie.x,geometrie.y))} m</span><span>BC {zahlText(Math.hypot(geometrie.x-props.variante.basisM,geometrie.y))} m</span></div>}
 
     </div>
       {status === "3d" && <div className={styles.bedienhinweis}><span>{anleitung ? anleitung : rinne?.station === 1 ? "↔ Stutzen verschieben · ↕ Rohrlänge ändern" : rinne?.station === 0 ? "↕ Rinnenende ausrichten" : rinne?.felder.some(f => f.id === "montage") ? "Teile am Materialplatz antippen" : props.variante.art === "praxis" ? "Am Bauteil arbeiten · Werkzeuge darunter nutzen" : props.variante.art === "werkbank" ? "Teil wählen → Funktionsplatz antippen" : props.variante.art === "baustelle" ? "Bauteil wählen → nummerierten Platz antippen" : props.variante.art === "sicherheit" ? "Baustelle erkunden · Bereiche antippen" : props.variante.art === "winkel" ? "Punkt C auf der Messfläche setzen" : props.variante.art === "kran" ? "Radius einstellen · Traglast prüfen" : "Deine Maße werden zum 3D-Modell"}</span><small>Ziehen: drehen · 2 Finger: zoomen</small></div>}
-    {status==="3d"&&<label className={styles.labelToggle}><input type="checkbox" checked={beschriftungen} onChange={e=>setBeschriftungen(e.target.checked)}/> {verkehr ? "Markierungen auch beim Einweisen anzeigen" : "Erklärschilder im Modell anzeigen"} <small>{verkehr ? "Zum Umsetzen kannst du jederzeit die Flächen unter „Meine Lösung“ verwenden." : "Beim Drehen und Zoomen ausgeblendet. Feldnummern stehen zusätzlich an den Werkzeugen."}</small></label>}
+    {status==="3d"&&<label className={styles.labelToggle}><input type="checkbox" checked={beschriftungen} onChange={e=>setBeschriftungen(e.target.checked)}/> {verbund ? "Zeichen und Farben erklären" : verkehr ? "Markierungen auch beim Einweisen anzeigen" : "Erklärschilder im Modell anzeigen"} <small>{verbund ? (beschriftungen ? legende(verbund) : "Griffe lassen sich auch mit den Pfeiltasten bewegen.") : verkehr ? "Zum Umsetzen kannst du jederzeit die Flächen unter „Meine Lösung“ verwenden." : "Beim Drehen und Zoomen ausgeblendet. Feldnummern stehen zusätzlich an den Werkzeugen."}</small></label>}
     <div className={styles.playback} aria-label="Funktionstest steuern">
       <p role="status">{wartet ? "Einweisen · zweite Freigabe steht aus" : pausiert ? "Pause · dein Ablauf bleibt an dieser Stelle" : props.variante.art==="praxis" ? props.variante.schritte[Math.min(3,Math.floor(fortschritt*4))].titel : spielAblaufPhase(fortschritt)}</p>
       {props.variante.art==="praxis" && props.variante.modell==="lf06" && props.variante.station===2 &&
@@ -234,6 +238,7 @@ export function SpielBuehne(props: SpielBuehneProps) {
           profil.haftgrund==="15" ? "Alle vier Eckstellen halten im Modell." : "Schicht löst sich in Feld "+feldnummern(15 ^ Number(profil.haftgrund)).join(", ")+"." :
           profil.putz==="4095" ? "Fläche geschlossen. Prüfe unten die Haftung." : "Ziehe das Plus über die Wand. Antippen wechselt zum Abnehmen."}
       </p>}
+      {verbund && <div role="status" className={styles.verkehr}>{prueftext(werkteil(verbund,props.antwort),laufSignal>0)}</div>}
       {schar && bedarf && props.variante.art==="praxis" && <div role="status" className={styles.verkehr}>
         <strong>Aufkantung {massText(schar.winkel)}°</strong>
         {props.variante.station===0 ? " · Am Griff nach oben ziehen oder Pfeiltasten verwenden." :
@@ -350,7 +355,7 @@ export function SpielBuehne(props: SpielBuehneProps) {
         </button>}
       </section>}
       <progress max={1} value={fortschritt} aria-label="Fortschritt des sichtbaren Funktionstests"/>
-      <div><button type="button" onClick={()=>starten()}>▶ {verkehr?"Automatischer Durchlauf":status==="ersatz"?"Erklärungsschritte ansehen":fortschritt>0 ? "Test wiederholen" : prueflauf ? "Regenprobe starten" : schar && props.variante.art==="praxis" && props.variante.station===2 ? "Wärmeprobe starten" : "Ausprobieren"}</button><button type="button" disabled={!laufSignal||fortschritt>=1||wartet} onClick={()=>{setPosition(null);if(pausiert)zeigeModell();setPausiert(p=>!p);}}>{pausiert ? "▶ Weiter" : "Ⅱ Pause"}</button><label>Tempo<select aria-label="Ablauftempo" value={tempo} onChange={e=>setTempo(Number(e.target.value))}><option value={.5}>Langsam</option><option value={1}>Normal</option><option value={1.5}>Schneller</option></select></label></div>
+      <div><button type="button" onClick={()=>starten()}>▶ {verkehr?"Automatischer Durchlauf":status==="ersatz"?"Erklärungsschritte ansehen":fortschritt>0 ? "Test wiederholen" : prueflauf ? "Regenprobe starten" : verbund ? probeName(verbund) : schar && props.variante.art==="praxis" && props.variante.station===2 ? "Wärmeprobe starten" : "Ausprobieren"}</button><button type="button" disabled={!laufSignal||fortschritt>=1||wartet} onClick={()=>{setPosition(null);if(pausiert)zeigeModell();setPausiert(p=>!p);}}>{pausiert ? "▶ Weiter" : "Ⅱ Pause"}</button><label>Tempo<select aria-label="Ablauftempo" value={tempo} onChange={e=>setTempo(Number(e.target.value))}><option value={.5}>Langsam</option><option value={1}>Normal</option><option value={1.5}>Schneller</option></select></label></div>
       {props.variante.art==="praxis"&&<><div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:10}}><button type="button" onClick={()=>einzelSchritt(-1)}>← Schritt zurück</button><button type="button" onClick={()=>einzelSchritt(1)}>Einzelschritt →</button></div><p style={{marginTop:8,fontWeight:400}}>{props.variante.schritte[Math.min(3,Math.floor(fortschritt*4))].erklaerung}</p>{props.reduziert&&<small>Bewegung reduziert: ruhige Einzelbilder im zeitlichen Ablauf. Der Ablauf wird vollständig gezeigt.</small>}</>}
       {!props.bewertung && !prueflauf && <small>Teste deine Anordnung schon vor der Abgabe. Das gilt als genutzte Hilfe und vergibt keine Punkte.</small>}
       {status==="ersatz"&&props.bewertung&&<button type="button" onClick={()=>einzelSchritt(1)}>Nächsten Kontrollschritt anzeigen</button>}

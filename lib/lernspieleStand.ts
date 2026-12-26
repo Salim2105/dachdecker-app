@@ -158,6 +158,16 @@ function untereLagen(s:LernspielStand) {
   schichtenUebernehmen(s);
   fassadeUebernehmen(s);
   scharUebernehmen(s);
+  for (const a of s.definition.auftraege) {
+    const v=a.varianten[s.variante];
+    if(v.art!=="praxis")continue;
+    for(const f of v.felder){
+      const quelle=/^vor([12])-(.+)$/.exec(f.id);
+      if(!quelle)continue;
+      const id=s.definition.auftraege[Number(quelle[1])-1].id;
+      s.antworten[a.id].werte[f.id]=s.antworten[id].werte[quelle[2]]??"";
+    }
+  }
 }
 
 function bearbeiten(s: LernspielStand, now: number): LernspielStand {

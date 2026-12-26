@@ -6,6 +6,10 @@ import { useRef, type MutableRefObject } from "react";
 import * as T from "three";
 import { bewehrung, BODEN, OBERKANTE, RADIUS, STAEBE, QUER, STUETZEN, EINSTICHE, nadelweg, rampenwert } from "@/lib/lf04Beton";
 import betonStyles from "./Beton.module.css";
+import { useBau } from "./DetailWerkzeug";
+import { Schornstein as Kaminbau, Reet as Reetbau } from "./SchornsteinUndReet";
+import { Ablauf, Fensterbank } from "./AblaufUndFenster";
+import { Solar as Modultisch, Wartung as Instandhaltung } from "./SolarUndWartung";
 import { Metallschar } from "./Metallschar";
 import { Fassadenschnitt } from "./Fassadenschnitt";
 import { Vliesanschluss } from "./Vliesanschluss";
@@ -2083,7 +2087,14 @@ const MODELLE = {
   lf16: Solar,
   lf17: Wartung,
 };
+const VERBUND = {lf13a:Kaminbau,lf13b:Reetbau,lf14:Ablauf,lf15:Fensterbank,lf16:Modultisch,lf17:Instandhaltung};
+function Detailmodell(p:PraxisProps) {
+  const bau=useBau(p);
+  const Modell=VERBUND[p.variante.modell as keyof typeof VERBUND];
+  return <group name={"praxis-"+p.variante.modell}><Base/><Modell bau={bau}/></group>;
+}
 export function PraxisSzene(p: PraxisProps) {
+  if(p.verbund)return <Detailmodell key={p.variante.id} {...p}/>;
   const Modell = MODELLE[p.variante.modell];
   return (
     <group name={"praxis-" + p.variante.modell}>

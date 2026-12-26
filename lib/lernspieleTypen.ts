@@ -58,6 +58,7 @@ export interface LernspielDefinition {
 }
 export interface SpielAntwort { platzierung: Record<string, string>; auswahl: string[]; werte: Record<string, string> }
 export type SpielAktion =
+  | { typ: "werkzeug"; feld: string; taste: string | number }
   | { typ: "blechTaste"; taste: string }
   | { typ: "spaltTaste"; taste: string }
   | { typ: "schieferTaste"; taste: string }
@@ -88,6 +89,7 @@ export interface LernspielStand {
   nachErklaerung: boolean;
 }
 export interface SpielBuehneProps {
+  verbund?: boolean;
   schar?: import("./lf12Metall").Schar;
   fassade?: import("./lf11Fassade").Fassadenplan;
   anschluss?: import("./lf10Abdichtung").Anschluss;

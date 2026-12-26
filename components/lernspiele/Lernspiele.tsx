@@ -275,6 +275,7 @@ function AktivesSpiel({ definition, onKatalog, sperre }: { definition: Lernspiel
               const aktuell=ref.current;
               if(aktiv.current && aktuell && aktuell.id===stand.id && aktuell.auftragIndex===stand.auftragIndex && !beschaeftigt.current && !deaktiviert) speichern(merkeKamera(aktuell,k));
             }}
+            verbund={d.version===4 && ["lf13a","lf13b","lf14","lf15","lf16","lf17"].includes(d.lfId)}
             schar={d.id==="lf12-praxis" && d.version===4 ? schar(stand) : undefined}
             fassade={d.id==="lf11-praxis" && d.version===4 ? fassadenplan(stand) : undefined}
             anschluss={d.id==="lf10-praxis" && d.version===4 ? anschluss(stand) : undefined}

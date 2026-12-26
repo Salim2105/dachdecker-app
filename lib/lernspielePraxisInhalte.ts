@@ -1,6 +1,6 @@
 import type { LernspielDefinition } from "@/lib/lernspieleTypen";
 
-export const PRAXIS_SPIELE: LernspielDefinition[] = [
+const grundformen: LernspielDefinition[] = [
   {
     "id": "lf02-praxis",
     "version": 3,
@@ -5621,7 +5621,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
   },
   {
     "id": "lf13a-praxis",
-    "version": 3,
+    "version": 4,
     "lfId": "lf13a",
     "art": "praxis",
     "titel": "Wasser um den Schornstein führen",
@@ -5643,7 +5643,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf13a-praxis-1-a",
             "art": "praxis",
             "titel": "Traufseitige Schürze auslegen",
-            "auftrag": "Verschiebe die untere Anschlussschürze bis zur Schablonenmarkierung auf der Deckung.",
+            "auftrag": "Ziehe die Schürze an der Vorderkante zur Traufe. Decke den im Plan geforderten Anteil des Messfelds ab.",
             "gegeben": [
               "Die Schablonenfläche misst 100 Teile; 50 Teile bleiben außerhalb der vorgesehenen Schürzenüberdeckung. Bestimme den überdeckten Anteil."
             ],
@@ -5652,7 +5652,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "modellgrenze": "Eigenes Schulmodell mit vorgegebenen Beispielmaßen. Schichtdicken und Bewegungen können zur Sichtbarkeit überhöht sein. Es ersetzt keine Montagezeichnung, Produktschulung, Arbeitsschutzmaßnahme oder praktische Ausführung.",
             "modell": "lf13a",
             "station": 0,
-            "dauer": 12,
+            "dauer": 8,
             "felder": [
               {
                 "id": "schuerze",
@@ -5691,19 +5691,19 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "schritte": [
               {
                 "titel": "Unterseite des Schornsteins ansehen",
-                "erklaerung": ""
+                "erklaerung": "Die Traufe liegt unten."
               },
               {
                 "titel": "Schürze auslegen",
-                "erklaerung": ""
+                "erklaerung": "Die obere Kante bleibt am Schornstein."
               },
               {
                 "titel": "Überdeckung prüfen",
-                "erklaerung": ""
+                "erklaerung": "Die seitlichen Teilstriche gliedern die Messfläche."
               },
               {
                 "titel": "Auslauf auf die Deckung zeigen",
-                "erklaerung": ""
+                "erklaerung": "Vergleiche das Ende der Schürze mit deinem Rechenergebnis."
               }
             ],
             "verstehen": "Das Anschlussdetail muss Wasser auf die dafür vorgesehene Deckfläche zurückführen."
@@ -5712,7 +5712,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf13a-praxis-1-b",
             "art": "praxis",
             "titel": "Traufseitige Schürze auslegen",
-            "auftrag": "Verschiebe die untere Anschlussschürze bis zur Schablonenmarkierung auf der Deckung.",
+            "auftrag": "Ziehe die Schürze an der Vorderkante zur Traufe. Decke den im Plan geforderten Anteil des Messfelds ab.",
             "gegeben": [
               "Die Schablonenfläche misst 100 Teile; 40 Teile bleiben außerhalb der vorgesehenen Schürzenüberdeckung. Bestimme den überdeckten Anteil."
             ],
@@ -5721,7 +5721,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "modellgrenze": "Eigenes Schulmodell mit vorgegebenen Beispielmaßen. Schichtdicken und Bewegungen können zur Sichtbarkeit überhöht sein. Es ersetzt keine Montagezeichnung, Produktschulung, Arbeitsschutzmaßnahme oder praktische Ausführung.",
             "modell": "lf13a",
             "station": 0,
-            "dauer": 12,
+            "dauer": 8,
             "felder": [
               {
                 "id": "schuerze",
@@ -5760,19 +5760,19 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "schritte": [
               {
                 "titel": "Unterseite des Schornsteins ansehen",
-                "erklaerung": ""
+                "erklaerung": "Die Traufe liegt unten."
               },
               {
                 "titel": "Schürze auslegen",
-                "erklaerung": ""
+                "erklaerung": "Die obere Kante bleibt am Schornstein."
               },
               {
                 "titel": "Überdeckung prüfen",
-                "erklaerung": ""
+                "erklaerung": "Die seitlichen Teilstriche gliedern die Messfläche."
               },
               {
                 "titel": "Auslauf auf die Deckung zeigen",
-                "erklaerung": ""
+                "erklaerung": "Vergleiche das Ende der Schürze mit deinem Rechenergebnis."
               }
             ],
             "verstehen": "Das Anschlussdetail muss Wasser auf die dafür vorgesehene Deckfläche zurückführen."
@@ -5789,16 +5789,16 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf13a-praxis-2-a",
             "art": "praxis",
             "titel": "Seitliche Nocken einsetzen",
-            "auftrag": "Setze die sechs seitlichen Anschlussstücke ein. Die Stücke werden am Schornstein sichtbar übereinander geführt.",
+            "auftrag": "Setze links und rechts je drei Nocken ein. Beginne traufseitig und arbeite nach oben. Tippe auf die Nummern, um ein Stück einzusetzen oder abzunehmen.",
             "gegeben": [
-              "Je drei gezeigte Anschlussstücke werden auf beiden Seiten nach dem vorgegebenen Schema eingesetzt."
+              "Die Paare 1 und 2, 3 und 4 sowie 5 und 6 liegen von der Traufe zum First. Die ungeraden Nummern liegen links."
             ],
             "hinweis": "Alle sechs dargestellten Stücke sind in das vorgegebene seitliche Anschlussschema eingebunden.",
             "erklaerung": "Alle sechs dargestellten Stücke sind in das vorgegebene seitliche Anschlussschema eingebunden.",
             "modellgrenze": "Eigenes Schulmodell mit vorgegebenen Beispielmaßen. Schichtdicken und Bewegungen können zur Sichtbarkeit überhöht sein. Es ersetzt keine Montagezeichnung, Produktschulung, Arbeitsschutzmaßnahme oder praktische Ausführung.",
             "modell": "lf13a",
             "station": 1,
-            "dauer": 12,
+            "dauer": 8,
             "felder": [
               {
                 "id": "nocken",
@@ -5812,7 +5812,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
                 "zielBis": 63,
                 "erklaerung": "Alle sechs dargestellten Stücke sind in das vorgegebene seitliche Anschlussschema eingebunden.",
                 "steuerung": "maske",
-                "spalten": 3
+                "spalten": 2
               },
               {
                 "id": "begruendung",
@@ -5837,19 +5837,19 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "schritte": [
               {
                 "titel": "Unteres Seitenstück setzen",
-                "erklaerung": ""
+                "erklaerung": "Beginne über der Schürze."
               },
               {
                 "titel": "Weitere Stücke überdecken",
-                "erklaerung": ""
+                "erklaerung": "Jedes obere Blech überdeckt das darunterliegende."
               },
               {
                 "titel": "Beide Seiten schließen",
-                "erklaerung": ""
+                "erklaerung": "Kontrolliere beide Seiten getrennt."
               },
               {
                 "titel": "Seitlichen Wasserweg zeigen",
-                "erklaerung": ""
+                "erklaerung": "Eine Öffnung unterbricht den geschützten Wasserweg."
               }
             ],
             "verstehen": "Seitliche Anschlüsse und Deckelemente greifen entsprechend dem gewählten Detail ineinander."
@@ -5858,16 +5858,16 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf13a-praxis-2-b",
             "art": "praxis",
             "titel": "Seitliche Nocken einsetzen",
-            "auftrag": "Setze die sechs seitlichen Anschlussstücke ein. Die Stücke werden am Schornstein sichtbar übereinander geführt.",
+            "auftrag": "Setze links und rechts je drei Nocken ein. Beginne traufseitig und arbeite nach oben. Tippe auf die Nummern, um ein Stück einzusetzen oder abzunehmen.",
             "gegeben": [
-              "Je drei gezeigte Anschlussstücke werden auf beiden Seiten nach dem vorgegebenen Schema eingesetzt."
+              "Die Paare 1 und 2, 3 und 4 sowie 5 und 6 liegen von der Traufe zum First. Die ungeraden Nummern liegen links."
             ],
             "hinweis": "Alle sechs dargestellten Stücke sind in das vorgegebene seitliche Anschlussschema eingebunden.",
             "erklaerung": "Alle sechs dargestellten Stücke sind in das vorgegebene seitliche Anschlussschema eingebunden.",
             "modellgrenze": "Eigenes Schulmodell mit vorgegebenen Beispielmaßen. Schichtdicken und Bewegungen können zur Sichtbarkeit überhöht sein. Es ersetzt keine Montagezeichnung, Produktschulung, Arbeitsschutzmaßnahme oder praktische Ausführung.",
             "modell": "lf13a",
             "station": 1,
-            "dauer": 12,
+            "dauer": 8,
             "felder": [
               {
                 "id": "nocken",
@@ -5881,7 +5881,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
                 "zielBis": 63,
                 "erklaerung": "Alle sechs dargestellten Stücke sind in das vorgegebene seitliche Anschlussschema eingebunden.",
                 "steuerung": "maske",
-                "spalten": 3
+                "spalten": 2
               },
               {
                 "id": "begruendung",
@@ -5906,19 +5906,19 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "schritte": [
               {
                 "titel": "Unteres Seitenstück setzen",
-                "erklaerung": ""
+                "erklaerung": "Beginne über der Schürze."
               },
               {
                 "titel": "Weitere Stücke überdecken",
-                "erklaerung": ""
+                "erklaerung": "Jedes obere Blech überdeckt das darunterliegende."
               },
               {
                 "titel": "Beide Seiten schließen",
-                "erklaerung": ""
+                "erklaerung": "Kontrolliere beide Seiten getrennt."
               },
               {
                 "titel": "Seitlichen Wasserweg zeigen",
-                "erklaerung": ""
+                "erklaerung": "Eine Öffnung unterbricht den geschützten Wasserweg."
               }
             ],
             "verstehen": "Seitliche Anschlüsse und Deckelemente greifen entsprechend dem gewählten Detail ineinander."
@@ -5935,7 +5935,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf13a-praxis-3-a",
             "art": "praxis",
             "titel": "Wasser hinter dem Schornstein ableiten",
-            "auftrag": "Verändere den seitlichen Ablauf des oberen Anschlusses und starte den Regentest.",
+            "auftrag": "Stelle das Gefälle der rückseitigen Wasserführung ein. Starte die Regenprobe und verfolge beide Wege bis zur Schürze.",
             "gegeben": [
               "Der Schulplan zeigt 20 mm Höhenunterschied auf 1 m Weg zum seitlichen Abfluss. Bestimme das Gefälle in Prozent."
             ],
@@ -5944,7 +5944,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "modellgrenze": "Eigenes Schulmodell mit vorgegebenen Beispielmaßen. Schichtdicken und Bewegungen können zur Sichtbarkeit überhöht sein. Es ersetzt keine Montagezeichnung, Produktschulung, Arbeitsschutzmaßnahme oder praktische Ausführung.",
             "modell": "lf13a",
             "station": 2,
-            "dauer": 12,
+            "dauer": 8,
             "felder": [
               {
                 "id": "ruecken",
@@ -5983,19 +5983,19 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "schritte": [
               {
                 "titel": "Wasser oberhalb auffangen",
-                "erklaerung": ""
+                "erklaerung": "Der Regen trifft oberhalb des Schornsteins auf die Rückseite."
               },
               {
                 "titel": "Seitlichen Ablauf einstellen",
-                "erklaerung": ""
+                "erklaerung": "Die Mitte ist bei positivem Gefälle höher als die beiden Ausläufe."
               },
               {
                 "titel": "Wasser an den Seiten führen",
-                "erklaerung": ""
+                "erklaerung": "Folge den blauen Tropfen an beiden Seiten. Rot markiert die erste Störung."
               },
               {
                 "titel": "Unteren Auslauf prüfen",
-                "erklaerung": ""
+                "erklaerung": "Prüfe, ob beide Wege auf der Deckung enden und die Maße zum Plan passen."
               }
             ],
             "verstehen": "Auf der bergseitigen Seite trifft Wasser auf ein Hindernis. Es muss kontrolliert an diesem vorbeigeführt werden."
@@ -6004,7 +6004,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf13a-praxis-3-b",
             "art": "praxis",
             "titel": "Wasser hinter dem Schornstein ableiten",
-            "auftrag": "Verändere den seitlichen Ablauf des oberen Anschlusses und starte den Regentest.",
+            "auftrag": "Stelle das Gefälle der rückseitigen Wasserführung ein. Starte die Regenprobe und verfolge beide Wege bis zur Schürze.",
             "gegeben": [
               "Der Schulplan zeigt 30 mm Höhenunterschied auf 1 m Weg zum seitlichen Abfluss. Bestimme das Gefälle in Prozent."
             ],
@@ -6013,7 +6013,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "modellgrenze": "Eigenes Schulmodell mit vorgegebenen Beispielmaßen. Schichtdicken und Bewegungen können zur Sichtbarkeit überhöht sein. Es ersetzt keine Montagezeichnung, Produktschulung, Arbeitsschutzmaßnahme oder praktische Ausführung.",
             "modell": "lf13a",
             "station": 2,
-            "dauer": 12,
+            "dauer": 8,
             "felder": [
               {
                 "id": "ruecken",
@@ -6052,19 +6052,19 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "schritte": [
               {
                 "titel": "Wasser oberhalb auffangen",
-                "erklaerung": ""
+                "erklaerung": "Der Regen trifft oberhalb des Schornsteins auf die Rückseite."
               },
               {
                 "titel": "Seitlichen Ablauf einstellen",
-                "erklaerung": ""
+                "erklaerung": "Die Mitte ist bei positivem Gefälle höher als die beiden Ausläufe."
               },
               {
                 "titel": "Wasser an den Seiten führen",
-                "erklaerung": ""
+                "erklaerung": "Folge den blauen Tropfen an beiden Seiten. Rot markiert die erste Störung."
               },
               {
                 "titel": "Unteren Auslauf prüfen",
-                "erklaerung": ""
+                "erklaerung": "Prüfe, ob beide Wege auf der Deckung enden und die Maße zum Plan passen."
               }
             ],
             "verstehen": "Auf der bergseitigen Seite trifft Wasser auf ein Hindernis. Es muss kontrolliert an diesem vorbeigeführt werden."
@@ -6075,7 +6075,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
   },
   {
     "id": "lf13b-praxis",
-    "version": 3,
+    "version": 4,
     "lfId": "lf13b",
     "art": "praxis",
     "titel": "Reetbunde prüfen und die Fläche formen",
@@ -6098,7 +6098,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf13b-praxis-1-a",
             "art": "praxis",
             "titel": "Reetbunde nach sichtbarem Zustand sortieren",
-            "auftrag": "Wähle nur die trockenen, unbeschädigten Bunde. Dunkle oder geknickte Bunde sind im Schulfall ungeeignet.",
+            "auftrag": "Prüfe die fünf Bunde am Sortiertisch. Wähle im Schulfall nur helle, gerade und unbeschädigte Bunde.",
             "gegeben": [
               "Die fünf Bunde zeigen unterschiedliche Zustände. Eine Sichtprüfung im Spiel ersetzt keine vollständige Materialprüfung."
             ],
@@ -6107,7 +6107,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "modellgrenze": "Eigenes Schulmodell mit vorgegebenen Beispielmaßen. Schichtdicken und Bewegungen können zur Sichtbarkeit überhöht sein. Es ersetzt keine Montagezeichnung, Produktschulung, Arbeitsschutzmaßnahme oder praktische Ausführung.",
             "modell": "lf13b",
             "station": 0,
-            "dauer": 12,
+            "dauer": 8,
             "felder": [
               {
                 "id": "bunde",
@@ -6146,19 +6146,19 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "schritte": [
               {
                 "titel": "Bunde einzeln ansehen",
-                "erklaerung": ""
+                "erklaerung": "Überblicke zuerst alle fünf Bunde."
               },
               {
                 "titel": "Verfärbungen erkennen",
-                "erklaerung": ""
+                "erklaerung": "Vergleiche die Farbe der Halme."
               },
               {
                 "titel": "Geknickte Halme aussortieren",
-                "erklaerung": ""
+                "erklaerung": "Prüfe, ob die oberen Enden abgeknickt sind."
               },
               {
                 "titel": "Geeignete Bunde markieren",
-                "erklaerung": ""
+                "erklaerung": "Die grünen Bänder markieren deine Auswahl."
               }
             ],
             "verstehen": "Sichtbare Auffälligkeiten helfen beim Aussortieren. Eine vollständige Materialprüfung umfasst weitere Eigenschaften."
@@ -6167,7 +6167,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf13b-praxis-1-b",
             "art": "praxis",
             "titel": "Reetbunde nach sichtbarem Zustand sortieren",
-            "auftrag": "Wähle nur die trockenen, unbeschädigten Bunde. Dunkle oder geknickte Bunde sind im Schulfall ungeeignet.",
+            "auftrag": "Prüfe die fünf Bunde am Sortiertisch. Wähle im Schulfall nur helle, gerade und unbeschädigte Bunde.",
             "gegeben": [
               "Die fünf Bunde zeigen unterschiedliche Zustände. Eine Sichtprüfung im Spiel ersetzt keine vollständige Materialprüfung."
             ],
@@ -6176,7 +6176,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "modellgrenze": "Eigenes Schulmodell mit vorgegebenen Beispielmaßen. Schichtdicken und Bewegungen können zur Sichtbarkeit überhöht sein. Es ersetzt keine Montagezeichnung, Produktschulung, Arbeitsschutzmaßnahme oder praktische Ausführung.",
             "modell": "lf13b",
             "station": 0,
-            "dauer": 12,
+            "dauer": 8,
             "felder": [
               {
                 "id": "bunde",
@@ -6215,19 +6215,19 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "schritte": [
               {
                 "titel": "Bunde einzeln ansehen",
-                "erklaerung": ""
+                "erklaerung": "Überblicke zuerst alle fünf Bunde."
               },
               {
                 "titel": "Verfärbungen erkennen",
-                "erklaerung": ""
+                "erklaerung": "Vergleiche die Farbe der Halme."
               },
               {
                 "titel": "Geknickte Halme aussortieren",
-                "erklaerung": ""
+                "erklaerung": "Prüfe, ob die oberen Enden abgeknickt sind."
               },
               {
                 "titel": "Geeignete Bunde markieren",
-                "erklaerung": ""
+                "erklaerung": "Die grünen Bänder markieren deine Auswahl."
               }
             ],
             "verstehen": "Sichtbare Auffälligkeiten helfen beim Aussortieren. Eine vollständige Materialprüfung umfasst weitere Eigenschaften."
@@ -6244,7 +6244,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf13b-praxis-2-a",
             "art": "praxis",
             "titel": "Decklage mit Reet füllen",
-            "auftrag": "Lege die sechs Reetbereiche auf das Übungsdach. Verändere außerdem die sichtbare Deckdicke.",
+            "auftrag": "Lege die sechs Abschnitte ein. Ziehe die Messlatte auf die geforderte Dicke und vergleiche die Stirnseite der Decklage.",
             "gegeben": [
               "Die obere Deckkante liegt im Schnitt 35 cm über dem Bezug, die Unterkante 5 cm. Bestimme die Deckdicke und belege die sechs vorgesehenen Bereiche."
             ],
@@ -6253,7 +6253,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "modellgrenze": "Eigenes Schulmodell mit vorgegebenen Beispielmaßen. Schichtdicken und Bewegungen können zur Sichtbarkeit überhöht sein. Es ersetzt keine Montagezeichnung, Produktschulung, Arbeitsschutzmaßnahme oder praktische Ausführung.",
             "modell": "lf13b",
             "station": 1,
-            "dauer": 12,
+            "dauer": 8,
             "felder": [
               {
                 "id": "reet",
@@ -6306,19 +6306,19 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "schritte": [
               {
                 "titel": "Unterkonstruktion ansehen",
-                "erklaerung": ""
+                "erklaerung": "Die Lattung ist die Unterlage."
               },
               {
                 "titel": "Bunde verteilen",
-                "erklaerung": ""
+                "erklaerung": "Decke die untere und die obere Reihe."
               },
               {
                 "titel": "Decklage aufbauen",
-                "erklaerung": ""
+                "erklaerung": "Die Halmenden zeigen zur Traufe."
               },
               {
                 "titel": "Dicke am Schnitt prüfen",
-                "erklaerung": ""
+                "erklaerung": "An der Vorderkante lässt sich die modellierte Dicke vergleichen."
               }
             ],
             "verstehen": "Der Aufbau funktioniert durch das Zusammenwirken von Material, Anordnung und Befestigung. Eine Dicke allein beweist keine richtige Deckung."
@@ -6327,7 +6327,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf13b-praxis-2-b",
             "art": "praxis",
             "titel": "Decklage mit Reet füllen",
-            "auftrag": "Lege die sechs Reetbereiche auf das Übungsdach. Verändere außerdem die sichtbare Deckdicke.",
+            "auftrag": "Lege die sechs Abschnitte ein. Ziehe die Messlatte auf die geforderte Dicke und vergleiche die Stirnseite der Decklage.",
             "gegeben": [
               "Die obere Deckkante liegt im Schnitt 40 cm über dem Bezug, die Unterkante 5 cm. Bestimme die Deckdicke und belege die sechs vorgesehenen Bereiche."
             ],
@@ -6336,7 +6336,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "modellgrenze": "Eigenes Schulmodell mit vorgegebenen Beispielmaßen. Schichtdicken und Bewegungen können zur Sichtbarkeit überhöht sein. Es ersetzt keine Montagezeichnung, Produktschulung, Arbeitsschutzmaßnahme oder praktische Ausführung.",
             "modell": "lf13b",
             "station": 1,
-            "dauer": 12,
+            "dauer": 8,
             "felder": [
               {
                 "id": "reet",
@@ -6389,19 +6389,19 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "schritte": [
               {
                 "titel": "Unterkonstruktion ansehen",
-                "erklaerung": ""
+                "erklaerung": "Die Lattung ist die Unterlage."
               },
               {
                 "titel": "Bunde verteilen",
-                "erklaerung": ""
+                "erklaerung": "Decke die untere und die obere Reihe."
               },
               {
                 "titel": "Decklage aufbauen",
-                "erklaerung": ""
+                "erklaerung": "Die Halmenden zeigen zur Traufe."
               },
               {
                 "titel": "Dicke am Schnitt prüfen",
-                "erklaerung": ""
+                "erklaerung": "An der Vorderkante lässt sich die modellierte Dicke vergleichen."
               }
             ],
             "verstehen": "Der Aufbau funktioniert durch das Zusammenwirken von Material, Anordnung und Befestigung. Eine Dicke allein beweist keine richtige Deckung."
@@ -6418,7 +6418,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf13b-praxis-3-a",
             "art": "praxis",
             "titel": "Ausrichtung und Befestigung kontrollieren",
-            "auftrag": "Richte die Halme mit dem virtuellen Klopfer aus und setze die drei im Schema vorgesehenen Befestigungsbereiche.",
+            "auftrag": "Ziehe den Klopfer quer zur Traufe, bis die Halme parallel zur Bezugslinie liegen. Schließe die drei Bindungen und starte die Kontrolle.",
             "gegeben": [
               "Richte die gezeigten Halme parallel zur Bezugslinie aus und sichere die drei vorgesehenen Befestigungsbereiche."
             ],
@@ -6427,7 +6427,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "modellgrenze": "Eigenes Schulmodell mit vorgegebenen Beispielmaßen. Schichtdicken und Bewegungen können zur Sichtbarkeit überhöht sein. Es ersetzt keine Montagezeichnung, Produktschulung, Arbeitsschutzmaßnahme oder praktische Ausführung.",
             "modell": "lf13b",
             "station": 2,
-            "dauer": 12,
+            "dauer": 8,
             "felder": [
               {
                 "id": "halme",
@@ -6480,19 +6480,19 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "schritte": [
               {
                 "titel": "Unruhige Halmenden ansehen",
-                "erklaerung": ""
+                "erklaerung": "Die gelbe Linie zeigt die Richtung."
               },
               {
                 "titel": "Mit dem Klopfer ausrichten",
-                "erklaerung": ""
+                "erklaerung": "Beobachte die Halme beim Ausrichten."
               },
               {
                 "titel": "Befestigungsschema zeigen",
-                "erklaerung": ""
+                "erklaerung": "Vergleiche die Bindungen der drei Bahnen."
               },
               {
                 "titel": "Deckfläche kontrollieren",
-                "erklaerung": ""
+                "erklaerung": "Die Probe hebt ungesicherte Bahnen im Modell leicht an."
               }
             ],
             "verstehen": "Die Decklage muss entsprechend dem vorgesehenen System angeordnet und befestigt sein."
@@ -6501,7 +6501,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf13b-praxis-3-b",
             "art": "praxis",
             "titel": "Ausrichtung und Befestigung kontrollieren",
-            "auftrag": "Richte die Halme mit dem virtuellen Klopfer aus und setze die drei im Schema vorgesehenen Befestigungsbereiche.",
+            "auftrag": "Ziehe den Klopfer quer zur Traufe, bis die Halme parallel zur Bezugslinie liegen. Schließe die drei Bindungen und starte die Kontrolle.",
             "gegeben": [
               "Richte die gezeigten Halme parallel zur Bezugslinie aus und sichere die drei vorgesehenen Befestigungsbereiche."
             ],
@@ -6510,7 +6510,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "modellgrenze": "Eigenes Schulmodell mit vorgegebenen Beispielmaßen. Schichtdicken und Bewegungen können zur Sichtbarkeit überhöht sein. Es ersetzt keine Montagezeichnung, Produktschulung, Arbeitsschutzmaßnahme oder praktische Ausführung.",
             "modell": "lf13b",
             "station": 2,
-            "dauer": 12,
+            "dauer": 8,
             "felder": [
               {
                 "id": "halme",
@@ -6563,19 +6563,19 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "schritte": [
               {
                 "titel": "Unruhige Halmenden ansehen",
-                "erklaerung": ""
+                "erklaerung": "Die gelbe Linie zeigt die Richtung."
               },
               {
                 "titel": "Mit dem Klopfer ausrichten",
-                "erklaerung": ""
+                "erklaerung": "Beobachte die Halme beim Ausrichten."
               },
               {
                 "titel": "Befestigungsschema zeigen",
-                "erklaerung": ""
+                "erklaerung": "Vergleiche die Bindungen der drei Bahnen."
               },
               {
                 "titel": "Deckfläche kontrollieren",
-                "erklaerung": ""
+                "erklaerung": "Die Probe hebt ungesicherte Bahnen im Modell leicht an."
               }
             ],
             "verstehen": "Die Decklage muss entsprechend dem vorgesehenen System angeordnet und befestigt sein."
@@ -6586,7 +6586,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
   },
   {
     "id": "lf14-praxis",
-    "version": 3,
+    "version": 4,
     "lfId": "lf14",
     "art": "praxis",
     "titel": "Dachablauf und Notentwässerung bauen",
@@ -6609,7 +6609,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf14-praxis-1-a",
             "art": "praxis",
             "titel": "Dachablauf am Tiefpunkt setzen",
-            "auftrag": "Verschiebe den Ablauf auf der Gefällefläche. Beim Test zeigt sich, ob Wasser den Einlauf erreichen kann.",
+            "auftrag": "Ziehe den Einlauf quer über die Dachfläche. Starte die Wasserprobe und vergleiche die Position mit dem Tiefpunkt.",
             "gegeben": [
               "Die linke Messkante liegt bei x = −3 m. Im Gefälleplan liegt der Tiefpunkt 1 m rechts davon. Bestimme seine Koordinate."
             ],
@@ -6618,7 +6618,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "modellgrenze": "Eigenes Schulmodell mit vorgegebenen Beispielmaßen. Schichtdicken und Bewegungen können zur Sichtbarkeit überhöht sein. Es ersetzt keine Montagezeichnung, Produktschulung, Arbeitsschutzmaßnahme oder praktische Ausführung.",
             "modell": "lf14",
             "station": 0,
-            "dauer": 12,
+            "dauer": 8,
             "felder": [
               {
                 "id": "ablauf",
@@ -6657,19 +6657,19 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "schritte": [
               {
                 "titel": "Gefällefläche ansehen",
-                "erklaerung": ""
+                "erklaerung": "Der Nullpunkt liegt in der Mitte."
               },
               {
                 "titel": "Tiefpunkt finden",
-                "erklaerung": ""
+                "erklaerung": "Das Wasser läuft entlang der Gefällefläche."
               },
               {
                 "titel": "Ablauf versetzen",
-                "erklaerung": ""
+                "erklaerung": "Am Tiefpunkt treffen die Wege zusammen."
               },
               {
                 "titel": "Wasser zum Einlauf testen",
-                "erklaerung": ""
+                "erklaerung": "Nur ein passend gesetzter Einlauf nimmt das Wasser dort auf."
               }
             ],
             "verstehen": "Wasser folgt dem Gefälle. Ein höher liegender Ablauf kann tieferes Wasser nicht vollständig erfassen."
@@ -6678,7 +6678,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf14-praxis-1-b",
             "art": "praxis",
             "titel": "Dachablauf am Tiefpunkt setzen",
-            "auftrag": "Verschiebe den Ablauf auf der Gefällefläche. Beim Test zeigt sich, ob Wasser den Einlauf erreichen kann.",
+            "auftrag": "Ziehe den Einlauf quer über die Dachfläche. Starte die Wasserprobe und vergleiche die Position mit dem Tiefpunkt.",
             "gegeben": [
               "Die linke Messkante liegt bei x = −3 m. Im Gefälleplan liegt der Tiefpunkt 5 m rechts davon. Bestimme seine Koordinate."
             ],
@@ -6687,7 +6687,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "modellgrenze": "Eigenes Schulmodell mit vorgegebenen Beispielmaßen. Schichtdicken und Bewegungen können zur Sichtbarkeit überhöht sein. Es ersetzt keine Montagezeichnung, Produktschulung, Arbeitsschutzmaßnahme oder praktische Ausführung.",
             "modell": "lf14",
             "station": 0,
-            "dauer": 12,
+            "dauer": 8,
             "felder": [
               {
                 "id": "ablauf",
@@ -6726,19 +6726,19 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "schritte": [
               {
                 "titel": "Gefällefläche ansehen",
-                "erklaerung": ""
+                "erklaerung": "Der Nullpunkt liegt in der Mitte."
               },
               {
                 "titel": "Tiefpunkt finden",
-                "erklaerung": ""
+                "erklaerung": "Das Wasser läuft entlang der Gefällefläche."
               },
               {
                 "titel": "Ablauf versetzen",
-                "erklaerung": ""
+                "erklaerung": "Am Tiefpunkt treffen die Wege zusammen."
               },
               {
                 "titel": "Wasser zum Einlauf testen",
-                "erklaerung": ""
+                "erklaerung": "Nur ein passend gesetzter Einlauf nimmt das Wasser dort auf."
               }
             ],
             "verstehen": "Wasser folgt dem Gefälle. Ein höher liegender Ablauf kann tieferes Wasser nicht vollständig erfassen."
@@ -6755,7 +6755,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf14-praxis-2-a",
             "art": "praxis",
             "titel": "Manschette umlaufend anschließen",
-            "auftrag": "Schließe die Manschette um das Rohr herum und stelle die Höhe nach der Schulzeichnung ein.",
+            "auftrag": "Schließe die Manschette mit dem Drehgriff. Ziehe die Oberkante der Aufkantung auf das berechnete Maß.",
             "gegeben": [
               "Der Anschluss muss einmal vollständig um die Öffnung führen. Fertige Abdichtungsebene: 50 mm über Bezug; Oberkante laut Plan: 200 mm. Bestimme Anschlusswinkel und wirksame Aufkantungshöhe."
             ],
@@ -6764,7 +6764,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "modellgrenze": "Eigenes Schulmodell mit vorgegebenen Beispielmaßen. Schichtdicken und Bewegungen können zur Sichtbarkeit überhöht sein. Es ersetzt keine Montagezeichnung, Produktschulung, Arbeitsschutzmaßnahme oder praktische Ausführung.",
             "modell": "lf14",
             "station": 1,
-            "dauer": 12,
+            "dauer": 8,
             "felder": [
               {
                 "id": "manschette",
@@ -6817,19 +6817,19 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "schritte": [
               {
                 "titel": "Rohrdurchdringung ansehen",
-                "erklaerung": ""
+                "erklaerung": "Die Manschette umfasst das Rohr neben dem Ablauf."
               },
               {
                 "titel": "Manschette umlaufend schließen",
-                "erklaerung": ""
+                "erklaerung": "Eine Unterbrechung lässt eine offene Stelle zurück."
               },
               {
                 "titel": "Aufkantung prüfen",
-                "erklaerung": ""
+                "erklaerung": "Die Höhe wird ab der fertigen Ebene gemessen."
               },
               {
                 "titel": "Wasser vom Anschluss ableiten",
-                "erklaerung": ""
+                "erklaerung": "Prüfe den gesamten Umfang und die Höhe getrennt."
               }
             ],
             "verstehen": "Die Abdichtungsebene muss auch am Übergang durchgängig angeschlossen sein."
@@ -6838,7 +6838,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf14-praxis-2-b",
             "art": "praxis",
             "titel": "Manschette umlaufend anschließen",
-            "auftrag": "Schließe die Manschette um das Rohr herum und stelle die Höhe nach der Schulzeichnung ein.",
+            "auftrag": "Schließe die Manschette mit dem Drehgriff. Ziehe die Oberkante der Aufkantung auf das berechnete Maß.",
             "gegeben": [
               "Der Anschluss muss einmal vollständig um die Öffnung führen. Fertige Abdichtungsebene: 50 mm über Bezug; Oberkante laut Plan: 230 mm. Bestimme Anschlusswinkel und wirksame Aufkantungshöhe."
             ],
@@ -6847,7 +6847,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "modellgrenze": "Eigenes Schulmodell mit vorgegebenen Beispielmaßen. Schichtdicken und Bewegungen können zur Sichtbarkeit überhöht sein. Es ersetzt keine Montagezeichnung, Produktschulung, Arbeitsschutzmaßnahme oder praktische Ausführung.",
             "modell": "lf14",
             "station": 1,
-            "dauer": 12,
+            "dauer": 8,
             "felder": [
               {
                 "id": "manschette",
@@ -6900,19 +6900,19 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "schritte": [
               {
                 "titel": "Rohrdurchdringung ansehen",
-                "erklaerung": ""
+                "erklaerung": "Die Manschette umfasst das Rohr neben dem Ablauf."
               },
               {
                 "titel": "Manschette umlaufend schließen",
-                "erklaerung": ""
+                "erklaerung": "Eine Unterbrechung lässt eine offene Stelle zurück."
               },
               {
                 "titel": "Aufkantung prüfen",
-                "erklaerung": ""
+                "erklaerung": "Die Höhe wird ab der fertigen Ebene gemessen."
               },
               {
                 "titel": "Wasser vom Anschluss ableiten",
-                "erklaerung": ""
+                "erklaerung": "Prüfe den gesamten Umfang und die Höhe getrennt."
               }
             ],
             "verstehen": "Die Abdichtungsebene muss auch am Übergang durchgängig angeschlossen sein."
@@ -6929,16 +6929,17 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf14-praxis-3-a",
             "art": "praxis",
             "titel": "Notwasserweg freihalten",
-            "auftrag": "Stelle die Unterkante des Notüberlaufs ein und öffne den vorgesehenen Auslauf. Im Test wird der Hauptablauf blockiert.",
+            "auftrag": "Stelle die Schwelle ein und öffne den Auslauf. Starte die Stauprobe mit verschlossenem Hauptablauf.",
             "gegeben": [
-              "Der Tiefpunkt liegt 2 cm über der Bezugsebene; die Unterkante des Notüberlaufs 12 cm. Ermittle die Höhendifferenz. Prüfe zusätzlich, ob der Austritt frei ist."
+              "Der Tiefpunkt liegt 2 cm über der Bezugsebene; die Unterkante des Notüberlaufs 12 cm. Ermittle die Höhendifferenz. Prüfe zusätzlich, ob der Austritt frei ist.",
+              "Der Test zeigt den Anstau schematisch und setzt eine dichte Fläche für die Wasserstandsanzeige voraus. Offene Anschlussstellen werden separat geprüft."
             ],
             "hinweis": "Die Unterkante entspricht der vorgegebenen Schulplanung.",
             "erklaerung": "Die Unterkante entspricht der vorgegebenen Schulplanung. Der separat vorgesehene Notwasserweg wird nicht verschlossen.",
             "modellgrenze": "Eigenes Schulmodell mit vorgegebenen Beispielmaßen. Schichtdicken und Bewegungen können zur Sichtbarkeit überhöht sein. Es ersetzt keine Montagezeichnung, Produktschulung, Arbeitsschutzmaßnahme oder praktische Ausführung.",
             "modell": "lf14",
             "station": 2,
-            "dauer": 12,
+            "dauer": 8,
             "felder": [
               {
                 "id": "nothoehe",
@@ -6991,19 +6992,19 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "schritte": [
               {
                 "titel": "Hauptablauf blockiert zeigen",
-                "erklaerung": ""
+                "erklaerung": "Der Hauptablauf ist bei dieser Probe blockiert."
               },
               {
                 "titel": "Wasserstand steigen lassen",
-                "erklaerung": ""
+                "erklaerung": "Der Wasserspiegel steigt bis zur Schwelle."
               },
               {
                 "titel": "Notüberlauf erreichen",
-                "erklaerung": ""
+                "erklaerung": "Bei freiem Notüberlauf tritt Wasser am separaten Auslauf aus."
               },
               {
                 "titel": "Wasser durch freien Notweg ableiten",
-                "erklaerung": ""
+                "erklaerung": "Vergleiche den Stau mit der Aufkantung. Prüfe auch die Manschette."
               }
             ],
             "verstehen": "Notentwässerung muss im vorgesehenen Fall Wasser kontrolliert ableiten, auch wenn die Hauptentwässerung nicht ausreicht."
@@ -7012,16 +7013,17 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf14-praxis-3-b",
             "art": "praxis",
             "titel": "Notwasserweg freihalten",
-            "auftrag": "Stelle die Unterkante des Notüberlaufs ein und öffne den vorgesehenen Auslauf. Im Test wird der Hauptablauf blockiert.",
+            "auftrag": "Stelle die Schwelle ein und öffne den Auslauf. Starte die Stauprobe mit verschlossenem Hauptablauf.",
             "gegeben": [
-              "Der Tiefpunkt liegt 2 cm über der Bezugsebene; die Unterkante des Notüberlaufs 14 cm. Ermittle die Höhendifferenz. Prüfe zusätzlich, ob der Austritt frei ist."
+              "Der Tiefpunkt liegt 2 cm über der Bezugsebene; die Unterkante des Notüberlaufs 14 cm. Ermittle die Höhendifferenz. Prüfe zusätzlich, ob der Austritt frei ist.",
+              "Der Test zeigt den Anstau schematisch und setzt eine dichte Fläche für die Wasserstandsanzeige voraus. Offene Anschlussstellen werden separat geprüft."
             ],
             "hinweis": "Die Unterkante entspricht der vorgegebenen Schulplanung.",
             "erklaerung": "Die Unterkante entspricht der vorgegebenen Schulplanung. Der separat vorgesehene Notwasserweg wird nicht verschlossen.",
             "modellgrenze": "Eigenes Schulmodell mit vorgegebenen Beispielmaßen. Schichtdicken und Bewegungen können zur Sichtbarkeit überhöht sein. Es ersetzt keine Montagezeichnung, Produktschulung, Arbeitsschutzmaßnahme oder praktische Ausführung.",
             "modell": "lf14",
             "station": 2,
-            "dauer": 12,
+            "dauer": 8,
             "felder": [
               {
                 "id": "nothoehe",
@@ -7074,19 +7076,19 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "schritte": [
               {
                 "titel": "Hauptablauf blockiert zeigen",
-                "erklaerung": ""
+                "erklaerung": "Der Hauptablauf ist bei dieser Probe blockiert."
               },
               {
                 "titel": "Wasserstand steigen lassen",
-                "erklaerung": ""
+                "erklaerung": "Der Wasserspiegel steigt bis zur Schwelle."
               },
               {
                 "titel": "Notüberlauf erreichen",
-                "erklaerung": ""
+                "erklaerung": "Bei freiem Notüberlauf tritt Wasser am separaten Auslauf aus."
               },
               {
                 "titel": "Wasser durch freien Notweg ableiten",
-                "erklaerung": ""
+                "erklaerung": "Vergleiche den Stau mit der Aufkantung. Prüfe auch die Manschette."
               }
             ],
             "verstehen": "Notentwässerung muss im vorgesehenen Fall Wasser kontrolliert ableiten, auch wenn die Hauptentwässerung nicht ausreicht."
@@ -7097,7 +7099,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
   },
   {
     "id": "lf15-praxis",
-    "version": 3,
+    "version": 4,
     "lfId": "lf15",
     "art": "praxis",
     "titel": "Fensterbank und Fassadenanschluss",
@@ -7119,7 +7121,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf15-praxis-1-a",
             "art": "praxis",
             "titel": "Fensterbank nach außen neigen",
-            "auftrag": "Verändere die Neigung der Fensterbank. Das Wasser läuft abhängig von deiner Einstellung nach außen oder zur Wand.",
+            "auftrag": "Ziehe die Vorderkante der Fensterbank nach unten und beobachte den Wasserlauf. Bestimme den Winkel aus dem Plan.",
             "gegeben": [
               "Die Winkelmarke der Fensterbank liegt 7° gegenüber einer Hilfslinie, die um 2° zur Gegenseite geneigt ist. Bestimme die resultierende Neigung nach außen."
             ],
@@ -7128,7 +7130,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "modellgrenze": "Eigenes Schulmodell mit vorgegebenen Beispielmaßen. Schichtdicken und Bewegungen können zur Sichtbarkeit überhöht sein. Es ersetzt keine Montagezeichnung, Produktschulung, Arbeitsschutzmaßnahme oder praktische Ausführung.",
             "modell": "lf15",
             "station": 0,
-            "dauer": 12,
+            "dauer": 8,
             "felder": [
               {
                 "id": "bankwinkel",
@@ -7167,19 +7169,19 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "schritte": [
               {
                 "titel": "Fensterdetail öffnen",
-                "erklaerung": ""
+                "erklaerung": "Die Wand steht hinten."
               },
               {
                 "titel": "Bankneigung einstellen",
-                "erklaerung": ""
+                "erklaerung": "Beobachte die Vorderkante von der Seite."
               },
               {
                 "titel": "Wassertropfen verfolgen",
-                "erklaerung": ""
+                "erklaerung": "Bei Gefälle zur Wand läuft Wasser zurück."
               },
               {
                 "titel": "Äußeren Ablauf kontrollieren",
-                "erklaerung": ""
+                "erklaerung": "Bei waagerechter Bank bleibt es stehen."
               }
             ],
             "verstehen": "Die Neigungsrichtung bestimmt, wohin Oberflächenwasser läuft."
@@ -7188,7 +7190,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf15-praxis-1-b",
             "art": "praxis",
             "titel": "Fensterbank nach außen neigen",
-            "auftrag": "Verändere die Neigung der Fensterbank. Das Wasser läuft abhängig von deiner Einstellung nach außen oder zur Wand.",
+            "auftrag": "Ziehe die Vorderkante der Fensterbank nach unten und beobachte den Wasserlauf. Bestimme den Winkel aus dem Plan.",
             "gegeben": [
               "Die Winkelmarke der Fensterbank liegt 9° gegenüber einer Hilfslinie, die um 2° zur Gegenseite geneigt ist. Bestimme die resultierende Neigung nach außen."
             ],
@@ -7197,7 +7199,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "modellgrenze": "Eigenes Schulmodell mit vorgegebenen Beispielmaßen. Schichtdicken und Bewegungen können zur Sichtbarkeit überhöht sein. Es ersetzt keine Montagezeichnung, Produktschulung, Arbeitsschutzmaßnahme oder praktische Ausführung.",
             "modell": "lf15",
             "station": 0,
-            "dauer": 12,
+            "dauer": 8,
             "felder": [
               {
                 "id": "bankwinkel",
@@ -7236,19 +7238,19 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "schritte": [
               {
                 "titel": "Fensterdetail öffnen",
-                "erklaerung": ""
+                "erklaerung": "Die Wand steht hinten."
               },
               {
                 "titel": "Bankneigung einstellen",
-                "erklaerung": ""
+                "erklaerung": "Beobachte die Vorderkante von der Seite."
               },
               {
                 "titel": "Wassertropfen verfolgen",
-                "erklaerung": ""
+                "erklaerung": "Bei Gefälle zur Wand läuft Wasser zurück."
               },
               {
                 "titel": "Äußeren Ablauf kontrollieren",
-                "erklaerung": ""
+                "erklaerung": "Bei waagerechter Bank bleibt es stehen."
               }
             ],
             "verstehen": "Die Neigungsrichtung bestimmt, wohin Oberflächenwasser läuft."
@@ -7265,7 +7267,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf15-praxis-2-a",
             "art": "praxis",
             "titel": "Seitliche Endstücke einsetzen",
-            "auftrag": "Schließe die beiden offenen Enden der Fensterbank. Beobachte den Anschluss an die Laibung.",
+            "auftrag": "Setze die Endstücke links und rechts ein und beobachte die Wasserwege an der Laibung.",
             "gegeben": [
               "Für dieses Systemdetail sind beide passenden Endstücke vorgesehen."
             ],
@@ -7274,7 +7276,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "modellgrenze": "Eigenes Schulmodell mit vorgegebenen Beispielmaßen. Schichtdicken und Bewegungen können zur Sichtbarkeit überhöht sein. Es ersetzt keine Montagezeichnung, Produktschulung, Arbeitsschutzmaßnahme oder praktische Ausführung.",
             "modell": "lf15",
             "station": 1,
-            "dauer": 12,
+            "dauer": 8,
             "felder": [
               {
                 "id": "endstuecke",
@@ -7313,19 +7315,19 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "schritte": [
               {
                 "titel": "Offene Bankenden ansehen",
-                "erklaerung": ""
+                "erklaerung": "Die Enden grenzen an die Laibung."
               },
               {
                 "titel": "Linkes Endstück einsetzen",
-                "erklaerung": ""
+                "erklaerung": "Ein fehlendes Stück lässt eine Seite offen."
               },
               {
                 "titel": "Rechtes Endstück einsetzen",
-                "erklaerung": ""
+                "erklaerung": "Prüfe die andere Seite unabhängig davon."
               },
               {
                 "titel": "Seitlichen Übergang kontrollieren",
-                "erklaerung": ""
+                "erklaerung": "Beide Enden sollen das Wasser auf der Bank halten."
               }
             ],
             "verstehen": "Die seitlichen Abschlüsse gehören zur vorgesehenen Führung und Begrenzung des Wasserwegs."
@@ -7334,7 +7336,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf15-praxis-2-b",
             "art": "praxis",
             "titel": "Seitliche Endstücke einsetzen",
-            "auftrag": "Schließe die beiden offenen Enden der Fensterbank. Beobachte den Anschluss an die Laibung.",
+            "auftrag": "Setze die Endstücke links und rechts ein und beobachte die Wasserwege an der Laibung.",
             "gegeben": [
               "Für dieses Systemdetail sind beide passenden Endstücke vorgesehen."
             ],
@@ -7343,7 +7345,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "modellgrenze": "Eigenes Schulmodell mit vorgegebenen Beispielmaßen. Schichtdicken und Bewegungen können zur Sichtbarkeit überhöht sein. Es ersetzt keine Montagezeichnung, Produktschulung, Arbeitsschutzmaßnahme oder praktische Ausführung.",
             "modell": "lf15",
             "station": 1,
-            "dauer": 12,
+            "dauer": 8,
             "felder": [
               {
                 "id": "endstuecke",
@@ -7382,19 +7384,19 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "schritte": [
               {
                 "titel": "Offene Bankenden ansehen",
-                "erklaerung": ""
+                "erklaerung": "Die Enden grenzen an die Laibung."
               },
               {
                 "titel": "Linkes Endstück einsetzen",
-                "erklaerung": ""
+                "erklaerung": "Ein fehlendes Stück lässt eine Seite offen."
               },
               {
                 "titel": "Rechtes Endstück einsetzen",
-                "erklaerung": ""
+                "erklaerung": "Prüfe die andere Seite unabhängig davon."
               },
               {
                 "titel": "Seitlichen Übergang kontrollieren",
-                "erklaerung": ""
+                "erklaerung": "Beide Enden sollen das Wasser auf der Bank halten."
               }
             ],
             "verstehen": "Die seitlichen Abschlüsse gehören zur vorgesehenen Führung und Begrenzung des Wasserwegs."
@@ -7411,7 +7413,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf15-praxis-3-a",
             "art": "praxis",
             "titel": "Tropfkante von der Fassade abrücken",
-            "auftrag": "Verändere den Abstand der vorderen Tropfkante. Im Regentest siehst du den freien Abtropfweg vor der Fassade.",
+            "auftrag": "Ziehe die Tropfkante nach außen. Starte die Regenprobe und prüfe den Abstand vor der fertigen Fassade.",
             "gegeben": [
               "Vorderkante im Schulplan: 230 mm vor Bezug. Fertige Fassadenfläche: 200 mm vor Bezug. Bestimme den freien Überstand."
             ],
@@ -7420,7 +7422,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "modellgrenze": "Eigenes Schulmodell mit vorgegebenen Beispielmaßen. Schichtdicken und Bewegungen können zur Sichtbarkeit überhöht sein. Es ersetzt keine Montagezeichnung, Produktschulung, Arbeitsschutzmaßnahme oder praktische Ausführung.",
             "modell": "lf15",
             "station": 2,
-            "dauer": 12,
+            "dauer": 8,
             "felder": [
               {
                 "id": "tropf",
@@ -7459,19 +7461,19 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "schritte": [
               {
                 "titel": "Vordere Bankkante ansehen",
-                "erklaerung": ""
+                "erklaerung": "Das Wasser trifft auf die Fensterbank."
               },
               {
                 "titel": "Abstand einstellen",
-                "erklaerung": ""
+                "erklaerung": "Die Neigung gibt die Fließrichtung vor."
               },
               {
                 "titel": "Wassertropfen ablösen lassen",
-                "erklaerung": ""
+                "erklaerung": "Die Abschlüsse begrenzen den seitlichen Weg."
               },
               {
                 "titel": "Fassade hinter der Kante prüfen",
-                "erklaerung": ""
+                "erklaerung": "Verfolge die Tropfen bis vor die Wand."
               }
             ],
             "verstehen": "Die Abtropfstelle soll Wasser von der Fassadenfläche lösen und kontrolliert abgeben."
@@ -7480,7 +7482,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf15-praxis-3-b",
             "art": "praxis",
             "titel": "Tropfkante von der Fassade abrücken",
-            "auftrag": "Verändere den Abstand der vorderen Tropfkante. Im Regentest siehst du den freien Abtropfweg vor der Fassade.",
+            "auftrag": "Ziehe die Tropfkante nach außen. Starte die Regenprobe und prüfe den Abstand vor der fertigen Fassade.",
             "gegeben": [
               "Vorderkante im Schulplan: 240 mm vor Bezug. Fertige Fassadenfläche: 200 mm vor Bezug. Bestimme den freien Überstand."
             ],
@@ -7489,7 +7491,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "modellgrenze": "Eigenes Schulmodell mit vorgegebenen Beispielmaßen. Schichtdicken und Bewegungen können zur Sichtbarkeit überhöht sein. Es ersetzt keine Montagezeichnung, Produktschulung, Arbeitsschutzmaßnahme oder praktische Ausführung.",
             "modell": "lf15",
             "station": 2,
-            "dauer": 12,
+            "dauer": 8,
             "felder": [
               {
                 "id": "tropf",
@@ -7528,19 +7530,19 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "schritte": [
               {
                 "titel": "Vordere Bankkante ansehen",
-                "erklaerung": ""
+                "erklaerung": "Das Wasser trifft auf die Fensterbank."
               },
               {
                 "titel": "Abstand einstellen",
-                "erklaerung": ""
+                "erklaerung": "Die Neigung gibt die Fließrichtung vor."
               },
               {
                 "titel": "Wassertropfen ablösen lassen",
-                "erklaerung": ""
+                "erklaerung": "Die Abschlüsse begrenzen den seitlichen Weg."
               },
               {
                 "titel": "Fassade hinter der Kante prüfen",
-                "erklaerung": ""
+                "erklaerung": "Verfolge die Tropfen bis vor die Wand."
               }
             ],
             "verstehen": "Die Abtropfstelle soll Wasser von der Fassadenfläche lösen und kontrolliert abgeben."
@@ -7551,7 +7553,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
   },
   {
     "id": "lf16-praxis",
-    "version": 3,
+    "version": 4,
     "lfId": "lf16",
     "art": "praxis",
     "titel": "PV auf Tragpunkten statt auf Ziegeln",
@@ -7574,7 +7576,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf16-praxis-1-a",
             "art": "praxis",
             "titel": "Dachhaken am Tragplan setzen",
-            "auftrag": "Wähle die vier vorgegebenen Tragpunkte im 3×3-Raster. Die Haken greifen in das sichtbare Tragwerk ein.",
+            "auftrag": "Setze die Haken anhand des Tragplans. Die Nummern entsprechen den neun Feldern von oben links nach unten rechts.",
             "gegeben": [
               "Schulplan: Tragpunkte an den vier äußeren Rasterecken; die übrigen fünf Punkte sind hier nicht freigegeben."
             ],
@@ -7583,7 +7585,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "modellgrenze": "Eigenes Schulmodell mit vorgegebenen Beispielmaßen. Schichtdicken und Bewegungen können zur Sichtbarkeit überhöht sein. Es ersetzt keine Montagezeichnung, Produktschulung, Arbeitsschutzmaßnahme oder praktische Ausführung.",
             "modell": "lf16",
             "station": 0,
-            "dauer": 12,
+            "dauer": 8,
             "felder": [
               {
                 "id": "haken",
@@ -7622,19 +7624,19 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "schritte": [
               {
                 "titel": "Tragwerk unter der Deckung ansehen",
-                "erklaerung": ""
+                "erklaerung": "Die Traghölzer verlaufen unter der Deckung."
               },
               {
                 "titel": "Freigegebene Punkte finden",
-                "erklaerung": ""
+                "erklaerung": "Die Planpunkte sind für die Lastübertragung vorgesehen."
               },
               {
                 "titel": "Haken einsetzen",
-                "erklaerung": ""
+                "erklaerung": "Ein gesetzter Haken bleibt für die Schienen erhalten."
               },
               {
                 "titel": "Lastweg in die Sparren verfolgen",
-                "erklaerung": ""
+                "erklaerung": "Vergleiche die Auflager mit dem Plan."
               }
             ],
             "verstehen": "Die Befestigung muss ihre Last über die vorgesehenen Bauteile in die tragende Konstruktion übertragen."
@@ -7643,7 +7645,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf16-praxis-1-b",
             "art": "praxis",
             "titel": "Dachhaken am Tragplan setzen",
-            "auftrag": "Wähle die vier vorgegebenen Tragpunkte im 3×3-Raster. Die Haken greifen in das sichtbare Tragwerk ein.",
+            "auftrag": "Setze die Haken anhand des Tragplans. Die Nummern entsprechen den neun Feldern von oben links nach unten rechts.",
             "gegeben": [
               "Schulplan: Tragpunkte an den vier äußeren Rasterecken; die übrigen fünf Punkte sind hier nicht freigegeben."
             ],
@@ -7652,7 +7654,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "modellgrenze": "Eigenes Schulmodell mit vorgegebenen Beispielmaßen. Schichtdicken und Bewegungen können zur Sichtbarkeit überhöht sein. Es ersetzt keine Montagezeichnung, Produktschulung, Arbeitsschutzmaßnahme oder praktische Ausführung.",
             "modell": "lf16",
             "station": 0,
-            "dauer": 12,
+            "dauer": 8,
             "felder": [
               {
                 "id": "haken",
@@ -7691,19 +7693,19 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "schritte": [
               {
                 "titel": "Tragwerk unter der Deckung ansehen",
-                "erklaerung": ""
+                "erklaerung": "Die Traghölzer verlaufen unter der Deckung."
               },
               {
                 "titel": "Freigegebene Punkte finden",
-                "erklaerung": ""
+                "erklaerung": "Die Planpunkte sind für die Lastübertragung vorgesehen."
               },
               {
                 "titel": "Haken einsetzen",
-                "erklaerung": ""
+                "erklaerung": "Ein gesetzter Haken bleibt für die Schienen erhalten."
               },
               {
                 "titel": "Lastweg in die Sparren verfolgen",
-                "erklaerung": ""
+                "erklaerung": "Vergleiche die Auflager mit dem Plan."
               }
             ],
             "verstehen": "Die Befestigung muss ihre Last über die vorgesehenen Bauteile in die tragende Konstruktion übertragen."
@@ -7720,7 +7722,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf16-praxis-2-a",
             "art": "praxis",
             "titel": "Montageschienen von der Deckung freihalten",
-            "auftrag": "Verändere die Höhe der Schienen auf den Dachhaken. Die Deckung soll nicht unbeabsichtigt belastet werden.",
+            "auftrag": "Hebe die Schienen am Griff an. Prüfe die Luft zwischen Deckung und Unterkante sowie die Auflager der Schienen.",
             "gegeben": [
               "Unterkante der Schiene: 100 mm über Bezug. Höchster Deckpunkt: 60 mm über Bezug. Bestimme den freien Abstand."
             ],
@@ -7729,7 +7731,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "modellgrenze": "Eigenes Schulmodell mit vorgegebenen Beispielmaßen. Schichtdicken und Bewegungen können zur Sichtbarkeit überhöht sein. Es ersetzt keine Montagezeichnung, Produktschulung, Arbeitsschutzmaßnahme oder praktische Ausführung.",
             "modell": "lf16",
             "station": 1,
-            "dauer": 12,
+            "dauer": 8,
             "felder": [
               {
                 "id": "schiene",
@@ -7768,19 +7770,19 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "schritte": [
               {
                 "titel": "Dachhaken ansehen",
-                "erklaerung": ""
+                "erklaerung": "Die Haken bilden die Auflager."
               },
               {
                 "titel": "Schienen einstellen",
-                "erklaerung": ""
+                "erklaerung": "Die Schienen überspannen die Deckung."
               },
               {
                 "titel": "Abstand zur Deckung kontrollieren",
-                "erklaerung": ""
+                "erklaerung": "Prüfe die Unterkante an der höchsten Stelle."
               },
               {
                 "titel": "Modul auf den Schienen zeigen",
-                "erklaerung": ""
+                "erklaerung": "Auch bei ausreichendem Abstand müssen alle Auflager vorhanden sein."
               }
             ],
             "verstehen": "Ein freier Abstand ist nur ein Detail. Befestigung, Lastabtragung und Systemausführung bleiben erforderlich."
@@ -7789,7 +7791,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf16-praxis-2-b",
             "art": "praxis",
             "titel": "Montageschienen von der Deckung freihalten",
-            "auftrag": "Verändere die Höhe der Schienen auf den Dachhaken. Die Deckung soll nicht unbeabsichtigt belastet werden.",
+            "auftrag": "Hebe die Schienen am Griff an. Prüfe die Luft zwischen Deckung und Unterkante sowie die Auflager der Schienen.",
             "gegeben": [
               "Unterkante der Schiene: 110 mm über Bezug. Höchster Deckpunkt: 60 mm über Bezug. Bestimme den freien Abstand."
             ],
@@ -7798,7 +7800,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "modellgrenze": "Eigenes Schulmodell mit vorgegebenen Beispielmaßen. Schichtdicken und Bewegungen können zur Sichtbarkeit überhöht sein. Es ersetzt keine Montagezeichnung, Produktschulung, Arbeitsschutzmaßnahme oder praktische Ausführung.",
             "modell": "lf16",
             "station": 1,
-            "dauer": 12,
+            "dauer": 8,
             "felder": [
               {
                 "id": "schiene",
@@ -7837,19 +7839,19 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "schritte": [
               {
                 "titel": "Dachhaken ansehen",
-                "erklaerung": ""
+                "erklaerung": "Die Haken bilden die Auflager."
               },
               {
                 "titel": "Schienen einstellen",
-                "erklaerung": ""
+                "erklaerung": "Die Schienen überspannen die Deckung."
               },
               {
                 "titel": "Abstand zur Deckung kontrollieren",
-                "erklaerung": ""
+                "erklaerung": "Prüfe die Unterkante an der höchsten Stelle."
               },
               {
                 "titel": "Modul auf den Schienen zeigen",
-                "erklaerung": ""
+                "erklaerung": "Auch bei ausreichendem Abstand müssen alle Auflager vorhanden sein."
               }
             ],
             "verstehen": "Ein freier Abstand ist nur ein Detail. Befestigung, Lastabtragung und Systemausführung bleiben erforderlich."
@@ -7866,16 +7868,17 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf16-praxis-3-a",
             "art": "praxis",
             "titel": "Modulneigung im Sonnenmodell untersuchen",
-            "auftrag": "Verändere die Neigung des Moduls und beobachte den geometrischen Vergleich zur Sonnenrichtung.",
+            "auftrag": "Neige das Modul am Griff. Vergleiche die blaue Flächennormale mit der gelben Sonnenrichtung. Kontrolliere auch die Unterkonstruktion.",
             "gegeben": [
-              "Die Sonnenrichtung steht im Schulmodell 60° über der Waagerechten. Stelle das Modul so ein, dass seine Flächennormale in diese Richtung zeigt. Keine Ertragsprognose."
+              "Die Sonnenrichtung steht im Schulmodell 60° über der Waagerechten. Stelle das Modul so ein, dass seine Flächennormale in diese Richtung zeigt. Keine Ertragsprognose.",
+              "Die Neigung bezieht sich auf die Waagerechte. Die Neigung am Scharnier ist ein Versuchsaufbau."
             ],
             "hinweis": "Die Modulfläche passt zur vorgegebenen geometrischen Sonnenrichtung. Elektrische Arbeiten werden nicht simuliert oder freigegeben.",
             "erklaerung": "Die Modulfläche passt zur vorgegebenen geometrischen Sonnenrichtung. Elektrische Arbeiten werden nicht simuliert oder freigegeben.",
             "modellgrenze": "Eigenes Schulmodell mit vorgegebenen Beispielmaßen. Schichtdicken und Bewegungen können zur Sichtbarkeit überhöht sein. Es ersetzt keine Montagezeichnung, Produktschulung, Arbeitsschutzmaßnahme oder praktische Ausführung.",
             "modell": "lf16",
             "station": 2,
-            "dauer": 12,
+            "dauer": 8,
             "felder": [
               {
                 "id": "modul",
@@ -7914,19 +7917,19 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "schritte": [
               {
                 "titel": "Sonnenrichtung ansehen",
-                "erklaerung": ""
+                "erklaerung": "Die gelbe Linie zeigt zur Sonne."
               },
               {
                 "titel": "Modul neigen",
-                "erklaerung": ""
+                "erklaerung": "Die blaue Linie steht senkrecht auf dem Modul."
               },
               {
                 "titel": "Einfallswinkel vergleichen",
-                "erklaerung": ""
+                "erklaerung": "Je kleiner der Winkel dazwischen, desto frontaler trifft das Licht auf."
               },
               {
                 "titel": "Befestigte Anlage im Modell prüfen",
-                "erklaerung": ""
+                "erklaerung": "Das Modell zeigt die Geometrie ohne Berechnung des Stromertrags."
               }
             ],
             "verstehen": "Die Darstellung vergleicht einen geometrischen Einfallswinkel. Wetter, Verschattung und weitere Einflüsse fehlen."
@@ -7935,16 +7938,17 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf16-praxis-3-b",
             "art": "praxis",
             "titel": "Modulneigung im Sonnenmodell untersuchen",
-            "auftrag": "Verändere die Neigung des Moduls und beobachte den geometrischen Vergleich zur Sonnenrichtung.",
+            "auftrag": "Neige das Modul am Griff. Vergleiche die blaue Flächennormale mit der gelben Sonnenrichtung. Kontrolliere auch die Unterkonstruktion.",
             "gegeben": [
-              "Die Sonnenrichtung steht im Schulmodell 55° über der Waagerechten. Stelle das Modul so ein, dass seine Flächennormale in diese Richtung zeigt. Keine Ertragsprognose."
+              "Die Sonnenrichtung steht im Schulmodell 55° über der Waagerechten. Stelle das Modul so ein, dass seine Flächennormale in diese Richtung zeigt. Keine Ertragsprognose.",
+              "Die Neigung bezieht sich auf die Waagerechte. Die Neigung am Scharnier ist ein Versuchsaufbau."
             ],
             "hinweis": "Die Modulfläche passt zur vorgegebenen geometrischen Sonnenrichtung. Elektrische Arbeiten werden nicht simuliert oder freigegeben.",
             "erklaerung": "Die Modulfläche passt zur vorgegebenen geometrischen Sonnenrichtung. Elektrische Arbeiten werden nicht simuliert oder freigegeben.",
             "modellgrenze": "Eigenes Schulmodell mit vorgegebenen Beispielmaßen. Schichtdicken und Bewegungen können zur Sichtbarkeit überhöht sein. Es ersetzt keine Montagezeichnung, Produktschulung, Arbeitsschutzmaßnahme oder praktische Ausführung.",
             "modell": "lf16",
             "station": 2,
-            "dauer": 12,
+            "dauer": 8,
             "felder": [
               {
                 "id": "modul",
@@ -7983,19 +7987,19 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "schritte": [
               {
                 "titel": "Sonnenrichtung ansehen",
-                "erklaerung": ""
+                "erklaerung": "Die gelbe Linie zeigt zur Sonne."
               },
               {
                 "titel": "Modul neigen",
-                "erklaerung": ""
+                "erklaerung": "Die blaue Linie steht senkrecht auf dem Modul."
               },
               {
                 "titel": "Einfallswinkel vergleichen",
-                "erklaerung": ""
+                "erklaerung": "Je kleiner der Winkel dazwischen, desto frontaler trifft das Licht auf."
               },
               {
                 "titel": "Befestigte Anlage im Modell prüfen",
-                "erklaerung": ""
+                "erklaerung": "Das Modell zeigt die Geometrie ohne Berechnung des Stromertrags."
               }
             ],
             "verstehen": "Die Darstellung vergleicht einen geometrischen Einfallswinkel. Wetter, Verschattung und weitere Einflüsse fehlen."
@@ -8006,7 +8010,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
   },
   {
     "id": "lf17-praxis",
-    "version": 3,
+    "version": 4,
     "lfId": "lf17",
     "art": "praxis",
     "titel": "Schäden finden, ersetzen und nachprüfen",
@@ -8029,7 +8033,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf17-praxis-1-a",
             "art": "praxis",
             "titel": "Schadhafte Ziegel am Dach finden",
-            "auftrag": "Markiere nur die drei sichtbar gebrochenen oder fehlenden Ziegel im 3×3-Feld.",
+            "auftrag": "Untersuche das Dach. Wähle nur gebrochene oder fehlende Ziegel. Helle Linien mit dunkler Bruchkante kennzeichnen Risse.",
             "gegeben": [
               "Nicht jedes farblich leicht abweichende, unbeschädigte Teil ist ein Schaden. Das Modell zeigt die konkreten Bruchstellen."
             ],
@@ -8038,7 +8042,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "modellgrenze": "Eigenes Schulmodell mit vorgegebenen Beispielmaßen. Schichtdicken und Bewegungen können zur Sichtbarkeit überhöht sein. Es ersetzt keine Montagezeichnung, Produktschulung, Arbeitsschutzmaßnahme oder praktische Ausführung.",
             "modell": "lf17",
             "station": 0,
-            "dauer": 12,
+            "dauer": 8,
             "felder": [
               {
                 "id": "schaden",
@@ -8077,19 +8081,19 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "schritte": [
               {
                 "titel": "Dachfläche absuchen",
-                "erklaerung": ""
+                "erklaerung": "Betrachte das ganze Feld."
               },
               {
                 "titel": "Bruchstellen erkennen",
-                "erklaerung": ""
+                "erklaerung": "Suche nach Brüchen und offenen Stellen."
               },
               {
                 "titel": "Betroffene Ziegel markieren",
-                "erklaerung": ""
+                "erklaerung": "Ein Farbunterschied allein ist kein Bruch."
               },
               {
                 "titel": "Befund vollständig prüfen",
-                "erklaerung": ""
+                "erklaerung": "Die Markierungen bilden deinen Befund."
               }
             ],
             "verstehen": "Eine sichtbare Farbabweichung allein beweist keinen Funktionsschaden. Der Befund muss konkret beurteilt werden."
@@ -8098,7 +8102,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf17-praxis-1-b",
             "art": "praxis",
             "titel": "Schadhafte Ziegel am Dach finden",
-            "auftrag": "Markiere nur die drei sichtbar gebrochenen oder fehlenden Ziegel im 3×3-Feld.",
+            "auftrag": "Untersuche das Dach. Wähle nur gebrochene oder fehlende Ziegel. Helle Linien mit dunkler Bruchkante kennzeichnen Risse.",
             "gegeben": [
               "Nicht jedes farblich leicht abweichende, unbeschädigte Teil ist ein Schaden. Das Modell zeigt die konkreten Bruchstellen."
             ],
@@ -8107,7 +8111,7 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "modellgrenze": "Eigenes Schulmodell mit vorgegebenen Beispielmaßen. Schichtdicken und Bewegungen können zur Sichtbarkeit überhöht sein. Es ersetzt keine Montagezeichnung, Produktschulung, Arbeitsschutzmaßnahme oder praktische Ausführung.",
             "modell": "lf17",
             "station": 0,
-            "dauer": 12,
+            "dauer": 8,
             "felder": [
               {
                 "id": "schaden",
@@ -8146,19 +8150,19 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "schritte": [
               {
                 "titel": "Dachfläche absuchen",
-                "erklaerung": ""
+                "erklaerung": "Betrachte das ganze Feld."
               },
               {
                 "titel": "Bruchstellen erkennen",
-                "erklaerung": ""
+                "erklaerung": "Suche nach Brüchen und offenen Stellen."
               },
               {
                 "titel": "Betroffene Ziegel markieren",
-                "erklaerung": ""
+                "erklaerung": "Ein Farbunterschied allein ist kein Bruch."
               },
               {
                 "titel": "Befund vollständig prüfen",
-                "erklaerung": ""
+                "erklaerung": "Die Markierungen bilden deinen Befund."
               }
             ],
             "verstehen": "Eine sichtbare Farbabweichung allein beweist keinen Funktionsschaden. Der Befund muss konkret beurteilt werden."
@@ -8175,16 +8179,16 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf17-praxis-2-a",
             "art": "praxis",
             "titel": "Defekte Teile im Modell ersetzen",
-            "auftrag": "Ersetze die drei markierten schadhaften Ziegel durch passende virtuelle Ersatzteile.",
+            "auftrag": "Vergleiche deinen Befund mit der Deckung. Setze Ersatz nur an den Schadstellen ein. Ein zweites Antippen nimmt das Ersatzteil zurück.",
             "gegeben": [
-              "Die drei gebrochenen Teile aus diesem Schulfall werden ersetzt; gesunde Nachbarteile bleiben erhalten."
+              "Ersetze im Schulfall genau die drei Schadstellen. Intakte Nachbarteile bleiben erhalten."
             ],
             "hinweis": "Die drei vorgesehenen Schadstellen sind mit passenden virtuellen Ersatzteilen geschlossen.",
             "erklaerung": "Die drei vorgesehenen Schadstellen sind mit passenden virtuellen Ersatzteilen geschlossen.",
             "modellgrenze": "Eigenes Schulmodell mit vorgegebenen Beispielmaßen. Schichtdicken und Bewegungen können zur Sichtbarkeit überhöht sein. Es ersetzt keine Montagezeichnung, Produktschulung, Arbeitsschutzmaßnahme oder praktische Ausführung.",
             "modell": "lf17",
             "station": 1,
-            "dauer": 12,
+            "dauer": 8,
             "felder": [
               {
                 "id": "ersetzt",
@@ -8223,19 +8227,19 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "schritte": [
               {
                 "titel": "Defekte Teile ansehen",
-                "erklaerung": ""
+                "erklaerung": "Die Markierungen zeigen deinen Befund."
               },
               {
                 "titel": "Betroffene Teile herausnehmen",
-                "erklaerung": ""
+                "erklaerung": "Neue Teile tragen eine helle Kennzeichnung."
               },
               {
                 "titel": "Passende Teile einsetzen",
-                "erklaerung": ""
+                "erklaerung": "Ein unerkannter Schaden bleibt im Modell erhalten."
               },
               {
                 "titel": "Geschlossene Deckung prüfen",
-                "erklaerung": ""
+                "erklaerung": "Prüfe auch, ob du intakte Teile unnötig ersetzt hast."
               }
             ],
             "verstehen": "Ein Ersatzteil muss zum Bestand passen und richtig sitzen. Danach werden Anschluss, Wasserweg und Befestigung kontrolliert."
@@ -8244,16 +8248,16 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf17-praxis-2-b",
             "art": "praxis",
             "titel": "Defekte Teile im Modell ersetzen",
-            "auftrag": "Ersetze die drei markierten schadhaften Ziegel durch passende virtuelle Ersatzteile.",
+            "auftrag": "Vergleiche deinen Befund mit der Deckung. Setze Ersatz nur an den Schadstellen ein. Ein zweites Antippen nimmt das Ersatzteil zurück.",
             "gegeben": [
-              "Die drei gebrochenen Teile aus diesem Schulfall werden ersetzt; gesunde Nachbarteile bleiben erhalten."
+              "Ersetze im Schulfall genau die drei Schadstellen. Intakte Nachbarteile bleiben erhalten."
             ],
             "hinweis": "Die drei vorgesehenen Schadstellen sind mit passenden virtuellen Ersatzteilen geschlossen.",
             "erklaerung": "Die drei vorgesehenen Schadstellen sind mit passenden virtuellen Ersatzteilen geschlossen.",
             "modellgrenze": "Eigenes Schulmodell mit vorgegebenen Beispielmaßen. Schichtdicken und Bewegungen können zur Sichtbarkeit überhöht sein. Es ersetzt keine Montagezeichnung, Produktschulung, Arbeitsschutzmaßnahme oder praktische Ausführung.",
             "modell": "lf17",
             "station": 1,
-            "dauer": 12,
+            "dauer": 8,
             "felder": [
               {
                 "id": "ersetzt",
@@ -8292,19 +8296,19 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "schritte": [
               {
                 "titel": "Defekte Teile ansehen",
-                "erklaerung": ""
+                "erklaerung": "Die Markierungen zeigen deinen Befund."
               },
               {
                 "titel": "Betroffene Teile herausnehmen",
-                "erklaerung": ""
+                "erklaerung": "Neue Teile tragen eine helle Kennzeichnung."
               },
               {
                 "titel": "Passende Teile einsetzen",
-                "erklaerung": ""
+                "erklaerung": "Ein unerkannter Schaden bleibt im Modell erhalten."
               },
               {
                 "titel": "Geschlossene Deckung prüfen",
-                "erklaerung": ""
+                "erklaerung": "Prüfe auch, ob du intakte Teile unnötig ersetzt hast."
               }
             ],
             "verstehen": "Ein Ersatzteil muss zum Bestand passen und richtig sitzen. Danach werden Anschluss, Wasserweg und Befestigung kontrolliert."
@@ -8321,20 +8325,20 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf17-praxis-3-a",
             "art": "praxis",
             "titel": "Rinne reinigen und Regen nachprüfen",
-            "auftrag": "Entferne das Laub aus den drei Rinnenabschnitten und starte die Nachkontrolle.",
+            "auftrag": "Entferne das Laub abschnittsweise. Starte die Regenprobe und prüfe die reparierte Deckung sowie den Weg zum Ablauf rechts.",
             "gegeben": [
-              "Die Dachdeckung ist für diese Station bereits vorgegeben instandgesetzt; hier wird der freie Abfluss kontrolliert."
+              "Du übernimmst deine Deckung aus den ersten beiden Aufträgen. Der Ablauf liegt rechts. Eine markierte Zahl an der Rinne bedeutet, dass dort noch Laub liegt."
             ],
             "hinweis": "Die drei vorgesehenen Rinnenabschnitte sind frei. Zustand und Maßnahme werden im echten Betrieb dokumentiert.",
             "erklaerung": "Die drei vorgesehenen Rinnenabschnitte sind frei. Zustand und Maßnahme werden im echten Betrieb dokumentiert.",
             "modellgrenze": "Eigenes Schulmodell mit vorgegebenen Beispielmaßen. Schichtdicken und Bewegungen können zur Sichtbarkeit überhöht sein. Es ersetzt keine Montagezeichnung, Produktschulung, Arbeitsschutzmaßnahme oder praktische Ausführung.",
             "modell": "lf17",
             "station": 2,
-            "dauer": 12,
+            "dauer": 8,
             "felder": [
               {
                 "id": "wartung",
-                "label": "Verbleibendes Laub in der Rinne",
+                "label": "Abschnitte mit Laub",
                 "einheit": "Felder",
                 "min": 0,
                 "max": 7,
@@ -8369,19 +8373,19 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "schritte": [
               {
                 "titel": "Instandgesetzte Fläche ansehen",
-                "erklaerung": ""
+                "erklaerung": "Regen trifft auf die drei Ziegelbahnen."
               },
               {
                 "titel": "Abflussbehinderung finden",
-                "erklaerung": ""
+                "erklaerung": "Offene Schäden lassen Wasser unter die Deckung gelangen."
               },
               {
                 "titel": "Rinne reinigen",
-                "erklaerung": ""
+                "erklaerung": "An der Traufe fließt das Wasser nach rechts."
               },
               {
                 "titel": "Regentest zur Nachkontrolle",
-                "erklaerung": ""
+                "erklaerung": "Verfolge den Weg bis zum Fallrohr und prüfe auf Rückstau."
               }
             ],
             "verstehen": "Entfernte Verschmutzung beweist noch keinen durchgängigen intakten Wasserweg."
@@ -8390,20 +8394,20 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "id": "lf17-praxis-3-b",
             "art": "praxis",
             "titel": "Rinne reinigen und Regen nachprüfen",
-            "auftrag": "Entferne das Laub aus den drei Rinnenabschnitten und starte die Nachkontrolle.",
+            "auftrag": "Entferne das Laub abschnittsweise. Starte die Regenprobe und prüfe die reparierte Deckung sowie den Weg zum Ablauf rechts.",
             "gegeben": [
-              "Die Dachdeckung ist für diese Station bereits vorgegeben instandgesetzt; hier wird der freie Abfluss kontrolliert."
+              "Du übernimmst deine Deckung aus den ersten beiden Aufträgen. Der Ablauf liegt rechts. Eine markierte Zahl an der Rinne bedeutet, dass dort noch Laub liegt."
             ],
             "hinweis": "Die drei vorgesehenen Rinnenabschnitte sind frei. Zustand und Maßnahme werden im echten Betrieb dokumentiert.",
             "erklaerung": "Die drei vorgesehenen Rinnenabschnitte sind frei. Zustand und Maßnahme werden im echten Betrieb dokumentiert.",
             "modellgrenze": "Eigenes Schulmodell mit vorgegebenen Beispielmaßen. Schichtdicken und Bewegungen können zur Sichtbarkeit überhöht sein. Es ersetzt keine Montagezeichnung, Produktschulung, Arbeitsschutzmaßnahme oder praktische Ausführung.",
             "modell": "lf17",
             "station": 2,
-            "dauer": 12,
+            "dauer": 8,
             "felder": [
               {
                 "id": "wartung",
-                "label": "Verbleibendes Laub in der Rinne",
+                "label": "Abschnitte mit Laub",
                 "einheit": "Felder",
                 "min": 0,
                 "max": 7,
@@ -8438,19 +8442,19 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
             "schritte": [
               {
                 "titel": "Instandgesetzte Fläche ansehen",
-                "erklaerung": ""
+                "erklaerung": "Regen trifft auf die drei Ziegelbahnen."
               },
               {
                 "titel": "Abflussbehinderung finden",
-                "erklaerung": ""
+                "erklaerung": "Offene Schäden lassen Wasser unter die Deckung gelangen."
               },
               {
                 "titel": "Rinne reinigen",
-                "erklaerung": ""
+                "erklaerung": "An der Traufe fließt das Wasser nach rechts."
               },
               {
                 "titel": "Regentest zur Nachkontrolle",
-                "erklaerung": ""
+                "erklaerung": "Verfolge den Weg bis zum Fallrohr und prüfe auf Rückstau."
               }
             ],
             "verstehen": "Entfernte Verschmutzung beweist noch keinen durchgängigen intakten Wasserweg."
@@ -8460,3 +8464,25 @@ export const PRAXIS_SPIELE: LernspielDefinition[] = [
     ]
   }
 ];
+
+// Frühere Bauteile werden aus derselben Planvariante übernommen. Die
+// Momentaufnahme enthält Originalmaße und Belegungen, keine alten Punkte.
+function mitWerkstueck(d: LernspielDefinition): LernspielDefinition {
+  if (!["lf13a","lf13b","lf14","lf15","lf16","lf17"].includes(d.lfId) || d.version !== 4) return d;
+  return {...d, auftraege:d.auftraege.map((a,i)=>({
+    ...a, varianten:a.varianten.map((v,plan)=>{
+      if (v.art!=="praxis") return v;
+      const teile=d.auftraege.slice(0,i).flatMap((vorher,j)=>{
+        const quelle=vorher.varianten[plan];
+        if (quelle.art!=="praxis") return [];
+        return quelle.felder.filter(f=>f.id!=="begruendung").map(f=>({
+          ...f, id:"vor"+(j+1)+"-"+f.id, label:f.label+" aus Auftrag "+(j+1),
+          erklaerung:"Prüfe in Auftrag "+(j+1)+" das Feld „"+f.label+"“. "+f.erklaerung,
+        }));
+      });
+      return {...v, felder:[...v.felder,...teile]};
+    }),
+  }))};
+}
+
+export const PRAXIS_SPIELE = grundformen.map(mitWerkstueck);

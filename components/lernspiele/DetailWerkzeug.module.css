@@ -1,0 +1,37 @@
+.wahl,
+.griff {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: max(36px, calc(44px / var(--app-zoom, 1)));
+  min-width: max(36px, calc(44px / var(--app-zoom, 1)));
+  font: 750 14px/1.1 system-ui;
+  color: #fff;
+  background: #11364e;
+  padding: 0;
+  white-space: nowrap;
+  border: 2px solid white;
+  border-radius: 50%;
+  box-shadow: 0 2px 6px #14253261;
+  touch-action: none;
+  user-select: none;
+  cursor: pointer;
+}
+.griff {
+  border-radius: 11px;
+  padding: 0 9px;
+  cursor: ew-resize;
+}
+.griff[aria-orientation="vertical"] {
+  cursor: ns-resize;
+}
+.wahl[aria-pressed="true"] {
+  background: #006354;
+  border-color: #94ffe6;
+}
+.wahl:focus-visible,
+.griff:focus-visible {
+  outline: 3px solid #fdb347;
+  outline-offset: 2px;
+}

@@ -421,7 +421,7 @@ function CameraRig(props: SpielCanvasProps) {
       }
     }
   });
-  return <OrbitControls ref={controls} makeDefault domElement={rahmen.rinne || (variante.art==="praxis" && ["lf02","lf03","lf04","lf05","lf06","lf08","lf09","lf10","lf11","lf12"].includes(variante.modell)) ? gl.domElement : undefined}
+  return <OrbitControls ref={controls} makeDefault domElement={rahmen.rinne || (variante.art==="praxis" && ["lf02","lf03","lf04","lf05","lf06","lf08","lf09","lf10","lf11","lf12","lf13a","lf13b","lf14","lf15","lf16","lf17"].includes(variante.modell)) ? gl.domElement : undefined}
     enableDamping={false} minDistance={rahmen.minimum} maxDistance={rahmen.maximum}
     minPolarAngle={POL_MIN} maxPolarAngle={POL_MAX} enablePan
     onStart={()=>{

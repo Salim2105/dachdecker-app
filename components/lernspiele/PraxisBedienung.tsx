@@ -1,4 +1,5 @@
 "use client";
+import { nummern } from "@/lib/dachdetails";
 import { feldnummern, GANZE_WAND, losenPutzEntfernen } from "@/lib/lf06Putz";
 import { anrissMm, brettlaenge, schnitt } from "@/lib/lf05Holz";
 import { RohrBedienung } from "./RohrBedienung";
@@ -47,7 +48,10 @@ export function PraxisBedienung({
             <h3 id={uid + f.id} style={{ fontWeight: 750, marginBottom: 9 }}>
               {f.label}
             </h3>
-            {f.id==="blechkante" ? <p>{value}° · In Auftrag 1 ändern</p>
+            {/^vor[12]-/.test(f.id) ? <p>
+              {f.steuerung==="maske" ? "Gesetzt · "+(nummern(value)||"keine") : raw+" "+f.einheit}
+              {" · In Auftrag "+f.id[3]+" ändern"}
+            </p> : f.id==="blechkante" ? <p>{value}° · In Auftrag 1 ändern</p>
               : f.id==="festpunkt" ? <p>{value ? "Stelle "+value : "Ungültige Stelle"} · In Auftrag 2 ändern</p>
               : f.id==="konsolen" ? <p>{value===15 ? "Alle vier Konsolen sind eingesetzt." :
               "In Auftrag 1 fehlt die Befestigung an Stelle "+[1,2,3,4].filter(i=>!(value & (1<<(i-1)))).join(", ")+"."}</p> :
@@ -170,7 +174,7 @@ export function PraxisBedienung({
                         aria-pressed={Boolean(Math.round(value) & (1 << i))}
                         onClick={() => set(Math.round(value) ^ (1 << i))}
                         style={{
-                          order: f.id==="ziegel" ? 8-Math.floor(i/4)*4+i%4 : undefined,
+                          order: f.id==="nocken" && variante.felder.some(f=>f.id==="vor1-schuerze") ? 4-2*Math.floor(i/2)+i%2 : f.id==="ziegel" ? 8-Math.floor(i/4)*4+i%4 : undefined,
                           minHeight: 44,
                           border: "1px solid var(--border)",
                           borderRadius: 8,
