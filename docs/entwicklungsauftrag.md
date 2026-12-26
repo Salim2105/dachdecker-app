@@ -1330,6 +1330,10 @@ Verknüpfungen erkennt.
 
 ## 16. RETTUNG UND INTEGRATION DER 864 ACADEMY-VIDEOS
 
+**Private Videos ab dev.19** · Laut bestätigtem SHA-256-Abgleich auf dem Mac sind alle 864 Originalvideos der fünf Pakete bytegenau erhalten. Die geprüfte `~/Desktop/Lernvideos.zip` umfasst 950 MP4 mit 872 verschiedenen Inhalten. Darunter sind 78 zusätzliche identische Kopien und acht weitere ursprüngliche LF4-Filme. Der aktive Ordner ist `~/Library/Application Support/Dachdecker Neu/Lernvideos/`. Keine Neuproduktion zur Wiederherstellung. Alle Fassungen privat behalten. Die Bestätigung gilt für die MP4-Inhalte und die ZIP-Integrität. Kataloge, Kapitel, Lernziele, Untertitel, Bilder und persönliche Wiedergabestände benötigen ihren eigenen lokalen Abgleich.
+
+### Historischer Auftrag und Referenzen
+
 Dies ist eine besonders wichtige Aufgabe.
 
 Im vorherigen Cloud-Arbeitsverzeichnis wurden insgesamt

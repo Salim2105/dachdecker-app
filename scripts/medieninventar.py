@@ -104,6 +104,14 @@ def inventar(root):
             n: {"videos": z, "sha256": h, "typ": "Medien" if z else "Quellpaket"}
             for n, (z, h) in ARCHIVE.items()
         },
+        # Getrennt von den vor Ort neu berechneten Prüfsummen des Projekts.
+        "privateVideobibliothek": {
+            "quelle": "Bestätigung des Nutzers zum lokalen SHA-256-Abgleich",
+            "originale": 864, "fehlendeOriginale": 0, "zusaetzlicheIdentischeKopien": 78,
+            "zusaetzlicheLF4Inhalte": 8, "mp4Dateien": 950, "unterschiedlicheInhalte": 872,
+            "zipIntegritaetBestaetigt": True, "begleitdaten": "lokal zu prüfen",
+            "fuenfOriginalZipsErforderlich": False,
+        },
         "praxisvideos": katalog,
         "dateien": dateien,
     }
@@ -198,7 +206,8 @@ def main():
     for meldung in fehler:
         print(meldung, file=sys.stderr)
     print(f"{len(daten['dateien'])} Projektmedien erfasst, {len(fehler)} Abweichungen.")
-    archivfehler = archive_pruefen(args.archive, args.vollstaendig)
+    print("Private Mac-Bibliothek laut Übergabe · 864/864 Originale. Lokale Prüfung mit lernvideos.py.")
+    archivfehler = archive_pruefen(args.archive, args.vollstaendig) if args.archive or args.vollstaendig else False
     return 1 if fehler or archivfehler else 0
 
 

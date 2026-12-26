@@ -35,18 +35,24 @@ Die Zuordnungen stammen aus den Fachbezügen der Dachdetails in lib/dach3dInhalt
 
 Anhang 2 erhält zehn Bezüge. Anhänge 1 und 3 sowie WiSo haben hier keinen eigenen Bezug. Insbesondere bei den Bereichen mit null Bezügen lohnt sich vor einer Neuproduktion der Abgleich mit den externen Videos. Eine Null beschreibt nur diesen Praxisfilm-Katalog.
 
+## Private Mac-Bibliothek
+
+**Private Videos ab dev.19** · Laut bestätigtem SHA-256-Abgleich auf dem Mac sind alle 864 Originalvideos der fünf Pakete bytegenau erhalten. Die geprüfte `~/Desktop/Lernvideos.zip` umfasst 950 MP4 mit 872 verschiedenen Inhalten. Darunter sind 78 zusätzliche identische Kopien und acht weitere ursprüngliche LF4-Filme. Der aktive Ordner ist `~/Library/Application Support/Dachdecker Neu/Lernvideos/`. Keine Neuproduktion zur Wiederherstellung. Alle Fassungen privat behalten. Die Bestätigung gilt für die MP4-Inhalte und die ZIP-Integrität. Kataloge, Kapitel, Lernziele, Untertitel, Bilder und persönliche Wiedergabestände benötigen ihren eigenen lokalen Abgleich.
+
+Die folgenden Paketnamen dokumentieren die Herkunft. Die Prüfsummen der fünf ursprünglichen ZIP-Dateien sind getrennt von den einzelnen MP4-Prüfsummen zu betrachten. Die öffentlich registrierten 112 aktiven Praxisfilme werden vor einer gemeinsamen Zählung über den Inhalt verglichen.
+
 ## Externe Archive
 
-| Archiv | Erwartete Filme | Bei der Inventur |
+| Archiv | Erwartete Filme | MP4 laut Übergabe |
 |---|---:|---|
-| Dachdecker-LF1-4-Blau.zip | 34 | Original fehlt |
-| Academy-A.zip | 22 | Original fehlt |
-| Academy-B.zip | 22 | Original fehlt |
-| Academy478.zip | 478 | Original fehlt |
-| Academy308.zip | 308 | Original fehlt |
+| Dachdecker-LF1-4-Blau.zip | 34 | vollständig auf dem Mac |
+| Academy-A.zip | 22 | vollständig auf dem Mac |
+| Academy-B.zip | 22 | vollständig auf dem Mac |
+| Academy478.zip | 478 | vollständig auf dem Mac |
+| Academy308.zip | 308 | vollständig auf dem Mac |
 | Spiele23.zip | 0 | Quellpaket mit 225.192 Bytes und bestätigtem SHA-256 |
 
-Die fünf fehlenden Originalarchive enthalten laut Übergabe insgesamt 864 Filme. Ihre Referenzwerte stehen unter `externeArchive`. Dateigrößen, Einzelprüfsummen und die vollständige Kapitelzuordnung der externen Filme erfordern die Originale. Die aktuelle Inventur kann keine externe Sicherung der Videodateien bestätigen.
+Die alten ZIP-Referenzwerte stehen unter `externeArchive`. Der bekannte Bestand der zusammengeführten Bibliothek steht separat unter `privateVideobibliothek`. Für den Import genügt der Mac-Ordner oder seine ZIP-Sicherung.
 
 - [478 Vertiefungsfilme](docs/vertiefungsfilme.md) umfassen laut Produktionsdokumentation 402 Einheiten in den Lernfeldern, Anhängen und WiSo sowie 76 Filme zu Mathematik, Deutsch, Englisch, Zeichnen und Prüfung.
 - [308 Filme in Paaren](docs/filmpaare-0.22.md) behandeln laut Produktionsdokumentation 154 Aufgaben oder Arbeitsschritte aus Bildtraining, Zeichnen, Werkstatt, Projekten, Dacherkundung, Praxisfällen und Rechner. Die Medien liegen laut Übergabe unter `Academy308/medien/`. Die Zuordnung steht in `paket.json`.

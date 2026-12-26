@@ -30,6 +30,12 @@
 .DS_Store
 *.pem
 
+# Ausschließlich lokale Bibliotheken und private Prüfberichte
+Lernvideos/
+Lernvideos*.zip
+Academy-Privat-*/
+Lernstand*.zip
+
 # debug
 npm-debug.log*
 yarn-debug.log*

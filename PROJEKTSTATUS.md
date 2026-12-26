@@ -2,6 +2,8 @@
 
 ## Aktueller Stand
 
+**Private Videos ab dev.19** · Laut bestätigtem SHA-256-Abgleich auf dem Mac sind alle 864 Originalvideos der fünf Pakete bytegenau erhalten. Die geprüfte `~/Desktop/Lernvideos.zip` umfasst 950 MP4 mit 872 verschiedenen Inhalten. Darunter sind 78 zusätzliche identische Kopien und acht weitere ursprüngliche LF4-Filme. Der aktive Ordner ist `~/Library/Application Support/Dachdecker Neu/Lernvideos/`. Keine Neuproduktion zur Wiederherstellung. Alle Fassungen privat behalten. Die Bestätigung gilt für die MP4-Inhalte und die ZIP-Integrität. Kataloge, Kapitel, Lernziele, Untertitel, Bilder und persönliche Wiedergabestände benötigen ihren eigenen lokalen Abgleich.
+
 **0.24.0-dev.18** bringt das [Maßband an die Dachrinne](docs/rinnenmass-024-18.md). In Auftrag 6 der LF7-Werkstatt misst du von der rechten Kante und zeichnest die Achse des Stutzens an. Auch eine falsche Markierung wird übernommen. Wenn das Wasser am Stutzen vorbeiläuft, zeigt die Diagnose, wie weit und auf welcher Seite der Stutzen neben der vorbereiteten Öffnung sitzt.
 
 **Prüfung** · Für jeden der drei Pläne wurden alle 41 zulässigen Markierungen in Schritten von 10 cm geprüft. Die Bedienung mit Maus, Tastatur und simulierter Berührung wurde in Chromium bei vier Breiten zwischen 390 und 1.680 Pixeln überprüft. 2.808 synthetische Spielstände aus dev.1 bis dev.18 ließen sich erneut lesen und ohne doppelte Einträge auswerten. Es bleiben 23 Spiele mit 74 Aufträgen und 156 Varianten. Ein echter Ausschnitt, frei wählbare Montagetiefe und eine unabhängige Fachprüfung fehlen noch.
@@ -78,7 +80,7 @@ Version 0.23.0 ist bei GitHub mit Tag `v0.23.0` und Commit `6e4e4f4e21f7e06235e9
 - Alle 18 beruflichen Lernfelder öffnen aus dem Kurs eine passende 3D-Werkstatt. Die 23 Lernspiele enthalten 74 Aufträge und 156 Varianten. Begleitung, Hilfevermerk und ein rückgängig machbarer Neustart stehen für jeden Auftrag zur Verfügung. 18 animierte Werkplätze in SVG, sechs Bauprojekte und die Dacherkundung mit 34 Themen sind eigene Angebote.
 - [148 Einheiten mit Film und 147 mit direktem Dachdetail](docs/abdeckung-0.24.md) in je 20 Bereichen. In 0.23.0 waren es 24 bzw. 22. Zu allen 112 aktiven Praxisfilmen gibt es eine Übungsrunde am Modell oder Schnittbild. Die Runde endet beim Schließen und vergibt keine Prüfungsnote.
 - LF7 bietet zusätzlich acht Missionen mit je drei Varianten. Der Geometriefehler der älteren Entwässerungsaufgabe ist behoben. Bei 160 Kombinationen reichen jetzt null statt 36 Rohrenden unter den Boden. Die kleinste Höhe ist 0,10 Modelleinheiten. Den Stand aus einer älteren isolierten Erprobung auf 0.21.0 nicht darüberkopieren.
-- [Medienregister](MEDIENREGISTER.md) für 3.399 Mediendateien, darunter 218 GLB in zwei Modellgenerationen. Die fünf externen Pakete mit 864 Filmen fehlen. Es gibt keinen Beleg für ihre externe Sicherung. Spiele23.zip wurde separat bestätigt. Das neue Werkzeug kann Originale auf einem privaten zweiten Datenträger sichern.
+- [Medienregister](MEDIENREGISTER.md) für 3.399 Mediendateien, darunter 218 GLB in zwei Modellgenerationen. Die 864 MP4 der fünf externen Pakete sind laut Übergabe auf dem Mac gesichert. Die früheren Suchberichte beschreiben nur den damaligen Cloud-Bestand. Spiele23.zip wurde separat bestätigt. Das neue Werkzeug kann Originale auf einem privaten zweiten Datenträger sichern.
 
 ## Ausgangsprobe für LF11 in dev.13
 
