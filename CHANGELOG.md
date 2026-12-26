@@ -1,5 +1,12 @@
 # Änderungen
 
+## 0.24.0-dev.18 · Stutzenachse an der Dachrinne anzeichnen
+
+- In LF7 lässt sich das Maßband direkt an der rechten Endkappe greifen. Teilstriche, Tasten und Regler erlauben die Einstellung in Schritten von 10 cm.
+- Eine neue Rinne startet ohne Anriss. Ein Strich in der Mitte gilt als bewusste Markierung. Die bisherige Eingabe der x-Koordinate und die Spielstände der Aufgabenfassung 4 bleiben nutzbar.
+- Wer die Markierung ändert, muss den Stutzen neu ansetzen. „Rückgängig“ stellt den bisherigen Sitz wieder her. Die Regenprobe zeigt die Richtung und Größe einer Abweichung.
+- Die Modelltests decken 123 Kombinationen von Plan und Anriss ab. Die Browserprüfungen umfassen das Anzeichnen, die Montage, die Korrektur und das Neuladen.
+
 ## 0.24.0-dev.17 · Rohrteile seitlich führen
 
 - LF7, Aufträge 6 und 7. Alle sechs Bauteile lassen sich quer zum direkten Montageweg bewegen. Beim Ziehen ist die Griffmitte durchsichtig.

@@ -8,6 +8,12 @@ Der [vollständige Auftrag ab 0.24.0-dev.1](docs/entwicklungsauftrag.md) enthäl
 
 Verbesserungen gelten ab dem ersten Schritt für alle fachlich passenden Bereiche. LF7 ist ein ausführliches Beispiel. Vor jeder Änderung die betroffenen Lerneinheiten, Filmtypen, Zeichnungen, Rechner und Prüfungsaufgaben betrachten. [Die Übersicht je Lernfeld](docs/lernfelder-ausbau.md) enthält konkrete Werkstücke, Handlungen, Fehler und Filmwünsche. Eine Verbindung braucht eine sachliche Begründung. Wo kein entsprechender Film existiert, die Lücke benennen.
 
+## Zwischenstand 0.24.0-dev.18
+
+Die drei Pläne in LF7 verwenden jetzt ein [verschiebbares Maßband](docs/rinnenmass-024-18.md). Die erste Markierung, eine spätere Maßänderung und das Rückgängigmachen wirken sich auf den Sitz des Stutzens aus. Die Regenprobe wertet den eigenen Aufbau aus. Ältere Eingaben bleiben lesbar. Das Maß von rechts ist für die vorbereitete Rinnenöffnung dieser Aufgabe bestimmt. Bei anderen Werkstücken müssen Bezugskante, Maßteilung und zulässiger Bereich jeweils zum Plan passen.
+
+Als Nächstes sollen die Lernenden beim Schwenken der Rohrbögen den Wandabstand in der Tiefe beurteilen können. Die bisherige Führung des Griffs übernimmt die Tiefe automatisch. Dafür sind eine geeignete Seitenansicht und Übungen zu Berührung, freiem Abstand und Korrektur erforderlich.
+
 ## Zwischenstand 0.24.0-dev.17
 
 Die sechs beweglichen Rohrteile in LF7 folgen der Hand auch neben dem direkten Weg. Eine verfehlte Montage kann ohne Änderung des Werkstücks wiederholt werden. Die [Anleitung](docs/rohrmontage-024-17.md) trennt einen Bedienfehler von einer falschen Maßentscheidung.
