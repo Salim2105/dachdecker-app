@@ -38,9 +38,15 @@ const lf01Themen: [RegExp, string][] = [
 ];
 
 function passendeEinheit(video: Lernvideo, einheiten: Zuordnung[]) {
-  const explizit = einheiten.find(e => e.id === video.einheitId)
-    ?? einheiten.find(e => e.kapitelId === video.kapitelId && !video.einheitId);
-  if (explizit || video.lernfeldId !== "lf01") return explizit;
+  if (video.einheitId) {
+    return einheiten.find(e => e.id === video.einheitId &&
+      (e.href || !video.kapitelId || e.kapitelId === video.kapitelId));
+  }
+  if (video.kapitelId) {
+    const ziele = einheiten.filter(e => e.kapitelId === video.kapitelId && !e.href);
+    return ziele.length === 1 ? ziele[0] : undefined;
+  }
+  if (video.lernfeldId !== "lf01") return undefined;
   const matches = lf01Themen.filter(([muster]) => muster.test(video.titel));
   return matches.length === 1 ? einheiten.find(e => e.id === matches[0][1]) : undefined;
 }

@@ -164,8 +164,13 @@ export function pruefeArchiv(bytes: Uint8Array): VollstaendigeSicherung | null {
       paths.add(entry.datei);
     }
     if (Object.keys(files).some((path) => !paths.has(path))) return null;
-    const weitere = Object.keys(daten).filter((key) => !KEYS.includes(key));
+    const schluessel = Object.keys(daten);
+    const staende = schluessel.filter(k => k.startsWith("lernvideo-stand-"));
+    const zuordnungen = schluessel.filter(k => k.startsWith("lernvideo-zuordnung-"));
+    const weitere = schluessel.filter(k => !KEYS.includes(k) && !/^lernvideo-(stand|zuordnung)-/.test(k));
     const bereiche = [...validated.bereiche];
+    if (staende.length) bereiche.push(`Lernvideos · Wiedergabestände (${staende.length})`);
+    if (zuordnungen.length) bereiche.push(`Lernvideos · eigene Zuordnungen (${zuordnungen.length})`);
     if (weitere.length) bereiche.push(`Entwürfe, Prüfungen und weitere Einstellungen (${weitere.length})`);
     if (dateien.size) bereiche.push(`Zeichnungen und Fotos (${dateien.size})`);
     return { daten, bereiche, dateien, version: 2, exportiertAm: typeof parsed.exportiertAm === "string" ? parsed.exportiertAm : null };

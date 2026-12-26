@@ -94,3 +94,24 @@ describe("vollständige Sicherungen", () => {
     expect(localStorage.length).toBe(0);
   });
 });
+
+it("sichert persönliche Filmzuordnung und Sehbereiche unter der unveränderten Film-ID", async () => {
+  const { appStorage, initializeStorage } = await import("@/lib/lernSpeicher");
+  const { pruefeArchiv, exportiereArchiv, importiereArchiv } = await import("@/lib/backup");
+  const { leseVideostand } = await import("@/lib/lernvideo");
+  await initializeStorage();
+  const id = "lf07-" + "7".repeat(24);
+  const position = "lernvideo-stand-" + id;
+  const wahl = "lernvideo-zuordnung-" + id;
+  const stand = { position: 24, gesehen: [[0, 3], [19, 24]], abgeschlossen: false };
+  appStorage.setItem(position, JSON.stringify(stand));
+  appStorage.setItem(wahl, "lf07-k01-e02");
+  const zip = pruefeArchiv(await exportiereArchiv())!;
+  expect(zip.bereiche).toContain("Lernvideos · Wiedergabestände (1)");
+  expect(zip.bereiche).toContain("Lernvideos · eigene Zuordnungen (1)");
+  appStorage.removeItem(position);
+  appStorage.removeItem(wahl);
+  await importiereArchiv(zip);
+  expect(leseVideostand(appStorage.getItem(position), 24)).toEqual(stand);
+  expect(appStorage.getItem(wahl)).toBe("lf07-k01-e02");
+});

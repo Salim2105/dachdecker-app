@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { LernvideoKurs } from "./LernvideoKurs";
 import { Fachvideos } from "./Fachvideos";
-import { appStorage } from "@/lib/lernSpeicher";
 
 const ziele = [{ id: "pythagoras", titel: "Sparrenlänge" }];
 
@@ -62,7 +62,7 @@ describe("Fachvideos", () => {
       };
     });
     vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, json: async () => daten })));
-    vi.spyOn(appStorage, "getItem").mockImplementation(key => {
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation(key => {
       if (key === "lernvideo-stand-mathe-" + daten.videos[0].id) {
         return JSON.stringify({ position: 29, gesehen: [[0, 29]], abgeschlossen: true });
       }
@@ -108,4 +108,27 @@ describe("Fachvideos", () => {
     expect(screen.getAllByRole("listitem")).toHaveLength(1);
     expect(screen.getByText("✓ Angesehen")).toBeTruthy();
   });
+});
+
+it.each([false, true])("weist bei mehreren Einheiten keine erste Einheit auf Verdacht zu, manuelle Wahl %s", async gewaehlt => {
+  const id = "1".repeat(24);
+  const basis = "/__lernvideo/lf07/" + id;
+  const video = { ...katalog("").videos[0], lernfeldId: "lf07", id, kapitelId: "lf07-k01", einheitId: null,
+    videopfad: basis + ".mp4", vorschaubild: basis + ".jpg", untertitelpfad: basis + ".vtt" };
+  vi.stubGlobal("dachdeckerDesktop", { platform: "darwin" });
+  vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, json: async () => ({ version: 1, lernfeldId: "lf07", videos: [video] }) })));
+  vi.spyOn(Storage.prototype, "getItem").mockImplementation(k =>
+    gewaehlt && k === "lernvideo-zuordnung-lf07-" + id ? "lf07-k01-e02" : null);
+  const einheiten = ["01", "02"].map(n => ({
+    id: "lf07-k01-e" + n, titel: "Einheit " + n, kapitelId: "lf07-k01", kapitel: "Entwässerung",
+  }));
+  const { container } = render(<LernvideoKurs lernfeldId="lf07" einheiten={einheiten} />);
+  await screen.findByText("Lernvideos");
+  const details = container.querySelector("details")!;
+  details.open = true;
+  fireEvent(details, new Event("toggle"));
+  fireEvent.click(await screen.findByRole("button", { name: /Dreieck/ }));
+  const link = screen.queryByText("Passenden Lerninhalt öffnen");
+  if (gewaehlt) expect(link?.getAttribute("href")).toBe("/lernen/lf07#lf07-k01-e02");
+  else expect(link).toBeNull();
 });
