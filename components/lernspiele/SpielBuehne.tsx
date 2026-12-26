@@ -202,6 +202,7 @@ export function SpielBuehne(props: SpielBuehneProps) {
   }, []);
   const ersatz = <ErsatzBuehne {...props} fahrt={fahrt} />;
   const aendern = (ansicht: SpielKamera) => { setKamera(ansicht);setKameraSignal(s=>s+1); };
+  const rueckmeldung=props.bewertung && <div className={styles.verdict} style={schar ? {position:"static",padding:"8px 12px"} : undefined} data-richtig={props.bewertung.richtig}><strong>{props.bewertung.richtig ? "✓ Funktion geprüft" : "↻ Finde die Ursache"}</strong><span>{props.bewertung.erreicht}/{props.bewertung.moeglich} Kriterien · {props.bewertung.richtig ? "Auftrag gelöst" : "Du kannst direkt verbessern"}</span></div>;
   return <figure data-labels={beschriftungen} data-interacting={interaktion} data-werkbank={props.variante.art==="werkbank"} data-praxis={props.variante.art==="praxis"} className={styles.stage} aria-label={`${namen[props.variante.art]} · interaktive Lernspielbühne`}>
     <div className={styles.stageHead}><div><span className={styles.liveDot} /><strong>{namen[props.variante.art]}</strong><span className={styles.sceneTag}>{status === "ersatz" ? "Draufsicht" : "3D · interaktiv"}</span></div>
       {status === "3d" && <div className={styles.cameraButtons} aria-label="Kamera"><button type="button" onClick={()=>aendern("perspektive")} aria-pressed={kamera==="perspektive"} title="Baustelle aus der Perspektive">◈ <span>Perspektive</span></button><button type="button" onClick={()=>aendern("plan")} aria-pressed={kamera==="plan"} title="Baustelle von oben">▦ <span>Von oben</span></button>{rinne && <button type="button" onClick={()=>aendern("traufseite")} aria-pressed={kamera==="traufseite"} title="Von der Traufe" aria-label="Von der Traufe">▤ <span>Traufe</span></button>}
@@ -214,9 +215,10 @@ export function SpielBuehne(props: SpielBuehneProps) {
       {([["seite","Seite"],["nah","Detail"],["zurueck","Zurück zur Ansicht"],["links","↶"],["rechts","↷"],["naeher","+"],["weiter","−"]] as const).map(([b,text])=>
         <button type="button" key={b} aria-label={({links:"Nach links drehen",rechts:"Nach rechts drehen",naeher:"Näher heran",weiter:"Herauszoomen"} as Record<string,string>)[b] ?? text} onClick={()=>aendern(b)}>{text}</button>)}
     </div>}
+    {schar && rueckmeldung}
     <div data-fahrt={!!verkehr && laufSignal>0 && !beschriftungen} data-lauf={laufSignal > 0 && fortschritt < 1} data-plan={kamera === "plan"} ref={modellRef} className={styles.viewport}>
       {status === "pruefen" ? <div className={styles.loading}>Die Baustelle wird vorbereitet …</div> : status === "ersatz" ? ersatz : <BuehnenGrenze key={props.variante.id} ersatz={ersatz} onFehler={()=>setStatus("ersatz")}><Canvas {...laufProps} kamera={kamera} kameraSignal={kameraSignal} onInteraktion={meldeInteraktion} onFehler={()=>setStatus("ersatz")} /></BuehnenGrenze>}
-      {props.bewertung && <div className={styles.verdict} data-richtig={props.bewertung.richtig}><strong>{props.bewertung.richtig ? "✓ Funktion geprüft" : "↻ Finde die Ursache"}</strong><span>{props.bewertung.erreicht}/{props.bewertung.moeglich} Kriterien · {props.bewertung.richtig ? "Auftrag gelöst" : "Du kannst direkt verbessern"}</span></div>}
+      {!schar && rueckmeldung}
       {geometrie.hinweis && <p className={styles.modelNotice} role="status">{geometrie.hinweis}</p>}
       {status === "3d" && props.variante.art === "winkel" && geometrie.darstellbar && <div className={styles.sceneReadout} aria-live="polite"><strong>C ({zahlText(geometrie.x)} | {zahlText(geometrie.y)}) m</strong><span>AC {zahlText(Math.hypot(geometrie.x,geometrie.y))} m</span><span>BC {zahlText(Math.hypot(geometrie.x-props.variante.basisM,geometrie.y))} m</span></div>}
 

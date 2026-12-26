@@ -119,6 +119,8 @@ def pruefen(browser, url, breite, bilder):
         knopf(seite,"Einzelschritt →").click()
     seite.wait_for_function("document.querySelector('figure progress')?.value>=.999")
     bild("warm")
+    urteil=seite.locator("figure").get_by_text("4/4 Kriterien · Auftrag gelöst",exact=True).bounding_box()
+    assert urteil["y"]+urteil["height"] <= canvas.bounding_box()["y"]
     assert seite.evaluate("document.documentElement.scrollWidth <= innerWidth") and not fehler, fehler
     print(breite,"OK",flush=True)
     seite.close()
