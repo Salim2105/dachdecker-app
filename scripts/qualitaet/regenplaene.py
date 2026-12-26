@@ -9,6 +9,7 @@ import argparse
 from pathlib import Path
 import shutil
 import subprocess
+from time import monotonic
 
 from playwright.sync_api import expect, sync_playwright
 from hauptbereiche import ROOT, SERVER
@@ -87,7 +88,16 @@ def regenprobe(seite, plan, bilder):
     # Die eigene fehlerfreie Anlage und den unabhängigen Störfall durchlaufen.
     def starten():
         seite.get_by_role("button", name="Regenprobe starten").click()
-        seite.wait_for_function("document.querySelector('figure progress')?.value > 0.4")
+        # Erst am Ende ist die Diagnose bedienbar. Unter Software-WebGL
+        # können einzelne Bilder wesentlich länger als im Modell dauern.
+        beginn = monotonic()
+        for prozent in (25, 50, 75, 100):
+            seite.wait_for_function(
+                "ziel => document.querySelector('figure progress')?.value >= ziel",
+                arg=prozent / 100,
+                timeout=60000,
+            )
+            print(f"Regenprobe {prozent} % nach {monotonic()-beginn:.1f} s", flush=True)
 
     starten()
     knopf(seite, "Alles in Ordnung").click()
@@ -100,7 +110,6 @@ def regenprobe(seite, plan, bilder):
     seite.get_by_text("Lass die Regenprobe bis zum Ende laufen.", exact=False).wait_for()
     starten()
     foto(seite, bilder, f"plan-{plan}-stoerfall")
-    seite.wait_for_function("document.querySelector('figure progress')?.value >= 0.99")
 
 
 def pruefen(browser, url, bilder, fassung):
