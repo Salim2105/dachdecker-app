@@ -136,7 +136,19 @@ def pruefen(browser, url, bilder, fassung):
             if nummer == 8:
                 regenprobe(seite, plan, bilder)
             for feld in variante["felder"]:
-                eingabe(seite, feld, feld["zielVon"])
+                if nummer == 6 and fassung == 4 and feld["id"] == "stutzen":
+                    # Die drei Zeichnungen geben den Abstand von rechts vor.
+                    griff = seite.get_by_role("slider", name="Bandgriff an der Rinne")
+                    griff.press("Home")
+                    dm = (15, 10, 20)[plan - 1]
+                    for _ in range(dm // 5):
+                        griff.press("PageUp")
+                    expect(griff).to_have_attribute("aria-valuenow", str(dm))
+                    knopf(seite, "Achse anzeichnen").click()
+                    x = seite.get_by_role("textbox", name="Stutzenposition", exact=True).input_value()
+                    assert float(x.replace(",", ".")) == feld["zielVon"]
+                else:
+                    eingabe(seite, feld, feld["zielVon"])
             if nummer == 4:
                 gefaelle = next(f for f in variante["felder"] if f["id"] == "gefaelle")
                 eingabe(seite, gefaelle, gefaelle["min"])
