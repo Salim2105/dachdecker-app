@@ -6,12 +6,12 @@ Git, Node.js 24 mit npm und für die Inventur Python ab 3.10 verwenden. Ein neue
 git clone --branch codex/lernverbesserungen https://github.com/Salim2105/dachdecker-app.git Academy-Neu && cd Academy-Neu && git status -sb && git log -1 --format=%H
 ```
 
-Für den Entwicklungsstand 0.24.0-dev.19 eine separate Arbeitskopie anlegen und den ausgegebenen Commit mit der aufgelösten GitHub-Referenz vergleichen.
+Für den Entwicklungsstand 0.24.0-dev.20 eine separate Arbeitskopie anlegen und den ausgegebenen Commit mit der aufgelösten GitHub-Referenz vergleichen.
 
 ```sh
-git fetch origin --tags && git worktree add --detach ../Academy-02419 v0.24.0-dev.19
-git -C ../Academy-02419 rev-parse HEAD
-git ls-remote origin 'refs/tags/v0.24.0-dev.19^{}'
+git fetch origin --tags && git worktree add --detach ../Academy-02420 v0.24.0-dev.20
+git -C ../Academy-02420 rev-parse HEAD
+git ls-remote origin 'refs/tags/v0.24.0-dev.20^{}'
 ```
 
 Die lokale Vollsicherung `v0.24.0-dev.10` mit `7d24da50f40fe85fdd867569da938fc0ff357eaf` ist die Grundlage für das Update. Bei knappem Speicher bleiben die vollständige Basis, die nachfolgenden Änderungen, Prüflisten und Git-Tags getrennt erhalten. Für die Wiederherstellung in einem frischen Klon der Basis das Update prüfen und nur in einen neuen Ordner auschecken.
@@ -35,10 +35,14 @@ git bundle verify ../Update-024-18.bundle
 git fetch ../Update-024-18.bundle refs/tags/v0.24.0-dev.18:refs/tags/v0.24.0-dev.18
 git bundle verify ../Update-024-19.bundle
 git fetch ../Update-024-19.bundle refs/tags/v0.24.0-dev.19:refs/tags/v0.24.0-dev.19
-git worktree add --detach ../Academy-Aus-Update-19 v0.24.0-dev.19
+git bundle verify ../Update-024-20.bundle
+git fetch ../Update-024-20.bundle refs/tags/v0.24.0-dev.20:refs/tags/v0.24.0-dev.20
+git worktree add --detach ../Academy-Aus-Update-20 v0.24.0-dev.20
 ```
 
-Für die Git-Wiederherstellung werden die neun Updates in dieser Reihenfolge benötigt. Im kleinen Paket Academy-02419 liegen das gemeinsame ZIP mit den Änderungen und das Skript `Projekt-aufbauen.py`. Als Basis genügt eine der originalen Vollsicherungen `Projekt-0.23.0-4074.zip`, `Academy-0.24.0-dev.7.zip` oder `Academy-0.24.0-dev.10.zip`. Die Vollsicherung neben den entpackten Paketordner legen. Die Anleitung steht in Liesmich.txt.
+Für die Git-Wiederherstellung werden die zehn Updates in dieser Reihenfolge benötigt. Im kleinen Paket Academy-02420 liegen das gemeinsame ZIP mit den Änderungen und das Skript `Projekt-aufbauen.py`. Als Basis genügt eine der originalen Vollsicherungen `Projekt-0.23.0-4074.zip`, `Academy-0.24.0-dev.7.zip` oder `Academy-0.24.0-dev.10.zip`. Die Vollsicherung neben den entpackten Paketordner legen. Die Anleitung steht in Liesmich.txt.
+
+Die [Rinnenwerkstatt und der Player ab dev.20](docs/rinne-und-filmwege-024-20.md) behalten alte Versuche und persönliche Zuordnungen. Für Schnitt und Schwenkwinkel eine neue Runde mit Aufgabenfassung 5 beginnen.
 
 Der ursprüngliche Versuch aus LF8 bleibt mit seinen vier Fugen lesbar. Zu den zwölf Abschnitten wechselt man mit einer neuen Aufgabenfassung.
 

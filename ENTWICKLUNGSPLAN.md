@@ -8,6 +8,10 @@ Der [vollständige Auftrag ab 0.24.0-dev.1](docs/entwicklungsauftrag.md) enthäl
 
 Verbesserungen gelten ab dem ersten Schritt für alle fachlich passenden Bereiche. LF7 ist ein ausführliches Beispiel. Vor jeder Änderung die betroffenen Lerneinheiten, Filmtypen, Zeichnungen, Rechner und Prüfungsaufgaben betrachten. [Die Übersicht je Lernfeld](docs/lernfelder-ausbau.md) enthält konkrete Werkstücke, Handlungen, Fehler und Filmwünsche. Eine Verbindung braucht eine sachliche Begründung. Wo kein entsprechender Film existiert, die Lücke benennen.
 
+## Zwischenstand 0.24.0-dev.20
+
+Der abgegrenzte Auftrag umfasst [die Rinnenwerkstatt und 402 Lernwege](docs/rinne-und-filmwege-024-20.md). Aufgabe 6 verbindet Anriss und Schnitt, Aufgabe 7 die räumliche Bogenstellung mit dem Wandabstand. In der privaten Videothek lassen sich zugeordnete Szenen, eigenständige Übungen, Rückmeldungen und die nächsten fachlichen Schritte zusammen nutzen. Zur Prüfung der Originale die private Filmsichtung und bei Bedarf die vollständige persönliche Lernstand-ZIP verwenden. Weitere Lernfelder und der restliche Ausbau bleiben für einen späteren Auftrag vorgemerkt.
+
 ## Zwischenstand 0.24.0-dev.19
 
 Die Originalfilme sind auf dem Mac bestätigt. [Die lokale Prüfung](docs/videobibliothek-024-19.md) verbindet private Filmkataloge mit dem aktuellen Lehrplan und meldet verwaiste Wiedergabestände, abweichende Begleitdateien und ungeklärte Verweise. Bei allen 402 Einheiten zuerst vorhandene Filme berücksichtigen. Keine Doppelproduktion aufgrund einer früheren Cloud-Inventur. Fachliche Eignung erst nach Sichtung bestätigen. Der Standardlauf am Mac bestätigte Filmverweise für alle 402 Einheiten und meldete für Ordner und ZIP null Fehler und Hinweise. Die Prüfung der persönlichen Wiedergabestände und der Start aus einer importierten Kopie stehen aus. Die Arbeit am Wandabstand in LF7 kann davon unabhängig weitergehen.

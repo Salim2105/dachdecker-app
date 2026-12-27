@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.24.0-dev.20 · Rinnenöffnung, Rohrweg und Filmübungen
+
+- LF7 mit geführtem Zuschnitt am eigenen Anriss, Wandabständen in zwei Ansichten, Kollisionsstopp auf der Schwenkbahn und Diagnose im Wasserweg.
+- Direkter Zugang zu den lokalen Kursfilmen aus der jeweils zugeordneten Einheit. Zeitmarke, Übung mit Rückmeldung, eigener Eindruck und Transfer im Player. Erkennung allein nach Titel entfällt.
+- Abdeckungsmatrix mit 402 Übungskennungen und gezielten Verweisen auf Rechnungen, Zeichnungen und Modelle. Private Filmsichtung mit Worttreffern aus Untertiteln, optionalen Übungsergebnissen und Wiedergabeständen.
+
 ## 0.24.0-dev.19 · Private Videobibliothek auf dem Mac
 
 - Bestätigung der 864 Originale mit Herkunft und Grenzen im Projektgedächtnis und im maschinenlesbaren Register erfasst.

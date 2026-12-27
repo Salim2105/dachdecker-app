@@ -97,6 +97,10 @@ Das Programm prüft Quelle, freien Platz und Kopie und verwendet je Lauf einen n
 3. Für eine Wiederherstellungsprobe einen leeren privaten Ordner verwenden. Die geprüften Originale dort einlesen, Dateianzahl und Einzelprüfsummen mit den jeweiligen Paketkatalogen abgleichen und Bild, Ton, Untertitel, Vorschaubild und Kapitelzuordnung stichprobenartig je Serie prüfen. Vor einem Import den persönlichen Lernstand exportieren.
 4. Rechte je Quelle dokumentieren. Für die Schriften liegt die SIL OFL 1.1 in public/fonts vor, für das HDR-Licht nennt scripts/dach3d/STUDIO.md CC0. Diese Hinweise treffen keine Aussage über die Freigabe der übrigen Medien. Private Pakete gehören außerhalb von public und des Web-Exports.
 
+## Stand 0.24.0-dev.20
+
+[Die 402 Filmübungen](docs/rinne-und-filmwege-024-20.md) verwenden den lokalen Katalog. Das Register enthält keine privaten Film-IDs, Titel, Untertitel oder persönlichen Ergebnisse. Die neue private Tabelle Filmsichtung.csv führt markierte Szenen, Worttreffer und offene Sichtungen je Film zusammen. Im Projekt wurden die 3.399 Mediendateien ohne Abweichungen kontrolliert.
+
 ## Stand 0.24.0-dev.19
 
 Der vorgelegte Terminalbericht vom Mac bestätigt einen fehlerfreien Vergleich des lokalen Ordners mit `Lernvideos.zip`. Beide Quellen enthalten dieselben MP4-Inhalte einschließlich Kopien und denselben geprüften Bestand an Medien und Katalogen. Der Ordnerlauf meldete 2.981 gelesene Dateien, die ZIP 3.049. Die Gesamtzahlen schließen weitere Dateien ein. Der Abgleich der registrierten Medien und Kataloge meldete null Fehler und null Hinweise. Für alle 402 Lerneinheiten gibt es mindestens einen gültigen Verweis. Die persönliche Wiedergabeprüfung steht ohne Lernstand-ZIP aus. Die Standardprüfung belegt die technische Zuordnung und die grundlegende Prüfung der Begleitdateien. Vollständige Dekodierung und fachliche Sichtung sind gesonderte Schritte.
