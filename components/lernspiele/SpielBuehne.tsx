@@ -176,7 +176,7 @@ export function SpielBuehne(props: SpielBuehneProps) {
   const anleitung = plan && rinne ? [
     "Messrichtung wählen · Band am Griff ziehen · Maße selbst eintragen", "Zufluss und Leistung vergleichen",
     "Halter wählen und verschieben", "↕ Rinnenende ausrichten", montageHinweis,
-    anriss?.band ? "Maßband vom rechten Ende ausziehen und Achse anzeichnen" : props.werkstueck?.montage ? "Achse einstellen · Stutzen am Griff zur Markierung ziehen oder antippen" : "↔ Stutzen unter die Öffnung schieben",
+    anriss?.band ? "Maßband vom rechten Ende ausziehen und Achse anzeichnen" : (props.werkstueck?.montage?.schnitt ?? 3) < 3 ? "Öffnung unter „Meine Lösung“ ausschneiden und entgraten" : props.werkstueck?.montage ? "Achse einstellen · Stutzen am Griff zur Markierung ziehen oder antippen" : "↔ Stutzen unter die Öffnung schieben",
     props.werkstueck?.montage ? "Teile am Griff montieren · Versatz von der Seite prüfen" : "↕ Rohr auf den blauen Ring ausrichten", "Wasserweg verfolgen",
   ][rinne.station] : null;
   const diagnose = rinne && geometrie.darstellbar && laufSignal > 0 && fortschritt >= 0.99

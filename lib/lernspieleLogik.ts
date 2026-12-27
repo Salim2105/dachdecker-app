@@ -1,3 +1,4 @@
+import { schwenkFrei } from "@/lib/lf07Montage";
 import { mitRinnenband } from "@/lib/lf07Anriss";
 import { nagelpunkt } from "@/lib/lf09Schiefer";
 import { anrissMm, brettlaenge } from "@/lib/lf05Holz";
@@ -147,6 +148,15 @@ export function spielAktion(v: SpielVariante, antwort: SpielAntwort, aktion: Spi
   }
   if (mitRinnenband(v) && dezimal(antwort.werte.stutzen) !== dezimal(r.werte.stutzen)) {
     // Ein an der alten Achse montiertes Teil muss neu angesetzt werden.
+    r.werte.ansetzen = "0";
+    if ("schnitt" in r.werte) r.werte.schnitt = "0";
+  }
+  if (v.art === "praxis" && v.modell === "lf07" && v.station === 6 && "schwenk" in r.werte) {
+    const {schwenk, ausladung} = r.werte;
+    if (!schwenkFrei(Number(antwort.werte.schwenk), Number(schwenk), Number(ausladung)))
+      return antwort;
+  }
+  if (mitRinnenband(v) && "schnitt" in r.werte && r.werte.schnitt !== "3") {
     r.werte.ansetzen = "0";
   }
   if (v.art === "praxis" && v.modell === "lf07" && v.station === 4 &&

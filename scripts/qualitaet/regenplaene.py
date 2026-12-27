@@ -49,7 +49,14 @@ def knopf(bereich, name):
 def eingabe(seite, feld, wert):
     art, name = feld["steuerung"], feld["label"]
     formular = seite.get_by_role("group", name="Meine Lösung", exact=True)
-    if art == "regler":
+    if feld["id"] == "schnitt":
+        for schritt in ("Startöffnung herstellen", "Kontur ausschneiden", "Kante entgraten"):
+            knopf(formular, schritt).click()
+    elif feld["id"] in ("schwenk", "ausladung"):
+        regler = formular.get_by_role("slider", name=name, exact=True)
+        regler.fill(str(wert))
+        expect(regler).to_have_value(str(wert))
+    elif art == "regler":
         formular.get_by_role("textbox", name=name, exact=True).fill(str(wert).replace(".", ","))
     elif art == "auswahl":
         gruppe = formular.get_by_role("group", name=name, exact=True)
@@ -135,8 +142,19 @@ def pruefen(browser, url, bilder, fassung):
             seite.locator("figure canvas").first.wait_for()
             if nummer == 8:
                 regenprobe(seite, plan, bilder)
+            if nummer == 7 and plan == 1 and fassung >= 5:
+                schwenk = seite.get_by_role("slider", name="Schwenkwinkel", exact=True)
+                tiefe = seite.get_by_role("slider", name="Montagetiefe", exact=True)
+                schwenk.fill("40")
+                tiefe.fill("65")
+                schwenk.fill("-40")
+                expect(schwenk).to_have_value("40")
+                seite.get_by_text("Stopp an der Wand.", exact=False).wait_for()
+                tiefe.fill("40")
+                schwenk.fill("-40")
+                expect(schwenk).to_have_value("-40")
             for feld in variante["felder"]:
-                if nummer == 6 and fassung == 4 and feld["id"] == "stutzen":
+                if nummer == 6 and fassung >= 4 and feld["id"] == "stutzen":
                     # Die drei Zeichnungen geben den Abstand von rechts vor.
                     griff = seite.get_by_role("slider", name="Bandgriff an der Rinne")
                     griff.press("Home")
@@ -182,7 +200,7 @@ def pruefen(browser, url, bilder, fassung):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--export", type=Path, default=ROOT / "out")
-    parser.add_argument("--fassung", type=int, default=4, help="Erwartete LF7-Aufgabenfassung im Export")
+    parser.add_argument("--fassung", type=int, default=5, help="Erwartete LF7-Aufgabenfassung im Export")
     parser.add_argument("--chromium", default=shutil.which("chromium"))
     parser.add_argument("--bilder", type=Path, help="Neuer lokaler Ausgabeordner")
     args = parser.parse_args()

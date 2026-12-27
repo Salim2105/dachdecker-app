@@ -1,7 +1,7 @@
 import { LEISTUNGEN, schulplan } from "./lf07Missionen";
 import type { PraxisVariante, SpielAntwort, SpielPosition } from "./lernspieleTypen";
 import { abweichung } from "./lf07Anriss";
-import { bauzustand, rohrboegen, type Rohrmontage } from "./lf07Montage";
+import { bauzustand, rohrboegen, wandmass, type Rohrmontage } from "./lf07Montage";
 export interface RinnenSituation {
   montage?: Rohrmontage;
   profil?: number;
@@ -96,11 +96,11 @@ export function rinnenGeometrie(s: RinnenSituation) {
   const wasser = (x: number) => rand(x) - 0.3;
   const massstab = s.montage ? .35 : RINNEN_ROHRMASSSTAB;
   const laenge = s.rohr * massstab;
-  const [, versatz, z] = s.montage ? rohrboegen(s.montage.richtung).ende : BOGEN[BOGEN.length - 1];
+  const [dx, versatz, z] = s.montage ? rohrboegen(s.montage.richtung,s.montage.schwenk,s.montage.ausladung).ende : BOGEN[BOGEN.length - 1];
   // Die offene Muffe liegt neben dem festen Bogen. Nur das Rohr und sein Griff
   // werden versetzt. Der Regen fällt weiterhin direkt vom Bogen zum Boden.
   const rohrStart: SpielPosition = [
-    s.stutzen + (s.verbunden === false ? 0.48 : 0), rand(s.stutzen) + versatz, z,
+    s.stutzen + (s.montage ? dx : 0) + (s.verbunden === false ? 0.48 : 0), rand(s.stutzen) + versatz, z,
   ];
   const drehung = (s.lot ?? 0) * Math.PI / 180;
   const ende: SpielPosition = [rohrStart[0] + Math.sin(drehung) * laenge,
@@ -176,6 +176,21 @@ export function rinnenWasserweg(s: RinnenSituation): {
     };
   }
   const bau = bauzustand(s);
+  if (s.montage?.schnitt !== undefined) {
+    const x = s.stutzen;
+    const bis = (ende: number): SpielPosition[] => [...dach, [-2.8,h(-2.8),0], [ende,h(ende),0]];
+    if (s.montage.achseOffen || !s.montage.schnitt) return {
+      punkte: bis(2.95), fehler: s.montage.achseOffen ? "Die Stutzenachse fehlt. Zeichne sie in Auftrag 6 an."
+        : "Der Rinnenboden ist geschlossen. Stelle die Öffnung am Anriss her.",
+    };
+    if (s.montage.schnitt !== 3 || Math.abs(x - s.planStutzen!) > 1e-8) return {
+      punkte: [...bis(x), [x,.05,0]],
+      fehler: s.montage.schnitt === 1 ? "Die Startöffnung ist zu klein. Schneide die Kontur aus."
+        : s.montage.schnitt === 2 ? "Die Schnittkante hat noch einen Grat. Entgrate sie vor der Montage."
+        : "Die Stutzenöffnung liegt " + (100*Math.abs(x-s.planStutzen!)).toLocaleString("de-DE") + " cm " +
+          (x < s.planStutzen! ? "links" : "rechts") + " der Planachse. Zeichne auf einem neuen Profil an.",
+    };
+  }
   if (s.montage && !bau.stutzen) {
     const x = s.oeffnung ?? s.stutzen;
     return { punkte: [...dach, [-2.8,h(-2.8),0], [x,h(x),0], [x,.05,0]],
@@ -198,22 +213,29 @@ export function rinnenWasserweg(s: RinnenSituation): {
       fehler: s.montage ? "Der Stutzen zeigt seitlich am Rohrweg vorbei." : "Am Auslauf fehlt der Stutzen.",
     };
   if (s.montage && !s.montage.mitRohr) return {punkte: upper, fehler: null};
-  const boegen = rohrboegen(s.montage?.richtung ?? 2);
+  const boegen = rohrboegen(s.montage?.richtung ?? 2,s.montage?.schwenk,s.montage?.ausladung);
   const weg = !s.montage ? BOGEN : !bau.oben ? [] : !bau.unten ? boegen.oben : [...boegen.oben, ...boegen.unten.slice(1)];
   const bogen = weg.map(([dx, dy, z]): SpielPosition =>
     [s.stutzen + dx, rand(s.stutzen) + dy, z]);
   if (s.montage && !bau.rohr) {
     const z = bogen.at(-1)?.[2] ?? 0;
-    return { punkte: [...upper, ...bogen, [s.stutzen,.05,z]],
+    return { punkte: [...upper, ...bogen, [bogen.at(-1)?.[0] ?? s.stutzen,.05,z]],
       fehler: !bau.oben ? "Unter dem Stutzen fehlt der erste Rohrbogen."
         : !bau.unten ? "Der zweite Rohrbogen fehlt am Übergang." : "Das Fallrohr fehlt unter dem Bogenpaar." };
   }
   if (s.fallrohr === false || s.verbunden === false)
     return {
-      punkte: [...upper, ...bogen, [s.stutzen, 0.05, ende[2]]],
+      punkte: [...upper, ...bogen, [bogen.at(-1)?.[0] ?? s.stutzen, 0.05, ende[2]]],
       fehler: "Vom Stutzen fehlt der angeschlossene Rohrweg.",
     };
   const punkte = [...upper, ...bogen, ende];
+  if (s.montage?.ausladung !== undefined && (s.montage.schwenk || s.montage.ausladung !== 42)) {
+    const mass = wandmass(s.montage.schwenk ?? 0,s.montage.ausladung);
+    return {punkte: [...punkte,[ende[0],.05,ende[2]]],
+      fehler: mass.frei < 0 ? "Die Schelle kollidiert mit der Wand. Verringere die Montagetiefe."
+        : mass.x ? "Der Bogen ist seitlich ausgeschwenkt. Prüfe die Achsen in der Draufsicht."
+        : "Die Montagetiefe stimmt nicht. Prüfe den Wandabstand in der Seitenansicht."};
+  }
   if (s.montage && ende[2] !== marke[2]) return {
     punkte: [...punkte,[ende[0],.05,ende[2]]], fehler: "Das Bogenpaar lenkt das Rohr von der Wand weg. Prüfe den Versatz in der Seitenansicht.",
   };

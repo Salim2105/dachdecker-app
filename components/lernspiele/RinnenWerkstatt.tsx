@@ -73,13 +73,14 @@ function Pipe({
     </mesh>
   );
 }
-function Gutter({ hole = 1.5 }: { hole?: number }) {
+function Gutter({ hole = 1.5, schnitt = 3, markiert = false }: { hole?: number; schnitt?: number; markiert?: boolean }) {
   const surface = useMemo(() => {
     // Continuous gutter sides; only the floor has an opening for the outlet.
     const positions: number[] = [],
       normals: number[] = [],
       indices: number[] = [];
-    const columns = 120,
+    const radius = schnitt === 0 ? 0 : schnitt === 1 ? .052 : .17;
+    const columns = 180,
       segments = 32;
     for (let i = 0; i <= columns; i++)
       for (let j = 0; j <= segments; j++) {
@@ -96,7 +97,7 @@ function Gutter({ hole = 1.5 }: { hole?: number }) {
         const x = -3 + (6 * (i + 0.5)) / columns,
           theta = Math.PI + ((j + 0.5) * Math.PI) / segments,
           z = 0.34 * Math.cos(theta);
-        if (((x - hole) / 0.17) ** 2 + (z / 0.17) ** 2 < 1) continue;
+        if ((x - hole) ** 2 + z ** 2 < radius ** 2) continue;
         const a = i * (segments + 1) + j,
           b = a + segments + 1;
         indices.push(a, b, a + 1, b, b + 1, a + 1);
@@ -106,10 +107,16 @@ function Gutter({ hole = 1.5 }: { hole?: number }) {
     g.setAttribute("normal", new T.Float32BufferAttribute(normals, 3));
     g.setIndex(indices);
     return g;
-  }, [hole]);
+  }, [hole,schnitt]);
   useEffect(() => () => surface.dispose(), [surface]);
   return (
     <>
+      {markiert && <Pipe r={schnitt===2?.016:.008} color={schnitt===3?"#8af5d6":"#ff962e"}
+        points={Array.from({length:49}, (_,i): [number,number,number] => {
+          const a = i * Math.PI / 24;
+          const z = .17 * Math.sin(a);
+          return [hole + .17*Math.cos(a), -Math.sqrt(.34**2 - z**2) + .008, z];
+        })} />}
       <mesh geometry={surface} castShadow receiveShadow>
         <meshStandardMaterial
           color={metal}
@@ -467,7 +474,9 @@ function ProfilMontage({ p, hoehe, neigung, loch, winkel, montiert }: {
       {p.werkstueck?.profil===3 ? <>
         <Box at={[0,-.31,0]} size={[6,.035,.68]} color={metal}/>
         {[-1,1].map(n=><Box key={n} at={[0,-.15,.325*n]} size={[6,.32,.035]} color={metal}/>)}
-      </> : <group scale={[p.werkstueck?.profil===1?5/6:1,1,1]}><Gutter hole={loch}/></group>}
+      </> : <group scale={[p.werkstueck?.profil===1?5/6:1,1,1]}><Gutter hole={loch}
+        schnitt={aktiv ? 0 : p.werkstueck?.montage?.schnitt}
+        markiert={p.variante.station===5 && !!p.werkstueck?.montage && !p.werkstueck.montage.achseOffen && !p.rinnenband}/></group>}
       {aktiv && passt && <Html center position={[0,-.08,.4]} zIndexRange={[7,6]}
         calculatePosition={(objekt,kamera)=>{
           // Wie bei den übrigen Griffen CSS-Zoom nur einmal anwenden.

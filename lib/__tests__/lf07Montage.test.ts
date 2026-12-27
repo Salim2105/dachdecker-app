@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { REGENWERKSTATT, PLAENE } from "../lf07Missionen";
-import { bauzustand, teilWechsel, rohrboegen } from "../lf07Montage";
+import { bauzustand, teilWechsel, rohrboegen, wandmass, schwenkFrei } from "../lf07Montage";
 import { spielMusterAntwort } from "../lernspieleLogik";
 import { rinnenGeometrie, rinnenWasserweg } from "../lernspieleRinne";
 import { aendereSpielAntwort, letzterSchrittZurueck, neuerLernspielStand, parseLernspielStand, setzeSpielAuftrag, wechsleAufbau } from "../lernspieleStand";
@@ -13,6 +13,34 @@ function fertig(i: 0|1|2) {
 }
 
 describe("Rohrweg am eigenen Werkstück",()=>{
+  it("prüft die ganze Schwenkbahn auch bei zwei freien Endpunkten",()=>{
+    for (const w of [-40,40]) expect(wandmass(w,65).frei).toBeGreaterThan(0);
+    expect(schwenkFrei(-40,40,65)).toBe(false);
+    expect(schwenkFrei(40,-40,65)).toBe(false);
+    expect(schwenkFrei(40,-40,57)).toBe(true);
+    expect(schwenkFrei(40,100,65)).toBe(true);
+    const s = setzeSpielAuftrag(fertig(0),6);
+    const feld = (feld:string,n:number)=>({typ:"wert",feld,wert:String(n)} as const);
+    const tief=aendereSpielAntwort(aendereSpielAntwort(s,feld("schwenk",40)),feld("ausladung",65));
+    const gesperrt=aendereSpielAntwort(tief,feld("schwenk",-40));
+    expect(gesperrt.antworten).toEqual(tief.antworten);
+    const wz = werkstueckFuer(gesperrt)!;
+    expect(wz.pruefung.fehler).toContain("seitlich");
+    const g = rinnenGeometrie(wz.aufbau);
+    expect(g.rohrStart[0]).toBeCloseTo(wz.aufbau.stutzen+wandmass(40,65).x/100);
+    expect(g.rohrStart).toEqual(wz.pruefung.punkte.at(-3));
+    const kurz=aendereSpielAntwort(s,feld("ausladung",30));
+    expect(werkstueckFuer(kurz)!.pruefung.fehler).toContain("Montagetiefe");
+    expect(aendereSpielAntwort(kurz,feld("ausladung",58)).antworten).toEqual(kurz.antworten);
+  });
+  it("sperrt den Stutzen bis zur entgrateten Öffnung",()=>{
+    for (const [phase,fehler] of ["geschlossen","Startöffnung","Grat"].entries()) {
+      const s=aendereSpielAntwort(setzeSpielAuftrag(fertig(0),5),{typ:"wert",feld:"schnitt",wert:String(phase)});
+      const w=werkstueckFuer(parseLernspielStand(JSON.stringify(s))!)!;
+      expect(bauzustand(w.aufbau).stutzen).toBe(false);
+      expect(w.pruefung.fehler).toContain(fehler);
+    }
+  });
   it("verhindert schwebende Teile und lässt beide Schellen unabhängig lösen",()=>{
     expect(teilWechsel(0,2)).toBe(0);
     expect(teilWechsel(3,3)).toBe(3);

@@ -3,6 +3,9 @@ import type { SpielPosition } from "./lernspieleTypen";
 export interface Rohrmontage {
   angesetzt: boolean;
   achseOffen?: boolean;
+  schnitt?: number;
+  schwenk?: number;
+  ausladung?: number;
   teile: number;
   richtung: number;
   mitRohr: boolean;
@@ -27,7 +30,7 @@ export function teilWechsel(teile: number, index: number) {
 export function bauzustand(s: { montage?: Rohrmontage; rinne?: boolean; winkel?: number; sitz?: boolean; profil?: number; auslauf?: boolean }) {
   const m = s.montage;
   const traeger = (!s.profil || s.profil===2) && !!s.rinne && !s.winkel && !!s.sitz;
-  const stutzen = traeger && !!m?.angesetzt && !m.achseOffen;
+  const stutzen = traeger && !!m?.angesetzt && !m.achseOffen && (m.schnitt ?? 3) === 3;
   const bereit = stutzen && !!s.auslauf;
   const teile = bereit && m?.mitRohr ? m.teile : 0;
   const oben = (teile & 1) === 1;
@@ -38,14 +41,37 @@ export function bauzustand(s: { montage?: Rohrmontage; rinne?: boolean; winkel?:
   ] };
 }
 
-// Mittellinien im verkürzten Modell. Renderpfad und Wasser verwenden dieselben Punkte.
-export function rohrboegen(richtung: number) {
-  const z = richtung === 1 ? 1 : -1;
-  const oben: SpielPosition[] = [
-    [0,-.48,0], [0,-.54,0], [0,-.58,z*.025], [0,-.61,z*.08], [0,-.65,z*.21],
+// 100 Modelleinheiten pro Szeneneinheit. Der Schellenring bestimmt
+// die Einbauhülle. Die Wandplatte selbst darf die Wand berühren.
+export const WAND = 70;
+export const RING = 12.8;
+export function wandmass(winkel: number, tiefe: number) {
+  const rad = winkel * Math.PI / 180;
+  const x = tiefe * Math.sin(rad);
+  const z = -tiefe * Math.cos(rad);
+  return { x, z, achse: WAND + z, frei: WAND + z - RING };
+}
+
+// Im Bereich −120° bis +120° liegt das Maximum des Kosinus am
+// Punkt des Schwenkwegs, der 0 am nächsten ist. Auch Sprünge über
+// den gesamten Regler dürfen die Wand nicht durchqueren.
+export function schwenkFrei(von: number, bis: number, tiefe: number) {
+  const kritisch = von * bis <= 0 ? 0 : Math.min(Math.abs(von), Math.abs(bis));
+  return wandmass(kritisch, tiefe).frei >= 0;
+}
+
+// Die beiden Krümmungen bleiben gleich. Die gerade Strecke zwischen
+// den Bögen nimmt den verstellbaren Versatz im Schulmodell auf.
+export function rohrboegen(richtung: number, winkel = 0, tiefe = 42) {
+  const { x, z } = wandmass(winkel, tiefe);
+  const punkt = (y: number, weg: number): SpielPosition => [
+    x / 100 * (weg / tiefe), y, (richtung === 1 ? -z : z) / 100 * (weg / tiefe),
   ];
-  const unten: SpielPosition[] = [
-    oben[4], [0,-.69,z*.34], [0,-.72,z*.395], [0,-.76,z*.42], [0,-.82,z*.42],
+  const oben = [
+    punkt(-.48,0), punkt(-.54,0), punkt(-.58,2.5), punkt(-.61,8), punkt(-.65,tiefe/2),
+  ];
+  const unten = [
+    oben[4], punkt(-.69,tiefe-8), punkt(-.72,tiefe-2.5), punkt(-.76,tiefe), punkt(-.82,tiefe),
   ];
   return { oben, unten, ende: unten[4] };
 }

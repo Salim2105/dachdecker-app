@@ -54,14 +54,16 @@ describe("Anriss an der Dachrinne", () => {
       const passt = x === PLAENE[plan].achse;
       const anriss = aendereSpielAntwort(s,eingabe(String(x).replace(".",",")));
       expect(bauzustand(werkstueckFuer(anriss)!.aufbau).stutzen).toBe(passt);
-      const montiert = aendereSpielAntwort(anriss,{ typ:"wert",feld:"ansetzen",wert:"1" });
+      if (!passt) expect(anriss.antworten[id].werte.schnitt).toBe("0");
+      const offen = aendereSpielAntwort(anriss, {typ:"wert",feld:"schnitt",wert:"3"});
+      const montiert = aendereSpielAntwort(offen,{ typ:"wert",feld:"ansetzen",wert:"1" });
       expect(bewerteSpielAntwort(v,montiert.antworten[id]).richtig).toBe(passt);
       const test = werkstueckFuer(setzeSpielAuftrag(montiert,7))!;
       expect(test.aufbau.stutzen).toBe(x);
       expect(test.fehler).toEqual(passt ? [] : [5]);
       expect(test.pruefung.fehler === null).toBe(passt);
       if (!passt) {
-        expect(test.pruefung.punkte.at(-1)?.[0]).toBe(PLAENE[plan].achse);
+        expect(test.pruefung.punkte.at(-1)?.[0]).toBe(x);
         expect(test.pruefung.fehler).toContain(x < PLAENE[plan].achse ? "links" : "rechts");
       }
     }

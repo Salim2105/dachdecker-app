@@ -2,6 +2,7 @@
 import { nummern } from "@/lib/dachdetails";
 import { feldnummern, GANZE_WAND, losenPutzEntfernen } from "@/lib/lf06Putz";
 import { anrissMm, brettlaenge, schnitt } from "@/lib/lf05Holz";
+import { Bogenlehre, Zuschnitt } from "./RohrWerkzeuge";
 import { RohrBedienung } from "./RohrBedienung";
 import type { RinnenSituation } from "@/lib/lernspieleRinne";
 import { useId } from "react";
@@ -83,7 +84,11 @@ export function PraxisBedienung({
                 <button type="button" disabled={marke===null||value===marke}
                   style={{minHeight:44,padding:8,borderRadius:8,border:"1px solid var(--border)"}}
                   onClick={()=>set(marke??0)}>Anriss übernehmen</button>
-              </div> : aufbau?.montage && (f.id==="ansetzen" || f.id==="bauteile") ?
+              </div> : aufbau?.montage && f.id==="schnitt" ?
+              <Zuschnitt aufbau={aufbau} setzen={set}/> :
+              aufbau?.montage && (f.id==="schwenk" || f.id==="ausladung") ?
+              <Bogenlehre aufbau={aufbau} feld={f.id} setzen={set}/> :
+              aufbau?.montage && (f.id==="ansetzen" || f.id==="bauteile") ?
               <RohrBedienung aufbau={aufbau} setzen={set}/> : f.steuerung === "auswahl" ? (
               <div role="group" aria-label={f.label}>
                 {f.optionen?.map((text, i) => (

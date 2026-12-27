@@ -309,7 +309,7 @@ export function RohrMontage({ p, s }: { p: PraxisProps; s: RinnenSituation }) {
   const m = s.montage!;
   const zustand = bauzustand(s);
   const { rand, rohrStart, ende, laenge, drehung } = rinnenGeometrie(s);
-  const boegen = useMemo(() => rohrboegen(m.richtung), [m.richtung]);
+  const boegen = useMemo(() => rohrboegen(m.richtung,m.schwenk,m.ausladung), [m.richtung,m.schwenk,m.ausladung]);
   const bauen = p.variante.station === 6;
   const st = s.stutzen,
     h = rand(st);
@@ -328,7 +328,7 @@ export function RohrMontage({ p, s }: { p: PraxisProps; s: RinnenSituation }) {
     rohrStart[1] + u * (ende[1] - rohrStart[1]),
     ende[2],
   ];
-  const frei = p.variante.station === 5 && zustand.traeger && !zustand.stutzen && !m.achseOffen && !p.rinnenband;
+  const frei = p.variante.station === 5 && zustand.traeger && !zustand.stutzen && !m.achseOffen && (m.schnitt ?? 3) === 3 && !p.rinnenband;
   const bank = zustand.traeger ? 2.52 : 1.55;
   return (
     <>
@@ -363,7 +363,7 @@ export function RohrMontage({ p, s }: { p: PraxisProps; s: RinnenSituation }) {
                 key={i}
                 {...griff(i)}
                 ablage={[-1.65 + i, 0.28, bank]}
-                ziel={[st, h + mitte[1], mitte[2]]}
+                ziel={[st + mitte[0], h + mitte[1], mitte[2]]}
               >
                 <Bogen punkte={punkte} mitte={mitte} oben={i === 0} />
               </MontageTeil>

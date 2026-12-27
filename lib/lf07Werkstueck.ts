@@ -41,14 +41,18 @@ export function werkstueckFuer(s: LernspielStand, stoerung = false, laub = 0) {
   const stutzen = wert(5,"stutzen",plan.achse);
   const achseOffen = fehlend.has(5);
   const verbinden = wert(6,"verbinden",2);
+  const raum = s.definition.version >= 5;
   const montage = s.definition.version >= 3 && i >= 5 ? {
+    ...(raum && {
+      schnitt: wert(5,"schnitt",3), ausladung: wert(6,"ausladung",42), schwenk: wert(6,"schwenk",0),
+    }),
     achseOffen, angesetzt: wert(5,"ansetzen",1)===1, mitRohr: i>=6,
     richtung: wert(6,"versatz",2), teile: wert(6,"bauteile",31),
   } : undefined;
   const eingebaut = i === 7 && stoerung;
   const probe = rinnenSituation(v, s.antworten[a[i].id]);
   const aufbau: RinnenSituation = {
-    ...probe, montage, profil: wert(4,"profil",2), band, flaeche, tiefe, zufluss, material, halterachse, lage, stutzen,
+    ...probe, montage, ...(raum && i >= 5 && {oeffnung: stutzen}), profil: wert(4,"profil",2), band, flaeche, tiefe, zufluss, material, halterachse, lage, stutzen,
     halter: material === 3 && lage === 2 && Math.abs(halterachse-plan.halter)<1e-8,
     gefaelle: wert(3,"gefaelle",plan.fall),
     winkel: wert(4,"winkel",0), sitz: einlegen === 12,
@@ -70,8 +74,8 @@ export function werkstueckFuer(s: LernspielStand, stoerung = false, laub = 0) {
     Math.abs(zufluss-soll)>1e-8 || leistung !== LEISTUNGEN.findIndex(n=>n>=soll)+1 || Math.abs(wert(1,"hektar",plan.tiefe*6/10000)-plan.tiefe*6/10000)>1e-8,
     !aufbau.halter, aufbau.gefaelle !== plan.fall || wert(3,"zielhoehe",(2550-plan.fall)/1000)!==(2550-plan.fall)/1000,
     !aufbau.sitz || !!aufbau.winkel || wert(4,"profil",2)!==2 || wert(4,"bewegung",1)!==1,
-    Math.abs(stutzen-plan.achse)>1e-8 || !aufbau.auslauf || montage?.angesetzt === false,
-    !aufbau.verbunden || aufbau.rohr !== plan.rohr || !!aufbau.lot || !!montage && (montage.teile!==31 || montage.richtung!==2),
+    Math.abs(stutzen-plan.achse)>1e-8 || !aufbau.auslauf || montage?.angesetzt === false || (montage?.schnitt ?? 3) !== 3,
+    !aufbau.verbunden || aufbau.rohr !== plan.rohr || !!aufbau.lot || !!montage && (montage.teile!==31 || montage.richtung!==2 || (montage.ausladung ?? 42)!==42 || !!montage.schwenk),
   ].flatMap((f,n)=>n<i && (f || fehlend.has(n)) ? [n] : []);
   return { aufbau, referenz, fehler, leistung: LEISTUNGEN[leistung-1], plan,
     pruefung: rinnenWasserweg(aufbau), ungueltig: [...fehlend] };

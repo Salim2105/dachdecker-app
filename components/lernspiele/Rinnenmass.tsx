@@ -53,7 +53,7 @@ export function useRinnenmass(props: SpielBuehneProps) {
           <p>{props.variante.gegeben[0]}</p>
           <p>Ziehe den gelben Griff an der Rinne nach links. Ein kleiner Strich entspricht 10 cm.</p>
           {x === null && <p>Im Schulmodell kannst du zwischen 1 und 5 m vom rechten Rand anzeichnen.</p>}
-          {!offen && <p>Der bisherige Anriss bleibt bis zum Anzeichnen erhalten. Bei einem neuen Maß musst du den Stutzen erneut ansetzen.</p>}
+          {!offen && <p>Der bisherige Anriss bleibt bis zum Anzeichnen erhalten. Bei einem neuen Maß beginnt der Zuschnitt auf einem frischen Übungsprofil.</p>}
         </> : <>
           <div className={styles.kopf}>
             <strong>Anriss bei x = {meter(s.stutzen)}</strong>

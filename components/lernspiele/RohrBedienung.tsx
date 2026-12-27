@@ -7,6 +7,7 @@ export function RohrBedienung({ aufbau, setzen }: { aufbau: RinnenSituation; set
   const bau = bauzustand(aufbau);
   const fehlt = !bau.traeger ? "Lege zuerst die Rinne ein und sichere sie in Auftrag 5."
     : !m.mitRohr && m.achseOffen ? "Zeichne am Maßband die Achse an oder gib die Stutzenposition ein."
+    : !m.mitRohr && (m.schnitt ?? 3) !== 3 ? "Stelle die Öffnung her und entgrate die Schnittkante."
     : m.mitRohr && !bau.bereit ? "Kontrolliere Sitz und Richtung des Stutzens in Auftrag 6." : null;
   const knoepfe = m.mitRohr ? ANSCHLUSS : [["Stutzen ansetzen","Stutzen abnehmen"]];
   return <div className={styles.werkzeug}>
