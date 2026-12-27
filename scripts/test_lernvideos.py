@@ -131,6 +131,29 @@ class BibliothekTest(unittest.TestCase):
             self.assertFalse((ziel/"Lernvideos").exists())
             p.write_bytes(original)
 
+    def test_filmsichtung(self):
+        e = self.ziele["kurse"]["lf07"][EID]
+        self.assertTrue(m.textbezug(e, {"titel":"", "beschreibung":""}, e["titel"].encode())["untertitel"])
+        self.assertEqual(m.textbezug(e, {"titel":"", "beschreibung":""}, b"WEBVTT")["untertitel"], [])
+        key = f"lernvideo-praxis-lf07-{ID}-{EID}-v{e['uebungsversion']}"
+        stand = self.ziel / "Privat.zip"
+        daten = {key: json.dumps(dict(stelle=1.5, ergebnis="ueben", urteil="pruefen"))}
+        with zipfile.ZipFile(stand, "x") as z:
+            z.writestr("sicherung.json", json.dumps(dict(app="dachdecker-lernstand", version=2, daten=daten)))
+        status, ziel = self.neu("pruefen", stand=stand)
+        self.assertEqual(status, 0)
+        with (ziel/"Filmsichtung.csv").open(encoding="utf-8-sig") as f:
+            [zeile] = list(csv.DictReader(f, delimiter=";"))
+            self.assertEqual(zeile["Sichtung"], "Zuordnung prüfen")
+            self.assertEqual(zeile["Szene in s"], "1.5")
+        zahlen = (ziel/"Ergebnis.json").read_text()
+        self.assertNotIn(ID, zahlen)
+        self.assertNotIn("ueben", zahlen)
+        self.assertEqual(json.loads(zahlen)["mitFilmuebung"], 1)
+        for wert in [{"stelle": -1}, {"stelle": 3}, {"urteil":"falsch"}, {"ergebnis": True}]:
+            with self.assertRaises(ValueError):
+                m.filmuebung(json.dumps(wert), 2)
+
     def test_lernstand(self):
         zip_pfad = self.ziel/"Stand.zip"
         key = "lf07-" + ID

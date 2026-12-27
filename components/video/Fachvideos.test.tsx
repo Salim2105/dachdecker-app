@@ -132,3 +132,39 @@ it.each([false, true])("weist bei mehreren Einheiten keine erste Einheit auf Ver
   if (gewaehlt) expect(link?.getAttribute("href")).toBe("/lernen/lf07#lf07-k01-e02");
   else expect(link).toBeNull();
 });
+
+it("öffnet vom Kurs nur zugeordnete Filme, pausiert zum Üben und trennt Markierung und Sehzeit", async () => {
+  const { FilmeZurEinheit } = await import("./LernvideoKurs");
+  const { filmLernweg } = await import("@/lib/filmLernweg");
+  const { getCurriculum } = await import("@/lib/curriculum");
+  const [e, anderes] = getCurriculum("lf07")!.kapitel[0].einheiten;
+  const id = "3".repeat(24);
+  const basis = "/__lernvideo/lf07/" + id;
+  const video = { ...katalog("").videos[0], lernfeldId: "lf07", id, kapitelId: "lf07-k01", einheitId: e.id,
+    videopfad: basis + ".mp4", vorschaubild: basis + ".jpg", untertitelpfad: basis + ".vtt" };
+  vi.stubGlobal("dachdeckerDesktop", { platform: "darwin" });
+  vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, json: async () => ({ version: 1, lernfeldId: "lf07", videos: [video] }) })));
+  const pause = vi.spyOn(HTMLMediaElement.prototype,"pause").mockImplementation(()=>{});
+  const einheiten = [e,anderes].map(e=>({id:e.id, titel:e.titel, kapitelId:"lf07-k01",kapitel:"Entwässerung",weg:filmLernweg("lf07",e)}));
+  const {container} = render(<LernvideoKurs lernfeldId="lf07" einheiten={einheiten}>
+    <FilmeZurEinheit id={e.id}/><FilmeZurEinheit id={anderes.id}/>
+  </LernvideoKurs>);
+  const zugang = await screen.findByRole("region",{name:"Filme zur Einheit"});
+  fireEvent.click(within(zugang).getByRole("button"));
+  const v = container.querySelector("video")!;
+  v.currentTime=12;
+  fireEvent.click(screen.getByText("Szene merken"));
+  v.currentTime=2;
+  fireEvent.click(screen.getByText(/Zur Szene/));
+  expect(v.currentTime).toBe(12);
+  fireEvent.click(screen.getByText("Film anhalten und üben"));
+  expect(pause).toHaveBeenCalled();
+  expect(screen.getByText(e.aktivitaet!.auftrag)).toBeTruthy();
+  fireEvent.click(screen.getByText("Zuordnung prüfen"));
+  expect(screen.getByText("Zuordnung prüfen").getAttribute("aria-pressed")).toBe("true");
+  fireEvent.change(screen.getByLabelText("Passende Lerneinheit"),{target:{value:anderes.id}});
+  expect(await screen.findByText(anderes.lernziel)).toBeTruthy();
+  expect(screen.queryByText(/Zur Szene/)).toBeNull();
+  expect(screen.getByText("Zuordnung prüfen").getAttribute("aria-pressed")).toBe("false");
+  expect(screen.queryByText("✓ Angesehen")).toBeNull();
+},30000);

@@ -199,6 +199,31 @@ def videostand(raw, dauer):
     return {"position": pos, "gesehenSekunden": gesamt, "abgeschlossen": fertig}
 
 
+def filmuebung(raw, dauer):
+    stand = json.loads(raw)
+    verlange(isinstance(stand, dict) and set(stand) <= {"stelle", "urteil", "ergebnis"}
+             and ("stelle" not in stand or zahl(stand["stelle"]) and 0 <= stand["stelle"] <= dauer)
+             and ("urteil" not in stand or stand["urteil"] in ("passt", "pruefen"))
+             and ("ergebnis" not in stand or stand["ergebnis"] in ("richtig", "ueben")),
+             "Filmübung oder Szenenmarkierung ungültig.")
+    return stand
+
+
+def textbezug(einheit, video, untertitel):
+    # Worttreffer sind Sichtungshilfen. Sie ändern weder die Zuordnung
+    # noch die persönliche Beurteilung einer Szene.
+    def worte(text):
+        return set(re.findall(r"[^\W\d_]{5,}", unicodedata.normalize("NFC", text).casefold()))
+    allgemein = set(("kannst können erklären welchen welche dieses diese einer einem "
+                     "deine sollst damit warum worauf zwischen beispiel baustelle lerneinheit "
+                     "richtig verstehen anwenden aufgabe eigenen worten nennen unterscheiden "
+                     "sichtbar aufbau wichtig nach dem berücksichtigen beurteilen").split())
+    suchworte = worte(einheit["titel"] + " " + einheit["lernziel"]) - allgemein
+    text = re.sub(r"<[^>]*>|^.*-->.*$", " ", untertitel.decode("utf-8-sig"), flags=re.M)
+    return dict(untertitel=sorted(suchworte & worte(text)),
+                katalog=sorted(suchworte & worte(video["titel"] + " " + video["beschreibung"])))
+
+
 def lernstand(datei):
     with zipfile.ZipFile(datei) as z:
         verlange(z.namelist().count("sicherung.json") == 1
@@ -206,7 +231,7 @@ def lernstand(datei):
         s = json.loads(z.read("sicherung.json"))
         verlange(s["app"] == "dachdecker-lernstand" and s["version"] == 2
                  and isinstance(s["daten"], dict), "Keine vollständige Lernstand-ZIP der App.")
-        return {k: v for k, v in s["daten"].items() if k.startswith(("lernvideo-stand-", "lernvideo-zuordnung-"))}
+        return {k: v for k, v in s["daten"].items() if k.startswith(("lernvideo-stand-", "lernvideo-zuordnung-", "lernvideo-praxis-"))}
 
 
 def ort_im_paket(kat, lf):
@@ -336,7 +361,15 @@ def pruefen(src, ziele, daten=None, tief=False):
                     if eid:
                         bezuege[(lf, eid)].append(id_)
                         bereiche.add(lf)
-                        kapitel.add((lf, ziele["kurse"][lf][eid]["kapitel"]))
+                        einheit = ziele["kurse"][lf][eid]
+                        kapitel.add((lf, einheit["kapitel"]))
+                        vtt = f"{lf}/{kat['fassung']}/{id_}.vtt"
+                        info["bereich"] = lf
+                        info["textbezug"] = textbezug(einheit, v, src.lesen(vtt))
+                        praxis = f"lernvideo-praxis-{key}-{eid}-v{einheit['uebungsversion']}"
+                        if praxis in offen:
+                            offen.remove(praxis)
+                            info["uebung"] = filmuebung(daten[praxis], v["dauer"])
                 if lf == "filmpaare":
                     rollen[eid, v["kapitelId"]] += 1
                 gueltig.add(original)
@@ -423,16 +456,40 @@ def bericht(ziel, info, ziele, bezuege):
     }
     zahlen["veraltetePfade"] = sum("Mac-Pfad" in hinweis for f in info["filme"].values() for hinweis in f["hinweise"])
     zahlen["abweichendeZeitstempel"] = sum("Zeitstempel" in hinweis for f in info["filme"].values() for hinweis in f["hinweise"])
+    zugeordnet = [f for f in info["filme"].values() if "textbezug" in f]
+    zahlen["zugeordneteKursfilme"] = len(zugeordnet)
+    zahlen["mitWorttrefferImUntertitel"] = sum(bool(f["textbezug"]["untertitel"]) for f in zugeordnet)
+    zahlen["mitFilmuebung"] = sum("ergebnis" in f.get("uebung", {}) for f in zugeordnet) if zahlen["gepruefteStaende"] is not None else None
     schreibe(ziel / "Privater-Bericht.json", info)
+    with (ziel / "Filmsichtung.csv").open("x", encoding="utf-8-sig", newline="") as f:
+        w = csv.writer(f, delimiter=";")
+        w.writerow(["Einheit", "Film-ID", "Lernziel", "Übung", "Transfer", "Wörter im Untertitel",
+                    "Wörter im Katalog", "Persönliches Urteil", "Szene in s", "Übungsversuch",
+                    "Gesehen in s", "Position in s", "Sichtung"])
+        for key, film in info["filme"].items():
+            if "textbezug" not in film:
+                continue
+            eid = film["ziel"]
+            einheit = ziele["kurse"][film["bereich"]][eid]
+            bezug = film["textbezug"]
+            praxis = film.get("uebung", {})
+            stand = info["staende"].get(key, {})
+            naechstes = ("Zuordnung prüfen" if praxis.get("urteil") == "pruefen" else
+                         "Szene mit Übung vergleichen" if bezug["untertitel"] else
+                         "Untertitel ohne Worttreffer · zuerst sichten")
+            w.writerow([eid, key, einheit["lernziel"], einheit["uebung"], einheit["transfer"],
+                        ", ".join(bezug["untertitel"]), ", ".join(bezug["katalog"]),
+                        praxis.get("urteil", ""), praxis.get("stelle", ""), praxis.get("ergebnis", ""),
+                        stand.get("gesehenSekunden", ""), stand.get("position", ""), naechstes])
     with (ziel / "Einheiten.csv").open("x", encoding="utf-8-sig", newline="") as f:
         w = csv.writer(f, delimiter=";")
-        w.writerow(["Bereich", "Kapitel", "Einheit", "Titel", "Aufgaben", "Aktivität", "Film-IDs", "Zuordnung"])
+        w.writerow(["Bereich", "Kapitel", "Einheit", "Titel", "Aufgaben", "Aktivität", "Film-IDs", "Zuordnung", "Lernziel", "Übung", "Transfer"])
         for lf, einheiten in ziele["kurse"].items():
             for eid, einheit in einheiten.items():
                 ids = bezuege.get((lf, eid), [])
                 w.writerow([lf, einheit["kapitel"], eid, einheit["titel"], len(einheit["aufgaben"]),
                             "ja" if einheit["aktivitaet"] else "nein", " ".join(ids),
-                            "verknüpft" if ids else "offen"])
+                            "verknüpft" if ids else "offen", einheit["lernziel"], einheit["uebung"], einheit["transfer"]])
     # Ausschließlich feste Feldnamen und Zahlen, keine Pfade, Titel oder individuellen Stände.
     schreibe(ziel / "Ergebnis.json", zahlen)
     print("MP4 ·", zahlen["mp4"], "· verschiedene Inhalte ·", zahlen["inhalte"],

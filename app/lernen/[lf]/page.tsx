@@ -3,6 +3,7 @@ import { getLernfeld, getAufgaben, getLernfelder } from "@/lib/content";
 import { LernwerkstattKurs } from "@/components/LernwerkstattKurs";
 import { LernvideoKurs } from "@/components/video/LernvideoKurs";
 import { getCurriculum } from "@/lib/curriculum";
+import { filmLernweg } from "@/lib/filmLernweg";
 import { spielpfadZiel } from "@/lib/spielpfad";
 import { KursWerkstatt } from "@/components/lernspiele/KursWerkstatt";
 
@@ -27,7 +28,7 @@ export default async function LernfeldDetailPage({
 
   const aufgaben = getAufgaben(lf);
   const videoLerninhalte = getCurriculum(lf)?.kapitel.flatMap(k => k.einheiten.map(e => ({
-    id: e.id, titel: e.titel, kapitelId: k.id, kapitel: k.titel, mission: spielpfadZiel(e.id, lf),
+    id: e.id, titel: e.titel, kapitelId: k.id, kapitel: k.titel, mission: spielpfadZiel(e.id, lf), weg: filmLernweg(lf,e),
   }))) ?? [];
 
   return (
@@ -65,9 +66,9 @@ export default async function LernfeldDetailPage({
 
       <KursWerkstatt lf={lf} />
 
-      <LernvideoKurs lernfeldId={lf} einheiten={videoLerninhalte} />
-
-      <LernwerkstattKurs lfId={lf} />
+      <LernvideoKurs lernfeldId={lf} einheiten={videoLerninhalte}>
+        <LernwerkstattKurs lfId={lf} />
+      </LernvideoKurs>
 
       <div className="mt-8">
         {aufgaben.length > 0 ? (

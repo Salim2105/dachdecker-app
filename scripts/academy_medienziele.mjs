@@ -32,7 +32,8 @@ const kurse = {};
 for (const { id } of lib("lernfelder").getLernfelder()) {
   const kurs = getCurriculum(id);
   kurse[id] = Object.fromEntries(kurs.kapitel.flatMap(k => k.einheiten.map(e => [e.id, {
-    kapitel: k.id, titel: e.titel, aufgaben: e.aufgabenIds, aktivitaet: Boolean(e.aktivitaet),
+    lernziel: e.lernziel, uebung: e.aktivitaet?.titel, uebungsversion: e.aktivitaet?.version,
+    transfer: e.abrufFrage, kapitel: k.id, titel: e.titel, aufgaben: e.aufgabenIds, aktivitaet: Boolean(e.aktivitaet),
   }])));
 }
 const zeichnen = ids(lib("zeichnen").alleZeichenaufgaben());

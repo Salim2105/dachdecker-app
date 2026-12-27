@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { expect, it } from "vitest";
 import { getLernfelder } from "@/lib/lernfelder";
 import { getAufgaben, getLektionen } from "@/lib/content";
+import { filmLernweg } from "@/lib/filmLernweg";
 import { getCurriculum } from "@/lib/curriculum";
 import { getBegriff } from "@/lib/glossar";
 import { EXAM_METADATA } from "@/lib/examMetadata";
@@ -54,6 +55,17 @@ it("prüft die Lernwege und erzeugt auf Wunsch die Abdeckungsmatrix", () => {
     const zeichnen = e.aufgabenIds.filter(id => aufgaben.get(id)?.typ === "draw");
     const film = liste("Film"), modell = liste("3D-Modell"), praxis = liste("Handwerk");
     const aktiv = e.aktivitaet!;
+    const weg = filmLernweg(f.id,e)!;
+    const rechnen = e.aufgabenIds.filter(id=>aufgaben.get(id)?.typ==="calc");
+    expect(weg.aktivitaet.id, e.id).toBe(aktiv.id);
+    expect(weg.beobachtung && weg.transfer.trim(), e.id).toBeTruthy();
+    for (const id of [rechnen[0],zeichnen[0]].filter(Boolean)) {
+      expect(weg.links.some(l=>l.href===`/lernen/${f.id}?schritt=kontrollfragen&aufgabe=${id}#${e.id}`),e.id).toBe(true);
+    }
+    for (const link of weg.links) {
+      expect(angebote.some(a=>a.href===link.href) ||
+        e.aufgabenIds.some(id=>link.href.endsWith("aufgabe="+id+"#"+e.id)),e.id).toBe(true);
+    }
     links[e.id] = [...angebote.map(a => a.art + "/" + a.id), ...spiele.map(s => s.id), ...zeichnen].sort();
     return {
       Lernfeld: f.id, Kapitel: k.id, Einheit: e.id, Titel: e.titel, Lernziel: e.lernziel,
@@ -72,7 +84,10 @@ it("prüft die Lernwege und erzeugt auf Wunsch die Abdeckungsmatrix", () => {
         !nah.length && "prüfungsnahe Aufgabe", !spiele.length && "Lernspiel", !praxis && "Handwerksanleitung", !zeichnen.length && "Zeichenaufgabe"].filter(Boolean).join(", "),
       "Praktische Vertiefung": praxis || spiele.length ? "Eignung am Werkstück prüfen" :
         "Kein direkter Werkstatt- oder Spielauftrag neben der Kursaktivität. Praxisbezug prüfen.",
-      "Externe Filme": "Abgleich offen", "Fachliche Freigabe": "Offen",
+      "Private Filme": "Mac-Abgleich dev.19 bestätigt · ID " + e.id,
+      "Beim Sehen": weg.beobachtung, Filmübung: aktiv.id, Übungsauftrag: aktiv.auftrag,
+      Rechenaufgaben: rechnen.join(", "), "Aus dem Player": weg.links.map(l=>l.titel+" ("+l.href+")").join(" | "),
+      Transfer: weg.transfer, "Fachliche Freigabe": "Offen · Originalszene mit Lernziel und Übung vergleichen",
     };
   })));
   expect(einheiten.size).toBe(402);

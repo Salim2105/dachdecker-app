@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { LernLink } from "@/components/LernLink";
 import { katalogPasst } from "@/components/katalog/KatalogKopf";
 import { appStorage, flushStorage } from "@/lib/lernSpeicher";
@@ -8,9 +8,11 @@ import {
   aktualisiereVideostand, leseLernvideoKatalog, leseVideostand, sehzeit, videoZeit,
   type Lernvideo, type LernvideoStand, type Sehbereich,
 } from "@/lib/lernvideo";
+import type { FilmLernweg } from "@/lib/filmLernweg";
+import { FilmUebung } from "./FilmUebung";
 import styles from "./LernvideoKurs.module.css";
 
-type Zuordnung = { id: string; titel: string; kapitelId: string; kapitel: string; href?: string; mission?: string | null };
+type Zuordnung = { id: string; titel: string; kapitelId: string; kapitel: string; href?: string; mission?: string | null; weg?:FilmLernweg };
 const standKey = (v: Lernvideo) => `lernvideo-stand-${v.lernfeldId}-${v.id}`;
 const zuordnungKey = (v: Lernvideo) => `lernvideo-zuordnung-${v.lernfeldId}-${v.id}`;
 const leseStand = (v: Lernvideo) => leseVideostand(appStorage.getItem(standKey(v)), v.dauer);
@@ -18,24 +20,6 @@ const vertiefung = "Vertiefung · ";
 const format = (v: Lernvideo) => v.beschreibung.startsWith(vertiefung) ? "Vertiefung" : "Kurzfilme";
 const beschreibung = (v: Lernvideo) => v.beschreibung.startsWith(vertiefung)
   ? v.beschreibung.slice(vertiefung.length) : v.beschreibung;
-
-// Exact curriculum links for unambiguous LF1 export titles. The local
-// manifest and a manually selected unit take precedence over suggestions.
-const lf01Themen: [RegExp, string][] = [
-  [/beteiligte|gewerke|bauherr/i, "lf01-l01-e01"],
-  [/ausbildung|lernorte|innung/i, "lf01-l06-e01"],
-  [/genehmigung|bauantrag|bauzeitenplan|vergabe/i, "lf01-l07-e01"],
-  [/baustelleneinrichtungsplan|materialfluss|baustellenplanung/i, "lf01-l02-e01"],
-  [/arbeitsschutz|arbeitssicherheit|gefahren|\bstop\b|\bpsa\b/i, "lf01-l03-e01"],
-  [/lagerplatz|anlieferung|kranbereich/i, "lf01-l08-e01"],
-  [/traglast|ausladung|turmdrehkran/i, "lf01-l10-e01"],
-  [/abstecken|absteckung|fluchtstab|3.4.5/i, "lf01-l09-e01"],
-  [/maßstab|massstab|zeichensprache|bauzeichnung/i, "lf01-l05-e01"],
-  [/hausfläche|grundfläche|traufhöhe|projekthöhe/i, "lf01-l11-e01"],
-  [/winkelsumme|winkelarten|dreieckswinkel/i, "lf01-l04-e01"],
-  [/mittelsenkrechte|schwerpunkt/i, "lf01-l04-e02"],
-  [/vielecke|sechseck|stabile dreiecke/i, "lf01-l04-e03"],
-];
 
 function passendeEinheit(video: Lernvideo, einheiten: Zuordnung[]) {
   if (video.einheitId) {
@@ -46,12 +30,27 @@ function passendeEinheit(video: Lernvideo, einheiten: Zuordnung[]) {
     const ziele = einheiten.filter(e => e.kapitelId === video.kapitelId && !e.href);
     return ziele.length === 1 ? ziele[0] : undefined;
   }
-  if (video.lernfeldId !== "lf01") return undefined;
-  const matches = lf01Themen.filter(([muster]) => muster.test(video.titel));
-  return matches.length === 1 ? einheiten.find(e => e.id === matches[0][1]) : undefined;
+  return undefined;
 }
 
-export function LernvideoKurs({ lernfeldId, einheiten }: { lernfeldId: string; einheiten: Zuordnung[] }) {
+const Filmzugang = createContext<{
+  videos:Lernvideo[]; zuordnungen:Record<string,string>; waehlen:(v:Lernvideo)=>void;
+} | null>(null);
+
+export function FilmeZurEinheit({id}:{id:string}) {
+  const zugang = useContext(Filmzugang);
+  const filme = zugang?.videos.filter(v=>zugang.zuordnungen[v.id]===id);
+  if (!zugang || !filme?.length) return null;
+  return <section className={styles.training} aria-label="Filme zur Einheit">
+    <strong>Aus deiner Videothek</strong>
+    <div className={styles.aktionen}>{filme.map(v=>
+      <button type="button" className={styles.knopf} key={v.id} onClick={()=>zugang.waehlen(v)}>
+        ▶ {v.titel} · {videoZeit(v.dauer)}
+      </button>)}</div>
+  </section>;
+}
+
+export function LernvideoKurs({ lernfeldId, einheiten, children }: { lernfeldId: string; einheiten: Zuordnung[]; children?:ReactNode }) {
   const [videos, setVideos] = useState<Lernvideo[]>([]);
   const [fehler, setFehler] = useState("");
   useEffect(() => {
@@ -72,15 +71,19 @@ export function LernvideoKurs({ lernfeldId, einheiten }: { lernfeldId: string; e
     return () => controller.abort();
   }, [lernfeldId]);
 
-  if (fehler) return <p role="alert">{fehler}</p>;
-  if (!videos.length) return null;
-  return <Videothek videos={videos} einheiten={einheiten} />;
+  return <>
+    {fehler && <p role="alert">{fehler}</p>}
+    <Videothek videos={videos} einheiten={einheiten}>{children}</Videothek>
+  </>;
 }
 
-function Videothek({ videos, einheiten }: { videos: Lernvideo[]; einheiten: Zuordnung[] }) {
-  const [staende, setStaende] = useState(() => Object.fromEntries(videos.map(v => [v.id, leseStand(v)])));
-  const [zuordnungen, setZuordnungen] = useState(() => Object.fromEntries(videos.map(v =>
-    [v.id, appStorage.getItem(zuordnungKey(v)) ?? passendeEinheit(v, einheiten)?.id ?? ""])));
+function Videothek({ videos, einheiten, children }: { videos: Lernvideo[]; einheiten: Zuordnung[]; children?:ReactNode }) {
+  const [updates, setStaende] = useState<Record<string,LernvideoStand>>({});
+  const ersteStaende = useMemo(()=>Object.fromEntries(videos.map(v=>[v.id,leseStand(v)])),[videos]);
+  const staende = {...ersteStaende,...updates};
+  const [eigene, setZuordnungen] = useState<Record<string,string>>({});
+  const zuordnungen = useMemo(()=>({...Object.fromEntries(videos.map(v =>
+    [v.id, appStorage.getItem(zuordnungKey(v)) ?? passendeEinheit(v, einheiten)?.id ?? ""])),...eigene}),[videos,einheiten,eigene]);
   const [aktiv, setAktiv] = useState<Lernvideo | null>(null);
   const [suche, setSuche] = useState("");
   const [standFilter, setStandFilter] = useState("");
@@ -91,11 +94,11 @@ function Videothek({ videos, einheiten }: { videos: Lernvideo[]; einheiten: Zuor
   const abschluss = videos.filter(v => staende[v.id]?.abgeschlossen).length;
   const naechstes = aktiv ? videos[videos.indexOf(aktiv) + 1] : undefined;
   const playerPanel = useRef<HTMLDivElement>(null);
-  const [offen, setOffen] = useState(() => window.location.hash === "#lernvideos");
+  const [offen, setOffen] = useState(() => typeof window!=="undefined" && window.location.hash === "#lernvideos");
   const zusammenfassung = useRef<HTMLElement>(null);
   useEffect(() => {
     if (window.location.hash === "#lernvideos") zusammenfassung.current?.scrollIntoView();
-  }, []);
+  }, [videos]);
 
   // Only the list is filtered. Chapter numbers, player and progress belong to the full course.
   const einheitVon = (v: Lernvideo) => einheiten.find(e => e.id === zuordnungen[v.id]);
@@ -119,12 +122,17 @@ function Videothek({ videos, einheiten }: { videos: Lernvideo[]; einheiten: Zuor
   }
 
   function waehlen(video: Lernvideo) {
+    setOffen(true);
     setAktiv(video);
     setFehler("");
-    requestAnimationFrame(() => playerPanel.current?.focus());
+    requestAnimationFrame(() => {
+      playerPanel.current?.focus({preventScroll:true});
+      playerPanel.current?.scrollIntoView?.({block:"start"});
+    });
   }
 
-  return <details id="lernvideos" className={styles.bereich} open={offen} onToggle={e => setOffen(e.currentTarget.open)}>
+  return <Filmzugang.Provider value={{videos,zuordnungen,waehlen}}>
+    {videos.length>0 && <details id="lernvideos" className={styles.bereich} open={offen} onToggle={e => setOffen(e.currentTarget.open)}>
     <summary ref={zusammenfassung} className={styles.einstieg}>
       <span>Lernvideos</span>
       <span>{abschluss} von {videos.length} angesehen</span>
@@ -143,6 +151,8 @@ function Videothek({ videos, einheiten }: { videos: Lernvideo[]; einheiten: Zuor
         {beschreibung(aktiv) && <p>{beschreibung(aktiv)}</p>}
         <KapitelPlayer key={aktiv.id} video={aktiv} anfang={staende[aktiv.id]} tempo={tempo} beiTempo={setTempo}
           beiStand={(stand) => setStaende(alt => ({ ...alt, [aktiv.id]: stand }))} />
+        {ziel?.weg && <FilmUebung key={aktiv.id+":"+ziel.id} video={aktiv} einheit={ziel.id} weg={ziel.weg}
+          player={()=>playerPanel.current?.querySelector("video") ?? null}/>}
         <div className={styles.aktionen}>
           {ziel &&
             <LernLink className={styles.knopf} href={ziel.href ?? `/lernen/${aktiv.lernfeldId}#${ziel.id}`}>
@@ -216,7 +226,9 @@ function Videothek({ videos, einheiten }: { videos: Lernvideo[]; einheiten: Zuor
         </section>;
       })}
     </div>}
-  </details>;
+  </details>}
+    {children}
+  </Filmzugang.Provider>;
 }
 
 export function KapitelPlayer({ video, anfang, tempo, beiTempo, beiStand }: {
